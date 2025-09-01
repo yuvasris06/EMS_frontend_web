@@ -1,15 +1,15 @@
-export interface ApiResponse<T = any> {
+export interface ApiResponse<T> {
   data: T;
   message?: string;
   success: boolean;
   status: number;
 }
 
-export interface ApiError {
+export interface ApiError<T> {
   message: string;
   status: number;
   code?: string;
-  details?: any;
+  details?: T;
 }
 
 export interface RequestConfig {
