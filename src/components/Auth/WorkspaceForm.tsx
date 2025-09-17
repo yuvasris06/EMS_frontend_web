@@ -1,3 +1,4 @@
+// src/components/Auth/WorkspaceForm.tsx
 import BusinessIcon from '@mui/icons-material/Business';
 import LockIcon from '@mui/icons-material/Lock';
 import PersonIcon from '@mui/icons-material/Person';
@@ -15,19 +16,20 @@ import {
 import React, { ChangeEvent, FormEvent } from 'react';
 
 import { FILE_RULES } from '../../constants/fileRules';
-import {
-  roles,
-  useWorkspaceValidation,
-} from '../../hooks/useWorkspaceValidation';
+import { ROLE_OPTIONS, RoleKey } from '../../constants/roles';
+import { useWorkspaceValidation } from '../../hooks/useWorkspaceValidation';
+import { useFileUploadStore } from '../../store/fileUploadStore';
 import FileUploadField from '../Common/FileUploadField';
 
+// ✅ Export the interface properly
 export interface WorkspaceFormData {
-  workspace: string;
+  workspaceName: string;
   name: string;
   password: string;
   confirmPassword: string;
-  role: string;
+  role: RoleKey;
   logo: File | null;
+  workspaceLogoUrl?: string;
 }
 
 interface WorkspaceFormProps {
@@ -47,22 +49,31 @@ const WorkspaceForm: React.FC<WorkspaceFormProps> = ({ onSubmit }) => {
     validateField,
     validate,
   } = useWorkspaceValidation({
-    workspace: '',
+    workspaceName: '',
     name: '',
     password: '',
     confirmPassword: '',
-    role: 'Admin',
+    role: 'Admin', // RoleKey type
     logo: null,
+    workspaceLogoUrl: undefined,
   });
 
+  const { uploadWorkspaceLogo } = useFileUploadStore();
+
+  // Handle input fields including workspaceName, name, password, confirmPassword
   const handleInputChange = (
     e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
     const { name, value } = e.target;
-    setForm(prev => ({ ...prev, [name]: value }));
-    setErrors(prev => ({ ...prev, [name]: validateField(name, value) }));
+    const fieldName = name as keyof typeof form; // type cast safely
 
-    if (name === 'password' && form.confirmPassword) {
+    setForm(prev => ({ ...prev, [fieldName]: value }));
+    setErrors(prev => ({
+      ...prev,
+      [fieldName]: validateField(fieldName, value),
+    }));
+
+    if (fieldName === 'password' && form.confirmPassword) {
       setErrors(prev => ({
         ...prev,
         confirmPassword: validateField('confirmPassword', form.confirmPassword),
@@ -70,20 +81,52 @@ const WorkspaceForm: React.FC<WorkspaceFormProps> = ({ onSubmit }) => {
     }
   };
 
+  // Handle role selection
   const handleRoleChange = (e: ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value;
+    const value = e.target.value as RoleKey;
     setForm(prev => ({ ...prev, role: value }));
     setErrors(prev => ({ ...prev, role: validateField('role', value) }));
   };
 
-  const handleLogoChange = (info: { file: File | null } | null) => {
-    setForm(prev => ({ ...prev, logo: info?.file ?? null }));
+  // Handle logo upload
+  const handleLogoChange = async (info: { file: File | null } | null) => {
+    const file = info?.file ?? null;
+    if (!file || file === form.logo) return;
+
+    setForm(prev => ({ ...prev, logo: file }));
     setErrors(prev => ({ ...prev, logo: undefined }));
+
+    try {
+      const uploadedUrl = await uploadWorkspaceLogo(file);
+      if (uploadedUrl)
+        setForm(prev => ({ ...prev, workspaceLogoUrl: uploadedUrl }));
+    } catch {
+      setErrors(prev => ({ ...prev, logo: 'Failed to upload logo' }));
+    }
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (validate()) onSubmit(form);
+    if (!validate()) return;
+
+    let logoUrl = form.workspaceLogoUrl;
+
+    if (form.logo && !logoUrl) {
+      try {
+        const uploadedUrl = await uploadWorkspaceLogo(form.logo);
+        if (!uploadedUrl) {
+          setErrors(prev => ({ ...prev, logo: 'Failed to upload logo' }));
+          return;
+        }
+        logoUrl = uploadedUrl;
+        setForm(prev => ({ ...prev, workspaceLogoUrl: uploadedUrl }));
+      } catch {
+        setErrors(prev => ({ ...prev, logo: 'Failed to upload logo' }));
+        return;
+      }
+    }
+
+    onSubmit({ ...form, workspaceLogoUrl: logoUrl });
   };
 
   return (
@@ -96,6 +139,8 @@ const WorkspaceForm: React.FC<WorkspaceFormProps> = ({ onSubmit }) => {
         gap: 3,
         alignItems: 'start',
       }}
+      noValidate
+      autoComplete='off'
     >
       <Box
         sx={{
@@ -119,14 +164,17 @@ const WorkspaceForm: React.FC<WorkspaceFormProps> = ({ onSubmit }) => {
           Complete your profile to get started.
         </Typography>
       </Box>
+
+      {/* Workspace Name */}
       <TextField
-        name='workspace'
+        name='workspaceName'
         label='Workspace Name *'
-        value={form.workspace}
+        value={form.workspaceName}
         onChange={handleInputChange}
-        error={!!errors.workspace}
-        helperText={errors.workspace}
+        error={!!errors.workspaceName}
+        helperText={errors.workspaceName}
         fullWidth
+        required
         InputProps={{
           startAdornment: (
             <InputAdornment position='start'>
@@ -134,8 +182,9 @@ const WorkspaceForm: React.FC<WorkspaceFormProps> = ({ onSubmit }) => {
             </InputAdornment>
           ),
         }}
-        required
       />
+
+      {/* Name */}
       <TextField
         name='name'
         label='Name *'
@@ -144,6 +193,7 @@ const WorkspaceForm: React.FC<WorkspaceFormProps> = ({ onSubmit }) => {
         error={!!errors.name}
         helperText={errors.name}
         fullWidth
+        required
         InputProps={{
           startAdornment: (
             <InputAdornment position='start'>
@@ -151,8 +201,9 @@ const WorkspaceForm: React.FC<WorkspaceFormProps> = ({ onSubmit }) => {
             </InputAdornment>
           ),
         }}
-        required
       />
+
+      {/* Password */}
       <TextField
         name='password'
         label='Password *'
@@ -162,6 +213,7 @@ const WorkspaceForm: React.FC<WorkspaceFormProps> = ({ onSubmit }) => {
         error={!!errors.password}
         helperText={errors.password}
         fullWidth
+        required
         InputProps={{
           startAdornment: (
             <InputAdornment position='start'>
@@ -173,15 +225,15 @@ const WorkspaceForm: React.FC<WorkspaceFormProps> = ({ onSubmit }) => {
               <IconButton
                 size='small'
                 onClick={() => setShowPassword(!showPassword)}
-                aria-label='Toggle password visibility'
               >
                 {showPassword ? <VisibilityOff /> : <Visibility />}
               </IconButton>
             </InputAdornment>
           ),
         }}
-        required
       />
+
+      {/* Confirm Password */}
       <TextField
         name='confirmPassword'
         label='Confirm Password *'
@@ -191,6 +243,7 @@ const WorkspaceForm: React.FC<WorkspaceFormProps> = ({ onSubmit }) => {
         error={!!errors.confirmPassword}
         helperText={errors.confirmPassword}
         fullWidth
+        required
         InputProps={{
           startAdornment: (
             <InputAdornment position='start'>
@@ -202,15 +255,15 @@ const WorkspaceForm: React.FC<WorkspaceFormProps> = ({ onSubmit }) => {
               <IconButton
                 size='small'
                 onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                aria-label='Toggle confirm password visibility'
               >
                 {showConfirmPassword ? <VisibilityOff /> : <Visibility />}
               </IconButton>
             </InputAdornment>
           ),
         }}
-        required
       />
+
+      {/* Role */}
       <TextField
         select
         label='Select Your Role'
@@ -222,12 +275,14 @@ const WorkspaceForm: React.FC<WorkspaceFormProps> = ({ onSubmit }) => {
         fullWidth
         required
       >
-        {roles.map(role => (
-          <MenuItem key={role} value={role}>
+        {ROLE_OPTIONS.map(role => (
+          <MenuItem key={role} value={role} disabled={role !== 'Admin'}>
             {role}
           </MenuItem>
         ))}
       </TextField>
+
+      {/* Logo */}
       <Box sx={{ width: '100%' }}>
         <FileUploadField
           label='Upload Logo'
@@ -242,6 +297,8 @@ const WorkspaceForm: React.FC<WorkspaceFormProps> = ({ onSubmit }) => {
           </Typography>
         )}
       </Box>
+
+      {/* Submit */}
       <Box
         sx={{
           gridColumn: '1 / -1',

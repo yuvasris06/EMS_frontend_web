@@ -1,4 +1,5 @@
 import { createTheme, ThemeProvider } from '@mui/material/styles';
+import { SnackbarProvider } from 'notistack';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 
@@ -15,9 +16,15 @@ const theme = createTheme({
 });
 root.render(
   <React.StrictMode>
-    <ThemeProvider theme={theme}>
-      <App />
-    </ThemeProvider>
+    <SnackbarProvider
+      maxSnack={3} // max notifications shown at a time
+      autoHideDuration={3000} // default duration (you can override per notification)
+      anchorOrigin={{ vertical: 'top', horizontal: 'right' }} // position
+    >
+      <ThemeProvider theme={theme}>
+        <App />
+      </ThemeProvider>
+    </SnackbarProvider>
   </React.StrictMode>
 );
 

@@ -10,6 +10,7 @@ const SignUpForm = lazy(() => import('../Auth/SignUpForm'));
 const WorkspaceSetup = lazy(() => import('../Auth/WorkspaceSetup'));
 const SetupWizard = lazy(() => import('../Workspace/SetupWizard'));
 const ForgotPassword = lazy(() => import('../Auth/ForgotPassword'));
+const ResetPassword = lazy(() => import('../Auth/CheckEmail'));
 const AppLayout = lazy(() =>
   import('../Layout/AppLayout').then(module => ({ default: module.AppLayout }))
 );
@@ -116,6 +117,15 @@ const AppRouter = () => {
           element={
             <Suspense fallback={<RouteLoadingSpinner />}>
               <ForgotPassword />
+            </Suspense>
+          }
+        />
+
+        <Route
+          path='/reset-password'
+          element={
+            <Suspense fallback={<RouteLoadingSpinner />}>
+              <ResetPassword />
             </Suspense>
           }
         />

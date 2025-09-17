@@ -1,16 +1,14 @@
 import { Box, ThemeProvider } from '@mui/material';
-import React, { useEffect, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useCallback } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 
-import { useSignupStore } from '../../store/signupStore';
-import { useWorkspaceStore } from '../../store/workspaceStore';
+import { useAuthStore } from '../../store/authStore';
 import SignupStepper from '../Common/SignupStepper';
 import theme from '../Common/WorkspaceformStyle';
 
-import WorkspaceForm from './WorkspaceForm';
+import WorkspaceForm, { WorkspaceFormData } from './WorkspaceForm';
 import WorkspacePreview from './WorkspacePreview';
 
-// Container layout for Workspace Setup page
 const WorkspaceLayout: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => (
@@ -45,33 +43,37 @@ const WorkspaceLayout: React.FC<{ children: React.ReactNode }> = ({
 
 const WorkspaceSetup: React.FC = () => {
   const navigate = useNavigate();
-  const setWorkspaceName = useWorkspaceStore(s => s.setWorkspaceName);
-  const { setData, reset } = useSignupStore();
+  const location = useLocation();
+  const { setData } = useAuthStore();
 
-  // Reset signup store on mount
-  useEffect(() => {
-    reset();
-  }, [reset]);
+  const stepMap: Record<string, number> = {
+    '/signup/workspace': 0,
+    '/signup/department': 1,
+    '/signup/designation': 2,
+    '/signup/shift': 3,
+  };
 
-  // Submit handler with typed form data
+  const currentStep = stepMap[location.pathname] ?? 0;
+  const showStepper = currentStep > 0;
+
   const onSubmit = useCallback(
-    (formData: {
-      workspace: string;
-      name: string;
-      password: string;
-      confirmPassword: string;
-      role: string;
-      logo: File | null;
-    }) => {
-      setWorkspaceName(formData.workspace);
-      setData(formData);
-      navigate('/signup/department');
-    },
-    [setWorkspaceName, setData, navigate]
-  );
+    async (formData: WorkspaceFormData) => {
+      try {
+        const updatedData = {
+          ...formData,
+          workspaceLogo: formData.workspaceLogoUrl, // already uploaded in form
+        };
 
-  // Optionally toggle stepper visibility here
-  const showStepper = false;
+        setData(updatedData);
+        console.log('Signup store updated with workspace data:', updatedData);
+
+        navigate('/signup/department');
+      } catch (error) {
+        console.error('Error during workspace form submission:', error);
+      }
+    },
+    [setData, navigate]
+  );
 
   return (
     <ThemeProvider theme={theme}>
@@ -84,12 +86,10 @@ const WorkspaceSetup: React.FC = () => {
             flexDirection: 'column',
           }}
         >
-          {/* Optional Stepper */}
           <Box sx={{ width: '100%', maxWidth: 900, mx: 'auto', mt: 1, mb: 1 }}>
-            {showStepper && <SignupStepper activeStep={1} />}
+            {showStepper && <SignupStepper activeStep={currentStep} />}
           </Box>
 
-          {/* Main content area with preview and form side-by-side on md+ */}
           <Box
             sx={{
               display: 'flex',
@@ -97,12 +97,9 @@ const WorkspaceSetup: React.FC = () => {
               flex: 1,
             }}
           >
-            {/* Preview panel */}
             <Box sx={{ flexShrink: 0 }}>
               <WorkspacePreview />
             </Box>
-
-            {/* Form panel */}
             <Box sx={{ flex: 1, p: { xs: 2, md: 4 } }}>
               <WorkspaceForm onSubmit={onSubmit} />
             </Box>

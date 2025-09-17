@@ -1,3 +1,4 @@
+import AddIcon from '@mui/icons-material/Add';
 import CloseIcon from '@mui/icons-material/Close';
 import {
   Box,
@@ -6,19 +7,21 @@ import {
   Modal,
   Paper,
   TextField,
+  IconButton,
   Chip,
   Alert,
   Stack,
   Divider,
-  useMediaQuery,
   useTheme,
-  IconButton,
+  useMediaQuery,
 } from '@mui/material';
-import { Dayjs } from 'dayjs';
-import React, { useEffect, useState, useMemo, useCallback } from 'react';
+import dayjs, { Dayjs } from 'dayjs';
+import React, { useEffect, useState } from 'react';
 
+import { SignupPayload } from '../../store/authStore';
 import ClockPopover from '../Common/ClockPopover';
 
+// UI-only Shift type
 export type Shift = {
   name: string;
   inTime: Dayjs | null;
@@ -29,8 +32,8 @@ export type Shift = {
 type ShiftSelectorProps = {
   open: boolean;
   onClose: () => void;
-  onSave: (selected: Shift[]) => void;
-  selectedShifts: Shift[];
+  onSave: (selected: SignupPayload['shifts']) => void;
+  selectedShifts: SignupPayload['shifts'];
 };
 
 const PRIMARY_BLUE = '#355ad5';
@@ -43,49 +46,48 @@ const ShiftSelector: React.FC<ShiftSelectorProps> = ({
   selectedShifts,
 }) => {
   const theme = useTheme();
-  const isSmallScreen = useMediaQuery(theme.breakpoints.down('sm'));
-  const isXs = useMediaQuery(theme.breakpoints.down('xs'));
+  const isSm = useMediaQuery(theme.breakpoints.down('sm'));
+  const isMd = useMediaQuery(theme.breakpoints.down('md'));
+  const maxModalWidth = isSm ? '92vw' : isMd ? 380 : 440;
 
-  const maxModalWidth = useMemo(() => {
-    if (isXs) return '92vw';
-    if (isSmallScreen) return 380;
-    return 440;
-  }, [isXs, isSmallScreen]);
-
+  const [added, setAdded] = useState<Shift[]>([]);
   const [newShift, setNewShift] = useState<Shift>({
     name: '',
     inTime: null,
     outTime: null,
     desc: '',
   });
-  const [error, setError] = useState('');
-  const [added, setAdded] = useState<Shift[]>(selectedShifts);
+  const [error, setError] = useState<string>('');
 
   useEffect(() => {
     if (open) {
-      setAdded(selectedShifts);
+      // Convert backend format → UI format
+      const converted = (selectedShifts || []).map(s => ({
+        name: s.name,
+        inTime: s.startTime ? dayjs(s.startTime, 'HH:mm') : null,
+        outTime: s.endTime ? dayjs(s.endTime, 'HH:mm') : null,
+        desc: s.description || '',
+      }));
+      setAdded(converted);
       setNewShift({ name: '', inTime: null, outTime: null, desc: '' });
       setError('');
     }
   }, [open, selectedShifts]);
 
-  const validateShift = useCallback(
-    (shift: Shift) => {
-      if (!shift.name.trim()) return 'Please enter shift name.';
-      if (!shift.inTime || !shift.outTime)
-        return 'Please select both In-Time and Out-Time.';
-      if (
-        added.find(
-          s => s.name.trim().toLowerCase() === shift.name.trim().toLowerCase()
-        )
+  const validateShift = (shift: Shift) => {
+    if (!shift.name.trim()) return 'Please enter shift name.';
+    if (!shift.inTime || !shift.outTime)
+      return 'Please select both In-Time and Out-Time.';
+    if (
+      added.some(
+        s => s.name.trim().toLowerCase() === shift.name.trim().toLowerCase()
       )
-        return 'This shift already exists.';
-      if (shift.inTime.isSame(shift.outTime))
-        return 'In-Time and Out-Time cannot be the same.';
-      return '';
-    },
-    [added]
-  );
+    )
+      return 'This shift already exists.';
+    if (shift.inTime.isSame(shift.outTime))
+      return 'In-Time and Out-Time cannot be the same.';
+    return '';
+  };
 
   const handleAdd = () => {
     const errorMsg = validateShift(newShift);
@@ -98,14 +100,11 @@ const ShiftSelector: React.FC<ShiftSelectorProps> = ({
     setError('');
   };
 
-  const handleChipDelete = useCallback(
-    (name: string) => setAdded(prev => prev.filter(item => item.name !== name)),
-    []
-  );
+  const handleChipDelete = (name: string) =>
+    setAdded(prev => prev.filter(item => item.name !== name));
 
   const handleCancel = () => {
     setError('');
-    setAdded(selectedShifts);
     onClose();
   };
 
@@ -114,8 +113,16 @@ const ShiftSelector: React.FC<ShiftSelectorProps> = ({
       setError('Please add at least one shift before saving.');
       return;
     }
+    // Convert UI format → backend format
+    const converted = added.map(s => ({
+      name: s.name,
+      startTime: s.inTime ? s.inTime.format('HH:mm') : '',
+      endTime: s.outTime ? s.outTime.format('HH:mm') : '',
+      description: s.desc,
+    }));
+
     setError('');
-    onSave(added);
+    onSave(converted);
     onClose();
   };
 
@@ -148,12 +155,6 @@ const ShiftSelector: React.FC<ShiftSelectorProps> = ({
             boxShadow: '0 12px 42px #223caa32',
             pb: 3,
             position: 'relative',
-            scrollbarWidth: 'thin',
-            '&::-webkit-scrollbar': { width: 6 },
-            '&::-webkit-scrollbar-thumb': {
-              backgroundColor: '#c1c1c1',
-              borderRadius: 2,
-            },
           }}
         >
           {/* Header */}
@@ -166,21 +167,15 @@ const ShiftSelector: React.FC<ShiftSelectorProps> = ({
               borderTopLeftRadius: 8,
               borderTopRightRadius: 8,
               borderBottom: '3px solid #5084f1',
-              position: 'sticky',
-              top: 0,
-              zIndex: 2,
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
+              position: 'sticky',
+              top: 0,
+              zIndex: 2,
             }}
           >
-            <Typography
-              id='shift-modal-title'
-              fontWeight={700}
-              fontSize={18}
-              noWrap
-              sx={{ userSelect: 'none' }}
-            >
+            <Typography fontWeight={700} fontSize={18}>
               Setup Shifts
             </Typography>
             <IconButton
@@ -193,77 +188,88 @@ const ShiftSelector: React.FC<ShiftSelectorProps> = ({
           </Box>
 
           {/* Add Shift Form */}
-          <Box sx={{ px: 3, pt: 3, pb: 2 }}>
-            <Typography fontWeight={700} fontSize={16} pb={2}>
-              Add Shift
-            </Typography>
-
-            <Box mb={2}>
-              <TextField
-                placeholder='Enter your shift name'
-                label='Shift Name'
-                value={newShift.name}
-                onChange={e =>
-                  setNewShift(p => ({ ...p, name: e.target.value }))
-                }
-                size='small'
-                fullWidth
-              />
-            </Box>
-
-            <Stack
-              direction={{ xs: 'column', sm: 'row' }}
-              spacing={2}
-              mb={2}
-              width='100%'
+          <Box sx={{ px: 3, pt: 3, pb: 2, bgcolor: '#f8fafd' }}>
+            <Box
+              sx={{
+                borderRadius: 2,
+                border: '1px solid #dbe4f2',
+                p: 2,
+                mb: 2,
+              }}
             >
-              <ClockPopover
-                label='In-Time'
-                value={newShift.inTime}
-                onChange={val => setNewShift(p => ({ ...p, inTime: val }))}
-              />
-              <ClockPopover
-                label='Out-Time'
-                value={newShift.outTime}
-                onChange={val => setNewShift(p => ({ ...p, outTime: val }))}
-              />
-            </Stack>
-
-            <Box mb={2}>
-              <TextField
-                label='Description'
-                placeholder='Description (Optional)'
-                value={newShift.desc}
-                onChange={e =>
-                  setNewShift(p => ({ ...p, desc: e.target.value }))
-                }
-                size='small'
-                multiline
-                minRows={2}
-                fullWidth
-              />
-            </Box>
-
-            <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
-              <Button
-                onClick={handleAdd}
-                variant='contained'
-                sx={{
-                  bgcolor: ACTION_GREEN,
-                  fontWeight: 600,
-                  px: 4,
-                  borderRadius: 1,
-                  '&:hover': { bgcolor: '#0c8f4f' },
-                }}
+              <Typography fontWeight={700} fontSize={16} pb={2}>
+                Add Shift
+              </Typography>
+              <Box mb={2}>
+                <TextField
+                  placeholder='Enter your shift name'
+                  label='Shift Name'
+                  value={newShift.name}
+                  onChange={e =>
+                    setNewShift(p => ({ ...p, name: e.target.value }))
+                  }
+                  size='small'
+                  fullWidth
+                />
+              </Box>
+              <Stack
+                direction={{ xs: 'column', sm: 'row' }}
+                spacing={2}
+                mb={2}
+                width='100%'
               >
-                Add
-              </Button>
+                <ClockPopover
+                  label='In-Time'
+                  value={newShift.inTime}
+                  onChange={val => setNewShift(p => ({ ...p, inTime: val }))}
+                />
+                <ClockPopover
+                  label='Out-Time'
+                  value={newShift.outTime}
+                  onChange={val => setNewShift(p => ({ ...p, outTime: val }))}
+                />
+              </Stack>
+              <Box mb={2}>
+                <TextField
+                  label='Description'
+                  placeholder='Description (Optional)'
+                  value={newShift.desc}
+                  onChange={e =>
+                    setNewShift(p => ({ ...p, desc: e.target.value }))
+                  }
+                  size='small'
+                  multiline
+                  minRows={2}
+                  fullWidth
+                />
+              </Box>
+              <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+                <Button
+                  onClick={handleAdd}
+                  variant='contained'
+                  sx={{
+                    bgcolor: ACTION_GREEN,
+                    fontWeight: 600,
+                    px: 4,
+                    borderRadius: 1,
+                    '&:hover': { bgcolor: '#0c8f4f' },
+                  }}
+                >
+                  <AddIcon sx={{ mr: 1 }} />
+                  Add
+                </Button>
+              </Box>
+              {error && (
+                <Alert severity='error' sx={{ mx: 0, mt: 2 }}>
+                  {error}
+                </Alert>
+              )}
             </Box>
           </Box>
 
           <Divider sx={{ mx: 2, mb: 2 }} />
 
-          {/* Selected shifts */}
+          {/* Selected Shifts */}
           <Box
             sx={{
               minHeight: 50,
@@ -296,12 +302,7 @@ const ShiftSelector: React.FC<ShiftSelectorProps> = ({
             )}
           </Box>
 
-          {error && (
-            <Alert severity='error' sx={{ mx: 3, my: 1.5 }}>
-              {error}
-            </Alert>
-          )}
-
+          {/* Save / Cancel */}
           <Box
             sx={{
               display: 'flex',
@@ -319,9 +320,6 @@ const ShiftSelector: React.FC<ShiftSelectorProps> = ({
                 fontSize: { xs: 14, sm: 15 },
                 fontWeight: 600,
                 borderRadius: 1,
-                borderColor: '#b2b2b2',
-                color: '#333',
-                '&:hover': { borderColor: '#999', bgcolor: '#f5f5f5' },
               }}
             >
               Cancel

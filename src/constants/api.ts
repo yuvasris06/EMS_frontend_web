@@ -23,6 +23,17 @@ export const API_ENDPOINTS = {
     LOGOUT: '/auth/logout',
     REFRESH: '/auth/refresh',
     REGISTER: '/auth/register',
+    VERIFY_EMAIL: '/api/v1/auth/verifyEmail',
+    SIGNUP: '/api/v1/auth/signUp',
+    FORGOT: '/api/v1/auth/forgot',
+    RESET: '/api/v1/auth/reset',
+  },
+  UPLOADS: {
+    WORKSPACE_LOGO: '/api/v1/upload/workspace-logo',
+  },
+  MASTER_DATA: {
+    DEPARTMENTS: '/api/v1/department/',
+    DESIGNATIONS: '/api/v1/designation/',
   },
   USER: {
     PROFILE: '/user/profile',

@@ -12,26 +12,16 @@ import {
   List,
   ListItemButton,
   ListItemText,
+  CircularProgress,
 } from '@mui/material';
-import React, { useEffect, useState, useMemo, useCallback, memo } from 'react';
+import React, { useEffect, useState, useCallback, memo } from 'react';
+
+import {
+  Designation,
+  useDesignationStore,
+} from '../../store/useDesignationStore';
 
 const PRIMARY_BLUE = '#355ad5';
-
-// Mock API for designations:
-const fetchDesignations = async (): Promise<string[]> =>
-  new Promise(resolve =>
-    setTimeout(
-      () =>
-        resolve([
-          'Manager',
-          'Team Lead',
-          'Senior Developer',
-          'Junior Developer',
-          'Intern',
-        ]),
-      300
-    )
-  );
 
 type DesignationSelectorProps = {
   open: boolean;
@@ -40,127 +30,172 @@ type DesignationSelectorProps = {
   selectedDesignations: string[];
 };
 
-/* -------------------- Subcomponents -------------------- */
-
 const DesignationList: React.FC<{
-  items: string[];
+  items: Designation[];
   selected: string[];
   search: string;
-  onSelect: (d: string) => void;
+  onSelect: (depId: string) => void;
   onAddNew: () => void;
-}> = memo(({ items, selected, search, onSelect, onAddNew }) => {
-  const filtered = useMemo(
-    () =>
-      items.filter(
-        d =>
-          !selected.includes(d) &&
-          d.toLowerCase().includes(search.toLowerCase().trim())
-      ),
-    [items, selected, search]
-  );
+  onListScroll: (e: React.UIEvent<HTMLUListElement>) => void;
+  loading: boolean;
+  hasMore: boolean;
+}> = memo(
+  ({
+    items,
+    selected,
+    search,
+    onSelect,
+    onAddNew,
+    onListScroll,
+    loading,
+    hasMore,
+  }) => {
+    const filtered = items.filter(
+      d =>
+        !selected.includes(d.id) &&
+        d.name.toLowerCase().includes(search.toLowerCase())
+    );
 
-  const noResults = search.trim() && filtered.length === 0;
+    const noResults = search.trim() && filtered.length === 0;
 
-  if (noResults) {
+    if (noResults) {
+      return (
+        <Box
+          sx={{
+            py: 4,
+            textAlign: 'center',
+            color: '#b5b8c5',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            fontSize: 14,
+            gap: 1,
+          }}
+        >
+          <Box sx={{ width: '100%' }}>Oops, no matches found.</Box>
+          <Button
+            startIcon={<AddIcon sx={{ color: PRIMARY_BLUE, fontSize: 20 }} />}
+            onClick={onAddNew}
+            sx={{
+              fontWeight: 600,
+              color: PRIMARY_BLUE,
+              px: 2,
+              bgcolor: '#eff3fd',
+              borderRadius: 2,
+              fontSize: { xs: 13, sm: 14 },
+              '&:hover': { bgcolor: '#e5ecfb' },
+            }}
+          >
+            Add New Designation
+          </Button>
+        </Box>
+      );
+    }
+
+    if (!filtered.length) {
+      return (
+        <Box sx={{ py: 3, textAlign: 'center', color: '#b5b8c5' }}>
+          No data found
+        </Box>
+      );
+    }
+
     return (
-      <Box
-        sx={{
-          py: 4,
-          textAlign: 'center',
-          color: '#b5b8c5',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-        }}
+      <List
+        sx={{ p: 0, maxHeight: 180, overflowY: 'auto' }}
+        onScroll={onListScroll}
       >
-        <span>Oops, there is no result match.</span>
-        <Button
-          startIcon={<AddIcon sx={{ color: PRIMARY_BLUE, fontSize: 20 }} />}
-          onClick={onAddNew}
-          sx={{
-            mt: 1,
-            fontWeight: 600,
-            color: PRIMARY_BLUE,
-            px: 2,
-            bgcolor: '#eff3fd',
-            borderRadius: 2,
-            fontSize: { xs: 13, sm: 14 },
-            '&:hover': { bgcolor: '#e5ecfb' },
-          }}
-        >
-          Add New Designation
-        </Button>
-      </Box>
+        {filtered.map(dep => (
+          <ListItemButton
+            key={dep.id}
+            onClick={() => onSelect(dep.id)}
+            sx={{
+              px: 3,
+              py: 1,
+              borderBottom: '1px solid #f3f3f3',
+              '&:last-child': { borderBottom: 0 },
+            }}
+          >
+            <ListItemText
+              primary={dep.name}
+              primaryTypographyProps={{ fontSize: 14, color: '#222' }}
+            />
+          </ListItemButton>
+        ))}
+        {loading && (
+          <Box
+            sx={{
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+              py: 2,
+            }}
+          >
+            <CircularProgress size={20} />
+          </Box>
+        )}
+        {!hasMore && !loading && (
+          <Box
+            sx={{
+              py: 2,
+              textAlign: 'center',
+              color: '#b5b8c5',
+              fontSize: 14,
+            }}
+          >
+            No more designations.
+          </Box>
+        )}
+      </List>
     );
   }
-
-  if (!filtered.length) {
-    return (
-      <Box sx={{ py: 3, textAlign: 'center', color: '#b5b8c5' }}>
-        No data found
-      </Box>
-    );
-  }
-
-  return (
-    <List sx={{ p: 0, maxHeight: 180, overflowY: 'auto' }}>
-      {filtered.map(d => (
-        <ListItemButton
-          key={d}
-          onClick={() => onSelect(d)}
-          sx={{
-            px: 3,
-            py: 1,
-            borderBottom: '1px solid #f3f3f3',
-            '&:last-child': { borderBottom: 0 },
-          }}
-        >
-          <ListItemText primary={d} primaryTypographyProps={{ fontSize: 14 }} />
-        </ListItemButton>
-      ))}
-    </List>
-  );
-});
+);
 
 const SelectedChips: React.FC<{
   selected: string[];
-  onRemove: (d: string) => void;
-}> = ({ selected, onRemove }) => (
-  <Box
-    sx={{
-      bgcolor: '#fff',
-      border: '1px solid #dadada',
-      borderRadius: 2,
-      minHeight: 40,
-      display: 'flex',
-      flexWrap: 'wrap',
-      gap: 1,
-      p: 2,
-      mb: 3,
-    }}
-  >
-    {selected.length ? (
-      selected.map(d => (
-        <Chip
-          key={d}
-          label={d}
-          onDelete={() => onRemove(d)}
-          variant='outlined'
-          sx={{
-            bgcolor: '#fff',
-            borderColor: '#e0e0e0',
-            fontSize: 14,
-            height: 30,
-          }}
-        />
-      ))
-    ) : (
-      <Typography sx={{ color: '#b5b8c5', fontSize: 14 }}>
-        No designation selected.
-      </Typography>
-    )}
-  </Box>
-);
+  allDesignations: Designation[];
+  onRemove: (id: string) => void;
+}> = ({ selected, allDesignations, onRemove }) => {
+  const getName = (id: string) =>
+    allDesignations.find(dep => dep.id === id)?.name || id;
+
+  return (
+    <Box
+      sx={{
+        bgcolor: '#fff',
+        border: '1px solid #dadada',
+        borderRadius: 2,
+        minHeight: 40,
+        display: 'flex',
+        flexWrap: 'wrap',
+        gap: 1,
+        p: 2,
+        mb: 3,
+      }}
+    >
+      {selected.length ? (
+        selected.map(depId => (
+          <Chip
+            key={depId}
+            label={getName(depId)}
+            onDelete={() => onRemove(depId)}
+            variant='outlined'
+            sx={{
+              bgcolor: '#fff',
+              borderColor: '#e0e0e0',
+              fontSize: 14,
+              height: 30,
+            }}
+          />
+        ))
+      ) : (
+        <Typography sx={{ color: '#b5b8c5', fontSize: 14 }}>
+          No designation selected.
+        </Typography>
+      )}
+    </Box>
+  );
+};
 
 const AddDesignationModal: React.FC<{
   open: boolean;
@@ -169,6 +204,13 @@ const AddDesignationModal: React.FC<{
 }> = ({ open, onClose, onSave }) => {
   const [name, setName] = useState('');
   const [desc, setDesc] = useState('');
+
+  useEffect(() => {
+    if (open) {
+      setName('');
+      setDesc('');
+    }
+  }, [open]);
 
   const handleSave = () => {
     if (!name.trim()) return;
@@ -246,31 +288,73 @@ const AddDesignationModal: React.FC<{
   );
 };
 
-/* -------------------- Main Component -------------------- */
-
 const DesignationSelector: React.FC<DesignationSelectorProps> = ({
   open,
   onClose,
   onSave,
   selectedDesignations,
 }) => {
-  const [designations, setDesignations] = useState<string[]>([]);
-  const [search, setSearch] = useState('');
-  const [selected, setSelected] = useState<string[]>([]);
-  const [error, setError] = useState('');
-  const [addModalOpen, setAddModalOpen] = useState(false);
+  const { fetchDesignations, createDesignation } = useDesignationStore();
 
-  useEffect(() => {
-    fetchDesignations().then(setDesignations);
-  }, []);
+  const [designations, setDesignations] = React.useState<Designation[]>([]);
+  const [isLoading, setIsLoading] = React.useState(false);
+  const [hasMore, setHasMore] = React.useState(true);
+  const [offset, setOffset] = React.useState(0);
+  const limit = 20;
 
-  useEffect(() => {
+  const [search, setSearch] = React.useState('');
+  const [selected, setSelected] = React.useState<string[]>([]);
+  const [error, setError] = React.useState('');
+  const [addModalOpen, setAddModalOpen] = React.useState(false);
+
+  React.useEffect(() => {
     if (open) {
+      setDesignations([]);
+      setOffset(0);
+      setHasMore(true);
+      setIsLoading(false);
       setSelected(selectedDesignations);
       setSearch('');
       setError('');
+      loadMoreDesignations(0);
     }
-  }, [open, selectedDesignations]);
+  }, [open]);
+
+  const loadMoreDesignations = React.useCallback(
+    async (forcedOffset?: number) => {
+      if (isLoading || !hasMore) return;
+
+      setIsLoading(true);
+
+      const fetchOffset = forcedOffset ?? offset;
+      const result = await fetchDesignations({ offset: fetchOffset, limit });
+
+      setDesignations(prev => [...prev, ...result]);
+      setOffset(fetchOffset + result.length);
+      setHasMore(result.length === limit);
+      setIsLoading(false);
+    },
+    [isLoading, hasMore, offset, fetchDesignations]
+  );
+
+  const onListScroll = React.useCallback(
+    (e: React.UIEvent<HTMLUListElement>) => {
+      const t = e.currentTarget;
+      if (t.scrollHeight - t.scrollTop <= t.clientHeight + 30) {
+        loadMoreDesignations();
+      }
+    },
+    [loadMoreDesignations]
+  );
+
+  const handleRemove = React.useCallback(
+    (depId: string) => setSelected(s => s.filter(id => id !== depId)),
+    []
+  );
+  const handleSelect = React.useCallback(
+    (depId: string) => setSelected(s => [...s, depId]),
+    []
+  );
 
   const handleSave = () => {
     if (!selected.length) {
@@ -281,25 +365,26 @@ const DesignationSelector: React.FC<DesignationSelectorProps> = ({
     onClose();
   };
 
-  const handleAddDesignation = (name: string) => {
-    if (designations.includes(name)) {
-      alert('This designation already exists.');
-      return;
+  const handleAddDesignation = async (name: string, desc: string) => {
+    const success = await createDesignation(name, desc);
+    if (success) {
+      const latest = await fetchDesignations({
+        offset: 0,
+        limit: offset + limit,
+      });
+      setDesignations(latest);
+
+      const newDep = latest.find(
+        d => d.name.toLowerCase() === name.toLowerCase()
+      );
+      if (newDep) {
+        setSelected(prev => [...prev, newDep.id]);
+
+        setSearch('');
+        setAddModalOpen(false);
+      }
     }
-    setDesignations(prev => [...prev, name]);
-    setSelected(prev => [...prev, name]);
-    setAddModalOpen(false);
   };
-
-  const handleRemove = useCallback(
-    (d: string) => setSelected(s => s.filter(x => x !== d)),
-    []
-  );
-  const handleSelect = useCallback(
-    (d: string) => setSelected(s => [...s, d]),
-    []
-  );
-
   return (
     <>
       <Modal
@@ -328,7 +413,6 @@ const DesignationSelector: React.FC<DesignationSelectorProps> = ({
               boxShadow: '0 12px 40px #223caa30',
             }}
           >
-            {/* Header (no + symbol) */}
             <Box
               sx={{
                 display: 'flex',
@@ -345,16 +429,14 @@ const DesignationSelector: React.FC<DesignationSelectorProps> = ({
                 Setup Designations
               </Typography>
               <Button
-                onClick={() => setSelected(designations)}
+                onClick={() => setSelected(designations.map(d => d.id))}
                 sx={{ color: '#fff', fontWeight: 700, textTransform: 'none' }}
               >
                 Select All
               </Button>
             </Box>
 
-            {/* Content */}
             <Box sx={{ px: 2, py: 3, bgcolor: '#fafbfc' }}>
-              {/* Search and Add button */}
               <Box
                 sx={{
                   border: '1px solid #dadada',
@@ -391,20 +473,24 @@ const DesignationSelector: React.FC<DesignationSelectorProps> = ({
                   search={search}
                   onSelect={handleSelect}
                   onAddNew={() => setAddModalOpen(true)}
+                  onListScroll={onListScroll}
+                  loading={isLoading}
+                  hasMore={hasMore}
                 />
               </Box>
 
-              {/* Selected chips */}
-              <SelectedChips selected={selected} onRemove={handleRemove} />
+              <SelectedChips
+                selected={selected}
+                allDesignations={designations}
+                onRemove={handleRemove}
+              />
 
-              {/* Error */}
               {error && (
                 <Alert severity='error' sx={{ mb: 2 }}>
                   {error}
                 </Alert>
               )}
 
-              {/* Actions */}
               <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2 }}>
                 <Button onClick={onClose} variant='outlined'>
                   Cancel
@@ -425,7 +511,6 @@ const DesignationSelector: React.FC<DesignationSelectorProps> = ({
         </Box>
       </Modal>
 
-      {/* Add Designation Modal */}
       <AddDesignationModal
         open={addModalOpen}
         onClose={() => setAddModalOpen(false)}
