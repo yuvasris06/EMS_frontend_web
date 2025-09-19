@@ -11,9 +11,7 @@ const WorkspaceSetup = lazy(() => import('../Auth/WorkspaceSetup'));
 const SetupWizard = lazy(() => import('../Workspace/SetupWizard'));
 const ForgotPassword = lazy(() => import('../Auth/ForgotPassword'));
 const ResetPassword = lazy(() => import('../Auth/CheckEmail'));
-const AppLayout = lazy(() =>
-  import('../Layout/AppLayout').then(module => ({ default: module.AppLayout }))
-);
+const AppLayout = lazy(() => import('../Layout/AppLayout'));
 const Dashboard = lazy(() => import('../Dashboard/Dashboard'));
 
 const RouteLoadingSpinner = () => (
