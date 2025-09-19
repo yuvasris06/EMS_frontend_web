@@ -60,7 +60,6 @@ export const useDesignationStore = create<DesignationState>()(
         }
       },
 
-
       createDesignation: async (name, description) => {
         set({ isLoading: true });
         try {
@@ -86,7 +85,7 @@ export const useDesignationStore = create<DesignationState>()(
           set({ isLoading: false });
         }
       },
-      
+
       updateDesignation: async (id, data) => {
         set({ isLoading: true });
         try {
@@ -124,5 +123,3 @@ export const useDesignationStore = create<DesignationState>()(
     }
   )
 );
-
-     

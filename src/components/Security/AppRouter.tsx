@@ -1,7 +1,8 @@
 import { Box, CircularProgress } from '@mui/material';
-import React, { lazy, Suspense, useMemo } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import React, { lazy, Suspense, useMemo, useEffect } from 'react';
+import { Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 
+import { setNavigator } from '../../services/navigationService';
 import { useAuthStore } from '../../store/authStore';
 
 const LoginForm = lazy(() => import('../Auth/LoginForm'));
@@ -10,7 +11,7 @@ const SignUpForm = lazy(() => import('../Auth/SignUpForm'));
 const WorkspaceSetup = lazy(() => import('../Auth/WorkspaceSetup'));
 const SetupWizard = lazy(() => import('../Workspace/SetupWizard'));
 const ForgotPassword = lazy(() => import('../Auth/ForgotPassword'));
-const ResetPassword = lazy(() => import('../Auth/CheckEmail'));
+const ResetPassword = lazy(() => import('../Auth/VerifyEmail'));
 const AppLayout = lazy(() =>
   import('../Layout/AppLayout').then(module => ({ default: module.AppLayout }))
 );
@@ -39,95 +40,55 @@ const RouteLoadingSpinner = () => (
   </Box>
 );
 
+const LazyRoute: React.FC<{ component: React.ComponentType }> = ({
+  component: Component,
+}) => (
+  <Suspense fallback={<RouteLoadingSpinner />}>
+    <Component />
+  </Suspense>
+);
+
 const AppRouter = () => {
   const { isAuthenticated, user } = useAuthStore();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    setNavigator(navigate);
+  }, [navigate]);
 
   // Memoize public and onboarding routes
   const publicRoutes = useMemo(
     () => (
       <>
-        <Route
-          path='/login'
-          element={
-            <Suspense fallback={<RouteLoadingSpinner />}>
-              <LoginForm />
-            </Suspense>
-          }
-        />
-        <Route
-          path='/signup'
-          element={
-            <Suspense fallback={<RouteLoadingSpinner />}>
-              <SignupFlow />
-            </Suspense>
-          }
-        >
-          <Route
-            index
-            element={
-              <Suspense fallback={<RouteLoadingSpinner />}>
-                <SignUpForm />
-              </Suspense>
-            }
-          />
+        <Route path='/login' element={<LazyRoute component={LoginForm} />} />
+        <Route path='/signup' element={<LazyRoute component={SignupFlow} />}>
+          <Route index element={<LazyRoute component={SignUpForm} />} />
           <Route
             path='workspace'
-            element={
-              <Suspense fallback={<RouteLoadingSpinner />}>
-                <WorkspaceSetup />
-              </Suspense>
-            }
+            element={<LazyRoute component={WorkspaceSetup} />}
           />
-          {/* Onboarding steps: route each step to SetupWizard */}
           <Route
             path='department'
-            element={
-              <Suspense fallback={<RouteLoadingSpinner />}>
-                <SetupWizard />
-              </Suspense>
-            }
+            element={<LazyRoute component={SetupWizard} />}
           />
           <Route
             path='designation'
-            element={
-              <Suspense fallback={<RouteLoadingSpinner />}>
-                <SetupWizard />
-              </Suspense>
-            }
+            element={<LazyRoute component={SetupWizard} />}
           />
-          <Route
-            path='shift'
-            element={
-              <Suspense fallback={<RouteLoadingSpinner />}>
-                <SetupWizard />
-              </Suspense>
-            }
-          />
+          <Route path='shift' element={<LazyRoute component={SetupWizard} />} />
           <Route
             path='allset'
-            element={
-              <Suspense fallback={<RouteLoadingSpinner />}>
-                <SetupWizard />
-              </Suspense>
-            }
+            element={<LazyRoute component={SetupWizard} />}
           />
         </Route>
         <Route
           path='/forgot-password'
-          element={
-            <Suspense fallback={<RouteLoadingSpinner />}>
-              <ForgotPassword />
-            </Suspense>
-          }
+          element={<LazyRoute component={ForgotPassword} />}
         />
 
         <Route
           path='/reset-password'
-          element={
-            <Suspense fallback={<RouteLoadingSpinner />}>
-              <ResetPassword />
-            </Suspense>
-          }
+          element={<LazyRoute component={ResetPassword} />}
         />
         <Route path='*' element={<Navigate to='/login' replace />} />
       </>
@@ -154,11 +115,7 @@ const AppRouter = () => {
     [user?.name]
   );
 
-  return (
-    <BrowserRouter>
-      <Routes>{isAuthenticated ? protectedRoutes : publicRoutes}</Routes>
-    </BrowserRouter>
-  );
+  return <Routes>{isAuthenticated ? protectedRoutes : publicRoutes}</Routes>;
 };
 
 export default React.memo(AppRouter);
