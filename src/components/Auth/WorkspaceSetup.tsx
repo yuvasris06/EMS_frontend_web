@@ -65,11 +65,10 @@ const WorkspaceSetup: React.FC = () => {
         };
 
         setData(updatedData);
-        console.log('Signup store updated with workspace data:', updatedData);
 
         navigate('/signup/department');
       } catch (error) {
-        console.error('Error during workspace form submission:', error);
+        console.error('Error submitting workspace data:', error);
       }
     },
     [setData, navigate]

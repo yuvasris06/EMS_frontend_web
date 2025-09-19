@@ -189,8 +189,6 @@ const SetupWizard: React.FC = () => {
                 else if (idx === 2) setShiftModalOpen(true);
               }}
               onFinish={async () => {
-                // **Final step: console log payload and navigate to dashboard**
-                console.log('Final Signup Payload:', signupData); // <-- payload here
                 const success = await completeSignup();
                 if (success) navigate('/dashboard');
               }}
