@@ -1,28 +1,30 @@
-import { Box, Typography } from '@mui/material';
-import React from 'react';
+import { Box } from '@mui/material';
 
-interface DashboardProps {
-  userName?: string;
-}
+import CardsRow from './Cards/CardsRow';
+import WelcomeCard from './WelcomeCard/WelcomeCard';
 
-const Dashboard: React.FC<DashboardProps> = ({ userName }) => {
-  return (
-    <Box sx={{ p: 3 }}>
-      <Typography variant='h4' gutterBottom>
-        Welcome to Your App!
-      </Typography>
+const SIDEBAR_WIDTH = 240;
 
-      {userName && (
-        <Typography variant='body1' gutterBottom>
-          You are logged in as: <strong>{userName}</strong>
-        </Typography>
-      )}
+const DashboardContainer = () => (
+  <Box
+    sx={{
+      minHeight: '100vh',
+      width: '100%',
+      backgroundImage: 'url(/assets/bg.jpg)',
+      backgroundSize: 'cover',
+      backgroundRepeat: 'no-repeat',
+      backgroundPosition: 'center',
+      display: 'flex',
+      flexDirection: 'column',
+      // alignment to the right of sidebar
+      paddingLeft: `${SIDEBAR_WIDTH}px`,
+      boxSizing: 'border-box',
+      p: 3,
+    }}
+  >
+    <WelcomeCard />
+    <CardsRow />
+  </Box>
+);
 
-      <Typography variant='body2'>
-        This is your dashboard content. Add charts, cards, or widgets here.
-      </Typography>
-    </Box>
-  );
-};
-
-export default Dashboard;
+export default DashboardContainer;

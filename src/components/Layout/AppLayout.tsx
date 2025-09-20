@@ -40,8 +40,8 @@ const AppLayout: React.FC<AppLayoutProps> = ({ children, title }) => {
         <main
           style={{
             flex: 1,
-            backgroundColor: '#F8FAFC',
-            padding: 24,
+            backgroundColor: title === 'Dashboard' ? 'transparent' : '#F8FAFC',
+            padding: title === 'Dashboard' ? 0 : 24, // 👈 Fix padding issue
             overflowY: 'auto',
           }}
         >

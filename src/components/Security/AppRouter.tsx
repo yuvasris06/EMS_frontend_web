@@ -141,7 +141,7 @@ const AppRouter = () => {
           element={
             <Suspense fallback={<RouteLoadingSpinner />}>
               <AppLayout title='Dashboard'>
-                <Dashboard userName={user?.name} />
+                <Dashboard />
               </AppLayout>
             </Suspense>
           }
