@@ -1,11 +1,14 @@
 import axios, { AxiosInstance, AxiosRequestConfig, AxiosResponse } from 'axios';
 
 import { API_CONFIG, HTTP_STATUS, AUTH_CONFIG } from '../constants/api';
+import { navigateTo } from '../services/navigationService';
 import { ApiResponse, RequestConfig } from '../types/api';
 import {
   handleApiError,
   handleNetworkError,
   isRetryableError,
+  getErrorMessage,
+  getErrorStatus,
 } from '../utils/errorHandler';
 
 class ApiService {
@@ -75,7 +78,7 @@ class ApiService {
         if (error.response?.status === HTTP_STATUS.UNAUTHORIZED) {
           // Clear auth token and redirect to login
           this.clearAuthToken();
-          window.location.href = '/login';
+          navigateTo('/login');
         }
 
         return Promise.reject(new Error(error));
@@ -122,8 +125,12 @@ class ApiService {
       } else {
         handleApiError(error);
       }
-
-      throw error;
+      return {
+        data: null as any,
+        message: getErrorMessage(error),
+        success: false,
+        status: getErrorStatus(error),
+      };
     }
   }
 

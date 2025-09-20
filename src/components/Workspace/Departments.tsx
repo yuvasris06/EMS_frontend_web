@@ -12,25 +12,15 @@ import {
   ListItemText,
   Chip,
   Alert,
+  CircularProgress,
 } from '@mui/material';
 import React, { useEffect, useState, useCallback, memo } from 'react';
 
+import { useDepartmentStore } from '../../store/useDepartmentStore';
+
 const PRIMARY_BLUE = '#355ad5';
 
-const fetchDepartments = async (): Promise<string[]> =>
-  new Promise(resolve =>
-    setTimeout(
-      () =>
-        resolve([
-          'Human Resources (HR)',
-          'Marketing',
-          'IT Support',
-          'Finance',
-          'Sales',
-        ]),
-      300
-    )
-  );
+type Department = { id: string; name: string; description?: string };
 
 type DepartmentSelectorProps = {
   open: boolean;
@@ -40,136 +30,177 @@ type DepartmentSelectorProps = {
 };
 
 const DepartmentList: React.FC<{
-  items: string[];
+  items: Department[];
   selected: string[];
   search: string;
-  onSelect: (dep: string) => void;
+  onSelect: (depId: string) => void;
   onAddNew: () => void;
-}> = memo(({ items, selected, search, onSelect, onAddNew }) => {
-  const filtered = items.filter(
-    d => !selected.includes(d) && d.toLowerCase().includes(search.toLowerCase())
-  );
-  const noResults = search.trim() && filtered.length === 0;
+  onListScroll: (e: React.UIEvent<HTMLUListElement>) => void;
+  loading: boolean;
+  hasMore: boolean;
+}> = memo(
+  ({
+    items,
+    selected,
+    search,
+    onSelect,
+    onAddNew,
+    onListScroll,
+    loading,
+    hasMore,
+  }) => {
+    const filtered = items.filter(
+      d =>
+        !selected.includes(d.id) &&
+        d.name.toLowerCase().includes(search.toLowerCase())
+    );
+    const noResults = search.trim() && filtered.length === 0;
 
-  if (noResults) {
-    return (
-      <Box
-        sx={{
-          py: 4,
-          textAlign: 'center',
-          color: '#b5b8c5',
-          fontSize: { xs: 14, sm: 15 },
-        }}
-      >
-        <span>Oops, no matches found.</span>
-        <Button
-          startIcon={<AddIcon sx={{ color: PRIMARY_BLUE, fontSize: 20 }} />}
-          onClick={onAddNew}
+    if (noResults) {
+      return (
+        <Box
           sx={{
-            mt: 1,
-            fontWeight: 600,
-            color: PRIMARY_BLUE,
-            px: 2,
-            bgcolor: '#eff3fd',
-            borderRadius: 2,
-            fontSize: { xs: 13, sm: 14 },
-            '&:hover': { bgcolor: '#e5ecfb' },
+            py: 4,
+            textAlign: 'center',
+            color: '#b5b8c5',
+            fontSize: 14,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: 1,
           }}
         >
-          Add New Department
-        </Button>
-      </Box>
-    );
-  }
-
-  if (!filtered.length) {
-    return (
-      <Box sx={{ py: 3, textAlign: 'center', color: '#b5b8c5' }}>
-        No departments available
-      </Box>
-    );
-  }
-
-  return (
-    <List sx={{ p: 0, maxHeight: 180, overflowY: 'auto' }}>
-      {filtered.map(dep => (
-        <ListItemButton
-          key={dep}
-          onClick={() => onSelect(dep)}
-          sx={{
-            px: 3,
-            py: 1,
-            borderBottom: '1px solid #f3f3f3',
-            '&:last-child': { borderBottom: 0 },
-          }}
-        >
-          <ListItemText
-            primary={dep}
-            primaryTypographyProps={{
-              fontSize: { xs: 14, sm: 15 },
-              color: '#222',
+          <Box sx={{ width: '100%' }}>Oops, no matches found.</Box>
+          <Button
+            startIcon={<AddIcon sx={{ color: PRIMARY_BLUE, fontSize: 20 }} />}
+            onClick={onAddNew}
+            sx={{
+              fontWeight: 600,
+              color: PRIMARY_BLUE,
+              px: 2,
+              bgcolor: '#eff3fd',
+              borderRadius: 2,
+              fontSize: 13,
+              '&:hover': { bgcolor: '#e5ecfb' },
             }}
-          />
-        </ListItemButton>
-      ))}
-    </List>
-  );
-});
+          >
+            Add New Department
+          </Button>
+        </Box>
+      );
+    }
+    if (!filtered.length) {
+      return (
+        <Box sx={{ py: 3, textAlign: 'center', color: '#b5b8c5' }}>
+          No data found
+        </Box>
+      );
+    }
+
+    return (
+      <List
+        sx={{ p: 0, maxHeight: 180, overflowY: 'auto' }}
+        onScroll={onListScroll}
+      >
+        {filtered.map(dep => (
+          <ListItemButton
+            key={dep.id}
+            onClick={() => onSelect(dep.id)}
+            sx={{
+              px: 3,
+              py: 1,
+              borderBottom: '1px solid #f3f3f3',
+              '&:last-child': { borderBottom: 0 },
+            }}
+          >
+            <ListItemText
+              primary={dep.name}
+              primaryTypographyProps={{ fontSize: 15, color: '#222' }}
+            />
+          </ListItemButton>
+        ))}
+        {loading && (
+          <Box sx={{ display: 'flex', justifyContent: 'center', py: 2 }}>
+            <CircularProgress size={22} />
+          </Box>
+        )}
+        {!hasMore && !loading && filtered.length === 0 && (
+          <Typography
+            sx={{ color: '#b5b8c5', fontSize: 14, textAlign: 'center', py: 2 }}
+          >
+            No more departments.
+          </Typography>
+        )}
+      </List>
+    );
+  }
+);
 
 const SelectedChips: React.FC<{
   selected: string[];
-  onRemove: (dep: string) => void;
-}> = ({ selected, onRemove }) => (
-  <Box
-    sx={{
-      bgcolor: '#fff',
-      border: '1px solid #dadada',
-      borderRadius: 2,
-      minHeight: 40,
-      display: 'flex',
-      flexWrap: 'wrap',
-      gap: 1,
-      p: 2,
-      mb: 3,
-    }}
-  >
-    {selected.length ? (
-      selected.map(dep => (
-        <Chip
-          key={dep}
-          label={dep}
-          onDelete={() => onRemove(dep)}
-          variant='outlined'
-          sx={{
-            bgcolor: '#fff',
-            color: '#222',
-            borderColor: '#e0e0e0',
-            fontSize: 14,
-            height: 30,
-          }}
-        />
-      ))
-    ) : (
-      <Typography sx={{ color: '#b5b8c5', fontSize: 14 }}>
-        No department selected.
-      </Typography>
-    )}
-  </Box>
-);
+  allDepartments: Department[];
+  onRemove: (depId: string) => void;
+}> = ({ selected, allDepartments, onRemove }) => {
+  const getName = (id: string) =>
+    allDepartments.find(dep => dep.id === id)?.name || id;
+
+  return (
+    <Box
+      sx={{
+        bgcolor: '#fff',
+        border: '1px solid #dadada',
+        borderRadius: 2,
+        minHeight: 40,
+        display: 'flex',
+        flexWrap: 'wrap',
+        gap: 1,
+        p: 2,
+        mb: 3,
+      }}
+    >
+      {selected.length ? (
+        selected.map(depId => (
+          <Chip
+            key={depId}
+            label={getName(depId)}
+            onDelete={() => onRemove(depId)}
+            variant='outlined'
+            sx={{
+              bgcolor: '#fff',
+              color: '#222',
+              borderColor: '#e0e0e0',
+              fontSize: 14,
+              height: 30,
+            }}
+          />
+        ))
+      ) : (
+        <Typography sx={{ color: '#b5b8c5', fontSize: 14 }}>
+          No department selected.
+        </Typography>
+      )}
+    </Box>
+  );
+};
 
 const AddDepartmentModal: React.FC<{
   open: boolean;
   onClose: () => void;
   onSave: (name: string, desc: string) => void;
 }> = ({ open, onClose, onSave }) => {
-  const [name, setName] = useState('');
-  const [desc, setDesc] = useState('');
+  const [name, setName] = React.useState('');
+  const [desc, setDesc] = React.useState('');
+
+  useEffect(() => {
+    if (open) {
+      setName('');
+      setDesc('');
+    }
+  }, [open]);
 
   const handleSave = () => {
     if (!name.trim()) return;
     onSave(name.trim(), desc.trim());
-    setName('');
-    setDesc('');
   };
 
   return (
@@ -247,45 +278,92 @@ const DepartmentSelector: React.FC<DepartmentSelectorProps> = ({
   onSave,
   selectedDepartments,
 }) => {
-  const [departments, setDepartments] = useState<string[]>([]);
-  const [search, setSearch] = useState('');
-  const [selected, setSelected] = useState<string[]>([]);
-  const [error, setError] = useState('');
-  const [addModalOpen, setAddModalOpen] = useState(false);
+  const { fetchDepartments, createDepartment } = useDepartmentStore();
+  const [departments, setDepartments] = React.useState<Department[]>([]);
+  const [offset, setOffset] = React.useState(0);
+  const limit = 20;
+  const [hasMore, setHasMore] = React.useState(true);
+  const [isLoading, setIsLoading] = React.useState(false);
 
-  useEffect(() => {
-    fetchDepartments().then(setDepartments);
-  }, []);
-  useEffect(() => {
+  const [search, setSearch] = React.useState('');
+  const [selected, setSelected] = React.useState<string[]>([]);
+  const [error, setError] = React.useState('');
+  const [addModalOpen, setAddModalOpen] = React.useState(false);
+
+  React.useEffect(() => {
     if (open) {
+      setDepartments([]);
+      setOffset(0);
+      setHasMore(true);
+      setIsLoading(false);
       setSelected(selectedDepartments);
       setSearch('');
       setError('');
+      loadMoreDepartments(0);
     }
-  }, [open, selectedDepartments]);
+  }, [open]);
+
+  const loadMoreDepartments = React.useCallback(
+    async (forcedOffset?: number) => {
+      if (isLoading || !hasMore) return;
+
+      setIsLoading(true);
+
+      const fetchOffset = forcedOffset ?? offset;
+      const result = await fetchDepartments({ offset: fetchOffset, limit });
+
+      setDepartments(prev => [...prev, ...result]);
+      setOffset(fetchOffset + result.length);
+      setHasMore(result.length === limit);
+      setIsLoading(false);
+    },
+    [isLoading, hasMore, offset, fetchDepartments]
+  );
+
+  const onListScroll = React.useCallback(
+    (e: React.UIEvent<HTMLUListElement>) => {
+      const t = e.currentTarget;
+      if (t.scrollHeight - t.scrollTop <= t.clientHeight + 32) {
+        loadMoreDepartments();
+      }
+    },
+    [loadMoreDepartments]
+  );
+
+  const handleRemove = React.useCallback(
+    (depId: string) => setSelected(s => s.filter(d => d !== depId)),
+    []
+  );
+  const handleSelect = React.useCallback(
+    (depId: string) => setSelected(s => [...s, depId]),
+    []
+  );
 
   const handleSave = () => {
-    if (!selected.length)
-      return setError('Please select at least one department.');
+    if (!selected.length) {
+      setError('Please select at least one department.');
+      return;
+    }
     onSave(selected);
     onClose();
   };
+  const handleCreateDepartment = async (name: string, desc: string) => {
+    const success = await createDepartment(name, desc);
+    if (success) {
+      const latest = await fetchDepartments({
+        offset: 0,
+        limit: offset + limit,
+      });
+      setDepartments(latest);
+      const newDep = latest.find(
+        d => d.name.toLowerCase() === name.toLowerCase()
+      );
+      if (newDep) setSelected(prev => [...prev, newDep.id]);
+      setSearch('');
 
-  const handleAddDepartment = (name: string) => {
-    if (departments.includes(name)) return alert('Department already exists.');
-    setDepartments(p => [...p, name]);
-    setSelected(p => [...p, name]);
-    setAddModalOpen(false);
+      setAddModalOpen(false);
+    }
   };
-
-  const handleRemove = useCallback(
-    (dep: string) => setSelected(s => s.filter(d => d !== dep)),
-    []
-  );
-  const handleSelect = useCallback(
-    (dep: string) => setSelected(s => [...s, dep]),
-    []
-  );
 
   return (
     <>
@@ -331,7 +409,7 @@ const DepartmentSelector: React.FC<DepartmentSelectorProps> = ({
                 Setup Departments
               </Typography>
               <Button
-                onClick={() => setSelected([...departments])}
+                onClick={() => setSelected(departments.map(d => d.id))}
                 sx={{ color: '#fff', fontWeight: 700, textTransform: 'none' }}
               >
                 Select All
@@ -374,10 +452,18 @@ const DepartmentSelector: React.FC<DepartmentSelectorProps> = ({
                   search={search}
                   onSelect={handleSelect}
                   onAddNew={() => setAddModalOpen(true)}
+                  onListScroll={onListScroll}
+                  loading={isLoading}
+                  hasMore={hasMore}
                 />
               </Box>
 
-              <SelectedChips selected={selected} onRemove={handleRemove} />
+              <SelectedChips
+                selected={selected}
+                allDepartments={departments}
+                onRemove={handleRemove}
+              />
+
               {error && (
                 <Alert severity='error' sx={{ mb: 2 }}>
                   {error}
@@ -403,11 +489,10 @@ const DepartmentSelector: React.FC<DepartmentSelectorProps> = ({
           </Paper>
         </Box>
       </Modal>
-
       <AddDepartmentModal
         open={addModalOpen}
         onClose={() => setAddModalOpen(false)}
-        onSave={(n, d) => handleAddDepartment(n)}
+        onSave={handleCreateDepartment}
       />
     </>
   );

@@ -3,20 +3,19 @@ import { Box, Paper, Typography, Button } from '@mui/material';
 import React, { useMemo, useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
-import { useWorkspaceStore } from '../../store/workspaceStore';
+import { useAuthStore, SignupPayload } from '../../store/authStore';
 import SignupStepper from '../Common/SignupStepper';
 
 import DepartmentSelector from './Departments';
 import DesignationSelector from './Designations';
-import ShiftSelector, { Shift } from './Shifts';
+import ShiftSelector from './Shifts';
 
 const PRIMARY_COLOR = '#6373e9';
 
 const steps = [
   {
     title: 'Setup Departments',
-    description:
-      'Departments help you organize your team based on roles or functions (e.g., HR, Marketing...)',
+    description: 'Departments help you organize your team...',
     cta: 'Add Departments',
     illustration: (
       <img
@@ -29,8 +28,7 @@ const steps = [
   },
   {
     title: 'Setup Designations',
-    description:
-      'Designations define the titles or roles of individuals (e.g., Manager, Developer, Intern...)',
+    description: 'Designations define titles or roles...',
     cta: 'Add Designations',
     illustration: (
       <img
@@ -43,8 +41,7 @@ const steps = [
   },
   {
     title: 'Setup Shifts',
-    description:
-      'Shifts help you structure work hours (e.g., Day, Night, Rotational...)',
+    description: 'Shifts help you structure work hours...',
     cta: 'Add Shifts',
     illustration: (
       <img
@@ -57,8 +54,7 @@ const steps = [
   },
   {
     title: "You're all set!",
-    description:
-      'Organization setup completed. Access your dashboard to start managing.',
+    description: 'Organization setup completed.',
     cta: 'Finish Setup',
     illustration: (
       <img
@@ -81,29 +77,29 @@ const pathToStep: Record<string, number> = {
 const stepPathList = steps.map(s => s.path);
 
 const SetupWizard: React.FC = () => {
-  const workspaceName = useWorkspaceStore(state => state.workspaceName);
+  const { completeSignup, isLoading, signupData, setData } = useAuthStore();
   const navigate = useNavigate();
   const location = useLocation();
 
   const [currentStep, setCurrentStep] = useState(0);
 
+  const [selectedDepartments, setSelectedDepartments] = useState<number[]>([]);
+  const [selectedDesignations, setSelectedDesignations] = useState<number[]>(
+    []
+  );
+  const [selectedShifts, setSelectedShifts] = useState<SignupPayload['shifts']>(
+    []
+  );
+
+  const [stepCompleted, setStepCompleted] = useState([false, false, false]);
+
+  const [deptModalOpen, setDeptModalOpen] = useState(false);
+  const [desigModalOpen, setDesigModalOpen] = useState(false);
+  const [shiftModalOpen, setShiftModalOpen] = useState(false);
+
   useEffect(() => {
     setCurrentStep(pathToStep[location.pathname] ?? 0);
   }, [location.pathname]);
-
-  const [deptModalOpen, setDeptModalOpen] = useState(false);
-  const [selectedDepartments, setSelectedDepartments] = useState<string[]>([]);
-  const [step1Completed, setStep1Completed] = useState(false);
-
-  const [desigModalOpen, setDesigModalOpen] = useState(false);
-  const [selectedDesignations, setSelectedDesignations] = useState<string[]>(
-    []
-  );
-  const [step2Completed, setStep2Completed] = useState(false);
-
-  const [shiftModalOpen, setShiftModalOpen] = useState(false);
-  const [selectedShifts, setSelectedShifts] = useState<Shift[]>([]);
-  const [step3Completed, setStep3Completed] = useState(false);
 
   const outerBoxStyles = useMemo(
     () => ({
@@ -143,7 +139,6 @@ const SetupWizard: React.FC = () => {
   );
 
   const goToStep = (idx: number) => navigate(stepPathList[idx]);
-
   const showStepper = false;
   return (
     <Box sx={outerBoxStyles}>
@@ -155,9 +150,9 @@ const SetupWizard: React.FC = () => {
         <Box sx={{ mb: 3.5, textAlign: { xs: 'center', md: 'left' } }}>
           <Typography
             variant='h6'
-            sx={{ fontWeight: 700, fontSize: 20, color: '#16192F', mb: 0.3 }}
+            sx={{ fontWeight: 700, fontSize: 20, mb: 0.3 }}
           >
-            Hi {workspaceName || 'Admin'} !
+            Hi {signupData?.workspaceName || 'Admin'}!
           </Typography>
           <Typography variant='body2' sx={{ color: '#83839a', fontSize: 16 }}>
             Just a few clicks to launch your organization!
@@ -184,63 +179,66 @@ const SetupWizard: React.FC = () => {
               title={step.title}
               description={step.description}
               cta={step.cta}
-              onClick={() => {
-                if (idx === currentStep) {
-                  if (idx === 0) setDeptModalOpen(true);
-                  else if (idx === 1) setDesigModalOpen(true);
-                  else if (idx === 2) setShiftModalOpen(true);
-                }
-              }}
               illustration={step.illustration}
               active={idx === currentStep}
-              disabled={
-                idx !== currentStep ||
-                (idx === 3 &&
-                  !(step1Completed && step2Completed && step3Completed))
-              }
-              success={
-                (idx === 0 && step1Completed) ||
-                (idx === 1 && step2Completed) ||
-                (idx === 2 && step3Completed)
-              }
+              disabled={idx !== currentStep}
+              success={idx < 3 && stepCompleted[idx]}
+              onClick={() => {
+                if (idx === 0) setDeptModalOpen(true);
+                else if (idx === 1) setDesigModalOpen(true);
+                else if (idx === 2) setShiftModalOpen(true);
+              }}
+              onFinish={async () => {
+                const success = await completeSignup();
+                if (success) navigate('/dashboard');
+              }}
+              isLoading={isLoading}
             />
           ))}
         </Box>
       </Box>
 
+      {/* Modals */}
       <DepartmentSelector
         open={deptModalOpen}
         onClose={() => setDeptModalOpen(false)}
-        onSave={selected => {
+        onSave={(selected: string[]) => {
           if (selected.length > 0) {
-            setSelectedDepartments(selected);
-            setStep1Completed(true);
+            const numericSelected = selected.map(Number);
+            setSelectedDepartments(numericSelected);
+            setStepCompleted(prev => [true, prev[1], prev[2]]);
+            setData({ departments: numericSelected });
             goToStep(1);
           }
           setDeptModalOpen(false);
         }}
-        selectedDepartments={selectedDepartments}
+        selectedDepartments={selectedDepartments.map(String)}
       />
+
       <DesignationSelector
         open={desigModalOpen}
         onClose={() => setDesigModalOpen(false)}
-        onSave={selected => {
+        onSave={(selected: string[]) => {
           if (selected.length > 0) {
-            setSelectedDesignations(selected);
-            setStep2Completed(true);
+            const numericSelected = selected.map(Number);
+            setSelectedDesignations(numericSelected);
+            setStepCompleted(prev => [prev[0], true, prev[2]]);
+            setData({ designations: numericSelected });
             goToStep(2);
           }
           setDesigModalOpen(false);
         }}
-        selectedDesignations={selectedDesignations}
+        selectedDesignations={selectedDesignations.map(String)}
       />
+
       <ShiftSelector
         open={shiftModalOpen}
         onClose={() => setShiftModalOpen(false)}
-        onSave={(selected: Shift[]) => {
+        onSave={(selected = []) => {
           if (selected.length > 0) {
             setSelectedShifts(selected);
-            setStep3Completed(true);
+            setStepCompleted(prev => [prev[0], prev[1], true]);
+            setData({ shifts: selected });
             goToStep(3);
           }
           setShiftModalOpen(false);
@@ -251,6 +249,7 @@ const SetupWizard: React.FC = () => {
   );
 };
 
+// ---------------- StepCard ----------------
 type StepCardProps = {
   step: number;
   title: string;
@@ -261,6 +260,8 @@ type StepCardProps = {
   active: boolean;
   disabled: boolean;
   success?: boolean;
+  onFinish?: () => Promise<void>;
+  isLoading?: boolean;
 };
 
 const StepCard = ({
@@ -273,9 +274,9 @@ const StepCard = ({
   active,
   disabled,
   success = false,
+  onFinish,
+  isLoading,
 }: StepCardProps) => {
-  const navigate = useNavigate();
-
   const TITLE_STYLE = {
     fontWeight: 600,
     fontSize: 20,
@@ -304,7 +305,6 @@ const StepCard = ({
   };
 
   if (step === 4) {
-    const isFinalReady = !disabled;
     return (
       <Paper
         elevation={active ? 6 : 2}
@@ -317,7 +317,7 @@ const StepCard = ({
           p: { xs: 2, sm: 3 },
           position: 'relative',
           justifyContent: 'center',
-          opacity: isFinalReady ? 1 : 0.4,
+          opacity: disabled ? 0.4 : 1,
         }}
       >
         <Box sx={{ mb: 1.2 }}>
@@ -334,9 +334,7 @@ const StepCard = ({
               minWidth: 74,
               textAlign: 'center',
             }}
-          >
-            {`Step ${step}`}
-          </Box>
+          >{`Step ${step}`}</Box>
         </Box>
         <Typography variant='h6' sx={TITLE_STYLE}>
           You're all set!
@@ -349,11 +347,11 @@ const StepCard = ({
           fullWidth
           variant='contained'
           color='primary'
-          onClick={() => navigate('/dashboard')}
-          disabled={!isFinalReady}
+          onClick={onFinish}
+          disabled={disabled || isLoading}
           sx={BUTTON_STYLE}
         >
-          Go to Dashboard
+          {isLoading ? 'Finishing...' : 'Go to Dashboard'}
         </Button>
       </Paper>
     );
@@ -389,9 +387,7 @@ const StepCard = ({
             minWidth: 74,
             textAlign: 'center',
           }}
-        >
-          {`Step ${step}`}
-        </Box>
+        >{`Step ${step}`}</Box>
       </Box>
       {success ? (
         <Box
