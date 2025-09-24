@@ -177,8 +177,6 @@ export const useAuthStore = create<AuthStore>()(
         try {
           const { signupData } = get();
 
-          console.log('Signup data:', signupData);
-
           if (
             !signupData.email ||
             !signupData.workspaceName ||
@@ -212,7 +210,6 @@ export const useAuthStore = create<AuthStore>()(
             })),
           };
 
-          console.log('Signup payload:', payload);
           const response = await apiService.post<{ user: User; token: string }>(
             API_ENDPOINTS.AUTH.SIGNUP,
             payload
@@ -236,7 +233,6 @@ export const useAuthStore = create<AuthStore>()(
           toast.error(response.message ?? 'Signup failed');
           return false;
         } catch (err: any) {
-          console.error('Signup error →', err);
           toast.error(err.message ?? 'Signup failed');
           return false;
         } finally {

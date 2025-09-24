@@ -11,6 +11,8 @@ import {
   Campaign,
   BarChart,
   Settings,
+  Money,
+  Folder,
 } from '@mui/icons-material';
 import {
   Drawer,
@@ -35,9 +37,7 @@ const Sidebar: React.FC<SidebarProps> = ({
   setCollapsed,
   sidebarWidth,
 }) => {
-  // Use default logo initially
   const [logoSrc, setLogoSrc] = React.useState('/default-logo.png');
-
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -49,8 +49,8 @@ const Sidebar: React.FC<SidebarProps> = ({
     { text: 'Masters', icon: <Business />, path: '/master' },
     { text: 'Attendance', icon: <CalendarMonth />, path: '/attendance' },
     { text: 'Request', icon: <Assignment />, path: '/requests' },
-    { text: 'Deductions', icon: <Work />, path: '/deductions' },
-    { text: 'Projects', icon: <Work />, path: '/projects' },
+    { text: 'Deductions', icon: <Money />, path: '/deductions' },
+    { text: 'Projects', icon: <Folder />, path: '/projects' },
     { text: 'Payroll', icon: <Payments />, path: '/payroll' },
     { text: 'Announcement', icon: <Campaign />, path: '/announcements' },
     { text: 'Reports', icon: <BarChart />, path: '/reports' },
@@ -61,25 +61,27 @@ const Sidebar: React.FC<SidebarProps> = ({
     <Drawer
       variant='permanent'
       sx={{
-        width: sidebarWidth,
+        width: collapsed ? 100 : sidebarWidth,
         flexShrink: 0,
         '& .MuiDrawer-paper': {
-          width: sidebarWidth,
+          width: collapsed ? 100 : sidebarWidth,
           boxSizing: 'border-box',
-          backgroundColor: '#131B2C',
-          color: '#fff',
-          borderRight: 'none',
+          backgroundColor: '#f5f5f5',
+          color: '#000',
           height: '100vh',
-          overflowX: 'hidden',
+          overflow: 'auto',
           scrollbarWidth: 'none',
           '&::-webkit-scrollbar': { display: 'none' },
           display: 'flex',
           flexDirection: 'column',
+          boxShadow: '2px 0 10px rgba(0,0,0,0.1)',
+          borderRight: '1px solid rgba(0,0,0,0.05)',
+          backgroundImage: 'linear-gradient(to bottom, #ffffff, #f0f0f0)',
         },
       }}
       PaperProps={{ elevation: 0 }}
     >
-      {/* Logo and toggle */}
+      {/* Logo */}
       <Toolbar
         disableGutters
         sx={{
@@ -87,8 +89,8 @@ const Sidebar: React.FC<SidebarProps> = ({
           justifyContent: 'center',
           alignItems: 'center',
           minHeight: 64,
-          px: 2,
           cursor: 'pointer',
+          mb: 1,
         }}
         onClick={() => setCollapsed(!collapsed)}
       >
@@ -110,12 +112,11 @@ const Sidebar: React.FC<SidebarProps> = ({
       {/* Menu List */}
       <List
         sx={{
-          mt: collapsed ? 1 : 2,
+          flexGrow: 1,
           display: 'flex',
           flexDirection: 'column',
-          alignItems: collapsed ? 'center' : 'flex-start',
-          px: collapsed ? 0 : 2,
-          flexGrow: 1,
+          alignItems: collapsed ? 'center' : 'stretch',
+          px: collapsed ? 0 : 1,
         }}
       >
         {menuItems.map(item => {
@@ -126,19 +127,51 @@ const Sidebar: React.FC<SidebarProps> = ({
               onClick={() => navigate(item.path)}
               sx={{
                 my: 0.5,
-                borderRadius: 2,
-                color: active ? '#fff' : '#b0b9c5',
-                backgroundColor: active ? '#2563eb' : 'transparent',
-                '&:hover': { backgroundColor: '#223052', color: '#fff' },
-                minHeight: 48,
-                width: collapsed ? 'auto' : '100%',
-                justifyContent: collapsed ? 'center' : 'flex-start',
+                borderRadius: 1,
+                minHeight: collapsed ? 45 : 45,
+                width: collapsed ? 85 : 'auto',
+                flexDirection: collapsed ? 'column' : 'row',
+                justifyContent: 'center',
+                alignItems: 'center',
+                px: collapsed ? 0 : 2,
+                backgroundColor: active ? '#1A165B' : 'transparent',
+                color: active ? '#fff' : '#000',
+                '&:hover': {
+                  backgroundColor: '#1A165B',
+                  color: '#fff',
+                  '& .MuiListItemIcon-root': { color: '#fff' },
+                },
+                transition: 'all 0.3s',
               }}
             >
-              <ListItemIcon sx={{ color: 'inherit', minWidth: 36 }}>
+              <ListItemIcon
+                sx={{
+                  minWidth: collapsed ? 'auto' : 36,
+                  color: active ? '#fff' : '#000',
+                  justifyContent: 'center',
+                  mb: collapsed ? 0.5 : 0,
+                }}
+              >
                 {item.icon}
               </ListItemIcon>
-              {!collapsed && (
+              {collapsed ? (
+                <ListItemText
+                  primary={item.text}
+                  primaryTypographyProps={{
+                    fontSize: '0.7rem',
+                    fontWeight: active ? 600 : 500,
+                    textAlign: 'center',
+                    lineHeight: 1.2,
+                  }}
+                  sx={{
+                    textAlign: 'center',
+                    overflow: 'hidden',
+                    display: '-webkit-box',
+                    WebkitLineClamp: 2,
+                    WebkitBoxOrient: 'vertical',
+                  }}
+                />
+              ) : (
                 <ListItemText
                   primary={item.text}
                   primaryTypographyProps={{

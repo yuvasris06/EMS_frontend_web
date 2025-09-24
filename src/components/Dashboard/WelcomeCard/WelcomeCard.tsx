@@ -1,33 +1,58 @@
-import { Card, CardContent, Avatar, Typography } from '@mui/material';
+import { Card, CardContent, Avatar, Typography, Box } from '@mui/material';
 
-const WelcomeCard = () => (
-  <Card
-    sx={{
-      mb: 3,
-      bgcolor: '#fff',
-      boxShadow: 2,
-      borderRadius: 2,
-    }}
-  >
-    <CardContent
+import useResponsiveFont from '../../../hooks/useResponsiveFont';
+
+const WelcomeCard = () => {
+  const { heading, text, icon } = useResponsiveFont();
+
+  return (
+    <Card
       sx={{
-        display: 'flex',
-        alignItems: 'center',
-        height: 70,
+        mb: 2,
+        bgcolor: '#fff',
+        boxShadow: 2,
+        borderRadius: 2,
+        width: '100%',
+        maxWidth: '100%',
       }}
     >
-      <Avatar
-        src=''
-        alt='MD Radha'
-        sx={{ width: 48, height: 48, mr: 2, bgcolor: '#F06292' }} // pink avatar
+      <CardContent
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: { xs: 1.5, sm: 2 },
+          py: { xs: 1.5, sm: 2 },
+          px: { xs: 2, sm: 3 },
+        }}
       >
-        R
-      </Avatar>
-      <Typography variant='h6' sx={{ fontWeight: 'bold', color: '#000' }}>
-        Welcome Back, MD Radha
-      </Typography>
-    </CardContent>
-  </Card>
-);
+        <Avatar
+          alt='MD Radha'
+          sx={{
+            width: `calc(${icon} + 0.5rem)`,
+            height: `calc(${icon} + 0.5rem)`,
+            bgcolor: '#F06292',
+            fontSize: `calc(${text} + 0.4rem)`,
+          }}
+        >
+          R
+        </Avatar>
+
+        <Typography
+          variant='h6'
+          sx={{
+            fontWeight: 700,
+            color: '#000',
+            fontSize: heading,
+            whiteSpace: 'nowrap',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+          }}
+        >
+          Welcome Back, MD Radha
+        </Typography>
+      </CardContent>
+    </Card>
+  );
+};
 
 export default WelcomeCard;
