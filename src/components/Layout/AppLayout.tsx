@@ -1,5 +1,5 @@
-import { useMediaQuery, Theme } from '@mui/material';
-import React, { useState } from 'react';
+import { useMediaQuery, Theme, Box } from '@mui/material';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { useAuthStore } from '../../store/authStore';
@@ -17,9 +17,23 @@ const AppLayout: React.FC<AppLayoutProps> = ({ children, title }) => {
   const isMobile = useMediaQuery((theme: Theme) =>
     theme.breakpoints.down('md')
   );
+  const isTablet = useMediaQuery((theme: Theme) =>
+    theme.breakpoints.between('md', 'lg')
+  );
 
   const [collapsed, setCollapsed] = useState(isMobile);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const sidebarWidth = collapsed ? 72 : 240;
+
+  // Update collapsed state when screen size changes
+  useEffect(() => {
+    if (isMobile) {
+      setCollapsed(true);
+      setMobileOpen(false);
+    } else {
+      setCollapsed(false);
+    }
+  }, [isMobile]);
 
   // Get user and logout from store
   const { logout } = useAuthStore();
@@ -30,18 +44,30 @@ const AppLayout: React.FC<AppLayoutProps> = ({ children, title }) => {
     navigate('/login', { replace: true }); // Navigate to login
   };
 
+  const handleDrawerToggle = () => {
+    if (isMobile) {
+      setMobileOpen(!mobileOpen);
+    } else {
+      setCollapsed(!collapsed);
+    }
+  };
+
   return (
-    <div style={{ display: 'flex', height: '100vh' }}>
+    <Box sx={{ display: 'flex', height: '100vh' }}>
       {/* Sidebar */}
       <Sidebar
         collapsed={collapsed}
         setCollapsed={setCollapsed}
         sidebarWidth={sidebarWidth}
+        mobileOpen={mobileOpen}
+        setMobileOpen={setMobileOpen}
+        isMobile={isMobile}
+        onDrawerToggle={handleDrawerToggle}
       />
 
       {/* Main content */}
-      <div
-        style={{
+      <Box
+        sx={{
           flex: 1,
           display: 'flex',
           flexDirection: 'column',
@@ -49,21 +75,28 @@ const AppLayout: React.FC<AppLayoutProps> = ({ children, title }) => {
         }}
       >
         {/* Header */}
-        <Header logout={handleLogout} />
+        <Header
+          logout={handleLogout}
+          onMenuClick={handleDrawerToggle}
+          isMobile={isMobile}
+        />
 
         {/* Page content */}
-        <main
-          style={{
+        <Box
+          component='main'
+          sx={{
             flex: 1,
-            backgroundColor: title === 'Dashboard' ? 'transparent' : '#F8FAFC',
-            padding: title === 'Dashboard' ? 0 : 24,
+            backgroundColor: '#F8FAFC',
+            padding: title === 'Dashboard' ? 0 : { xs: 2, sm: 3, md: 3 },
             overflowY: 'auto',
+            paddingLeft: isMobile ? 2 : title === 'Dashboard' ? 0 : 3,
+            paddingRight: isMobile ? 2 : title === 'Dashboard' ? 0 : 3,
           }}
         >
           {children}
-        </main>
-      </div>
-    </div>
+        </Box>
+      </Box>
+    </Box>
   );
 };
 

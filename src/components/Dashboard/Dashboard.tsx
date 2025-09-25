@@ -1,4 +1,4 @@
-import { Box } from '@mui/material';
+import { Box, useMediaQuery, Theme } from '@mui/material';
 
 import AttendanceOverview from './Cards/AttendanceOverview';
 import CardsRow from './Cards/CardsRow';
@@ -9,9 +9,14 @@ import PerformanceSummary from './Cards/PerformanceSummary';
 import ProjectsCard from './Cards/ProjectsCard';
 import WelcomeCard from './WelcomeCard/WelcomeCard';
 
-const SIDEBAR_WIDTH = 240;
-
 const DashboardContainer = () => {
+  const isMobile = useMediaQuery((theme: Theme) =>
+    theme.breakpoints.down('md')
+  );
+  const isTablet = useMediaQuery((theme: Theme) =>
+    theme.breakpoints.between('md', 'lg')
+  );
+
   const cards = [
     EmployeeByDepartment,
     EmployeeStatus,
@@ -26,15 +31,10 @@ const DashboardContainer = () => {
       sx={{
         minHeight: '100vh',
         width: '100%',
-        backgroundImage: 'url(/assets/bg.jpg)',
-        backgroundSize: 'cover',
-        backgroundRepeat: 'no-repeat',
-        backgroundPosition: 'center',
         display: 'flex',
         flexDirection: 'column',
-        paddingLeft: `${SIDEBAR_WIDTH}px`,
         boxSizing: 'border-box',
-        p: 3,
+        p: { xs: 2, sm: 2.5, md: 3 },
       }}
     >
       <WelcomeCard />
@@ -42,10 +42,10 @@ const DashboardContainer = () => {
 
       <Box
         sx={{
-          mt: 3,
+          mt: { xs: 2, sm: 2.5, md: 3 },
           display: 'flex',
           flexWrap: 'wrap',
-          gap: 2,
+          gap: { xs: 1.5, sm: 2, md: 2 },
           justifyContent: 'flex-start',
           alignItems: 'stretch',
           width: '100%',
@@ -57,14 +57,15 @@ const DashboardContainer = () => {
             sx={{
               flex: {
                 xs: '1 1 100%', // mobile: 1 card per row
-                sm: '1 1 calc(50% - 16px)', // tablet: 2 cards per row
-                md: '1 1 calc(50% - 16px)', // desktop: 2 cards per row
+                sm: '1 1 calc(50% - 8px)', // small tablet: 2 cards per row
+                md: '1 1 calc(50% - 16px)', // tablet: 2 cards per row
+                lg: '1 1 calc(33.333% - 16px)', // desktop: 3 cards per row
               },
-              minWidth: 220,
+              minWidth: { xs: 280, sm: 300, md: 320 },
               maxWidth: '100%',
             }}
           >
-            <CardComponent /> {/* responsive fonts and chart handled inside */}
+            <CardComponent />
           </Box>
         ))}
       </Box>

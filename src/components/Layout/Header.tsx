@@ -1,5 +1,6 @@
 import CampaignIcon from '@mui/icons-material/Campaign';
 import LogoutIcon from '@mui/icons-material/Logout';
+import MenuIcon from '@mui/icons-material/Menu';
 import NotificationsIcon from '@mui/icons-material/Notifications';
 import PersonIcon from '@mui/icons-material/Person';
 import {
@@ -19,9 +20,11 @@ import { useNavigate } from 'react-router-dom';
 
 interface HeaderProps {
   logout: () => void;
+  onMenuClick: () => void;
+  isMobile: boolean;
 }
 
-const Header: React.FC<HeaderProps> = ({ logout }) => {
+const Header: React.FC<HeaderProps> = ({ logout, onMenuClick, isMobile }) => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const open = Boolean(anchorEl);
   const navigate = useNavigate();
@@ -40,33 +43,45 @@ const Header: React.FC<HeaderProps> = ({ logout }) => {
     logout();
   };
 
-  const isMobile = useMediaQuery((theme: Theme) =>
+  const isMobileScreen = useMediaQuery((theme: Theme) =>
     theme.breakpoints.down('sm')
   );
   const isTablet = useMediaQuery((theme: Theme) =>
     theme.breakpoints.between('sm', 'md')
   );
 
-  const iconSize = isMobile ? 20 : isTablet ? 24 : 26;
-  const avatarSize = isMobile ? 30 : isTablet ? 34 : 36;
-  const fontSize = isMobile ? 14 : isTablet ? 15 : 16;
-  const spacing = isMobile ? 1.2 : 2;
+  const iconSize = isMobileScreen ? 20 : isTablet ? 24 : 26;
+  const avatarSize = isMobileScreen ? 30 : isTablet ? 34 : 36;
+  const fontSize = isMobileScreen ? 14 : isTablet ? 15 : 16;
+  const spacing = isMobileScreen ? 1.2 : 2;
 
   return (
     <Box
       sx={{
-        height: isMobile ? 56 : 64,
+        height: isMobileScreen ? 56 : 64,
         width: '100%',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
-        px: isMobile ? 2 : 3,
+        px: isMobileScreen ? 2 : 3,
         bgcolor: '#fff',
         boxShadow: 1,
       }}
     >
-      {/* Left spacer or logo (optional) */}
-      <Box sx={{ flex: 1 }} />
+      {/* Left section - Menu button for mobile */}
+      <Box sx={{ display: 'flex', alignItems: 'center' }}>
+        {isMobile && (
+          <IconButton
+            onClick={onMenuClick}
+            sx={{
+              mr: 1,
+              color: '#616161',
+            }}
+          >
+            <MenuIcon sx={{ fontSize: iconSize }} />
+          </IconButton>
+        )}
+      </Box>
 
       {/* Right section */}
       <Box sx={{ display: 'flex', alignItems: 'center', gap: spacing }}>
@@ -107,7 +122,7 @@ const Header: React.FC<HeaderProps> = ({ logout }) => {
           >
             U
           </Avatar>
-          {!isMobile && (
+          {!isMobileScreen && (
             <Typography
               sx={{
                 fontWeight: 600,
