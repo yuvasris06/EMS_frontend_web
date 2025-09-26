@@ -156,7 +156,7 @@ const EventsCard = () => {
                       bgcolor: '#E6E6EE',
                       p: 1.2,
                       borderRadius: 2,
-                      minWidth: { xs: 220, sm: 240, md: 'auto' },
+                      minWidth: { xs: 315, sm: 315, md: 'auto' },
                     }}
                   >
                     <Box
