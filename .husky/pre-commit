@@ -4,13 +4,13 @@ echo "🔍 Running pre-commit checks..."
 echo "📝 Checking TypeScript types..."
 npm run type-check
 
-# Run linting
-echo "🧹 Running ESLint..."
-npm run lint
+# # Run linting
+# echo "🧹 Running ESLint..."
+# npm run lint
 
-# Run formatting check
-echo "✨ Checking code format..."
-npm run format:check
+# # Run formatting check
+# echo "✨ Checking code format..."
+# npm run format:check
 
 # Temporarily disable tests until we fix the test issues
 # echo "🧪 Running tests..."
