@@ -21,17 +21,24 @@ const AppLayout: React.FC<AppLayoutProps> = ({ children, title }) => {
   const [collapsed, setCollapsed] = useState(isMobile);
   const sidebarWidth = collapsed ? 72 : 240;
 
-  // Get user and logout from store
   const { logout } = useAuthStore();
 
-  // Logout function passed to Header
   const handleLogout = () => {
-    logout(); // Clears auth state
-    navigate('/login', { replace: true }); // Navigate to login
+    logout();
+    navigate('/login', { replace: true });
   };
 
   return (
-    <div style={{ display: 'flex', height: '100vh' }}>
+    <div
+      style={{
+        display: 'flex',
+        height: '100vh',
+        backgroundImage: 'url(/assets/bg.jpg)',
+        backgroundSize: 'cover',
+        backgroundRepeat: 'no-repeat',
+        backgroundPosition: 'center',
+      }}
+    >
       {/* Sidebar */}
       <Sidebar
         collapsed={collapsed}
@@ -55,9 +62,9 @@ const AppLayout: React.FC<AppLayoutProps> = ({ children, title }) => {
         <main
           style={{
             flex: 1,
-            backgroundColor: title === 'Dashboard' ? 'transparent' : '#F8FAFC',
             padding: title === 'Dashboard' ? 0 : 24,
             overflowY: 'auto',
+            backgroundColor: 'transparent', 
           }}
         >
           {children}

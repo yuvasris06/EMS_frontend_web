@@ -26,10 +26,6 @@ const DashboardContainer = () => {
       sx={{
         minHeight: '100vh',
         width: '100%',
-        backgroundImage: 'url(/assets/bg.jpg)',
-        backgroundSize: 'cover',
-        backgroundRepeat: 'no-repeat',
-        backgroundPosition: 'center',
         display: 'flex',
         flexDirection: 'column',
         paddingLeft: `${SIDEBAR_WIDTH}px`,
@@ -56,15 +52,15 @@ const DashboardContainer = () => {
             key={idx}
             sx={{
               flex: {
-                xs: '1 1 100%', // mobile: 1 card per row
-                sm: '1 1 calc(50% - 16px)', // tablet: 2 cards per row
-                md: '1 1 calc(50% - 16px)', // desktop: 2 cards per row
+                xs: '1 1 100%',
+                sm: '1 1 calc(50% - 16px)',
+                md: '1 1 calc(50% - 16px)',
               },
               minWidth: 220,
               maxWidth: '100%',
             }}
           >
-            <CardComponent /> {/* responsive fonts and chart handled inside */}
+            <CardComponent />
           </Box>
         ))}
       </Box>

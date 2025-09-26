@@ -14,6 +14,8 @@ const ForgotPassword = lazy(() => import('../Auth/ForgotPassword'));
 const ResetPassword = lazy(() => import('../Auth/VerifyEmail'));
 const AppLayout = lazy(() => import('../Layout/AppLayout'));
 const Dashboard = lazy(() => import('../Dashboard/Dashboard'));
+const EmployeePage = lazy(() => import('../Employee/EmployeePage'));
+
 
 const RouteLoadingSpinner = () => (
   <Box
@@ -107,11 +109,24 @@ const AppRouter = () => {
             </Suspense>
           }
         />
+        <Route
+          path='/employees'
+          element={
+            <Suspense fallback={<RouteLoadingSpinner />}>
+              <AppLayout title='Employees'>
+                <EmployeePage />
+              </AppLayout>
+            </Suspense>
+          }
+        />
+    
         <Route path='*' element={<Navigate to='/dashboard' replace />} />
       </>
+      
     ),
     [user?.name]
   );
+
 
   return <Routes>{isAuthenticated ? protectedRoutes : publicRoutes}</Routes>;
 };
