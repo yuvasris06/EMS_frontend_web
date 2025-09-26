@@ -102,7 +102,7 @@ const Sidebar: React.FC<SidebarProps> = ({
         <Box
           component='img'
           src={logoSrc}
-          alt='Workspace Logo'
+          // alt='Workspace Logo'
           sx={{
             color: '#fff',
             fontWeight: 700,
@@ -138,24 +138,27 @@ const Sidebar: React.FC<SidebarProps> = ({
                 justifyContent: 'center',
                 alignItems: 'center',
                 px: collapsed ? 0 : 2,
-                backgroundColor: active
-                  ? '#3A2F9B !important'
-                  : 'transparent !important',
-                color: '#fff !important',
+                backgroundColor: active ? '#1A165B' : 'transparent',
+                transition: 'all 0.3s ease',
                 '&:hover': {
-                  backgroundColor: '#3A2F9B !important',
-                  color: '#fff !important',
-                  '& .MuiListItemIcon-root': { color: '#fff !important' },
+                  backgroundColor: '#1A165B',
+                  '& .MuiSvgIcon-root': {
+                    color: '#fff',
+                  },
+                  '& .MuiTypography-root': {
+                    color: '#fff',
+                  },
                 },
-                transition: 'all 0.3s',
               }}
             >
               <ListItemIcon
                 sx={{
                   minWidth: collapsed ? 'auto' : 36,
-                  color: '#fff !important',
                   justifyContent: 'center',
                   mb: collapsed ? 0.5 : 0,
+                  '& .MuiSvgIcon-root': {
+                    color: active ? '#fff' : '#000',
+                  },
                 }}
               >
                 {item.icon}
@@ -164,11 +167,11 @@ const Sidebar: React.FC<SidebarProps> = ({
                 <ListItemText
                   primary={item.text}
                   primaryTypographyProps={{
-                    fontSize: '0.7rem',
+                    fontSize: collapsed ? '0.7rem' : '1rem',
                     fontWeight: active ? 600 : 500,
-                    textAlign: 'center',
+                    textAlign: collapsed ? 'center' : 'left',
                     lineHeight: 1.2,
-                    color: '#fff !important',
+                    color: active ? '#fff' : '#000',
                   }}
                   sx={{
                     textAlign: 'center',
@@ -176,7 +179,6 @@ const Sidebar: React.FC<SidebarProps> = ({
                     display: '-webkit-box',
                     WebkitLineClamp: 2,
                     WebkitBoxOrient: 'vertical',
-                    color: '#fff !important',
                   }}
                 />
               ) : (
@@ -185,10 +187,7 @@ const Sidebar: React.FC<SidebarProps> = ({
                   primaryTypographyProps={{
                     fontSize: '1rem',
                     fontWeight: active ? 600 : 500,
-                    color: '#fff !important',
-                  }}
-                  sx={{
-                    color: '#fff !important',
+                    color: active ? '#fff' : '#000',
                   }}
                 />
               )}
@@ -207,20 +206,15 @@ const Sidebar: React.FC<SidebarProps> = ({
         open={mobileOpen}
         onClose={() => setMobileOpen(false)}
         ModalProps={{
-          keepMounted: true, // Better open performance on mobile
+          keepMounted: true,
         }}
         sx={{
           display: { xs: 'block', md: 'none' },
           '& .MuiDrawer-paper': {
             boxSizing: 'border-box',
             width: sidebarWidth,
-            backgroundColor: '#1A165B !important',
-            color: '#fff !important',
-            backgroundImage:
-              'linear-gradient(to bottom, #1A165B, #2A1F7B) !important',
-            '& *': {
-              color: '#fff !important',
-            },
+            backgroundColor: '#ffffffff !important',
+            color: '#000000ff !important',
           },
         }}
       >
@@ -237,8 +231,8 @@ const Sidebar: React.FC<SidebarProps> = ({
           '& .MuiDrawer-paper': {
             width: sidebarWidth,
             boxSizing: 'border-box',
-            backgroundColor: '#1A165B !important',
-            color: '#fff !important',
+            backgroundColor: '#ffffffff !important',
+            color: '#000000ff !important',
             height: '100vh',
             overflow: 'auto',
             scrollbarWidth: 'none',
@@ -247,11 +241,6 @@ const Sidebar: React.FC<SidebarProps> = ({
             flexDirection: 'column',
             boxShadow: '2px 0 10px rgba(0,0,0,0.1)',
             borderRight: '1px solid rgba(0,0,0,0.05)',
-            backgroundImage:
-              'linear-gradient(to bottom, #1A165B, #2A1F7B) !important',
-            '& *': {
-              color: '#fff !important',
-            },
           },
         }}
         PaperProps={{ elevation: 0 }}

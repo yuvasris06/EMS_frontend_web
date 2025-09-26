@@ -59,7 +59,7 @@ const DashboardContainer = () => {
                 xs: '1 1 100%', // mobile: 1 card per row
                 sm: '1 1 calc(50% - 8px)', // small tablet: 2 cards per row
                 md: '1 1 calc(50% - 16px)', // tablet: 2 cards per row
-                lg: '1 1 calc(33.333% - 16px)', // desktop: 3 cards per row
+                lg: '1 1 calc(50% - 16px)', // desktop: 3 cards per row
               },
               minWidth: { xs: 280, sm: 300, md: 320 },
               maxWidth: '100%',

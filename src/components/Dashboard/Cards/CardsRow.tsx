@@ -1,50 +1,8 @@
-import AssignmentIcon from '@mui/icons-material/Assignment';
-import EventNoteIcon from '@mui/icons-material/EventNote';
-import GroupIcon from '@mui/icons-material/Group';
-import PeopleIcon from '@mui/icons-material/People';
 import { Box, Card, CardContent, Typography, Button } from '@mui/material';
 import React from 'react';
 
+import { MOCK_DASHBOARD_DATA } from '../../../constants/mockData';
 import useResponsiveFont from '../../../hooks/useResponsiveFont';
-
-const summaryCards = [
-  {
-    label: "Total No of Employee's",
-    value: '250',
-    icon: <PeopleIcon />,
-    iconBgColor: '#28597A',
-    bgColor: '#B6CEDC', // pastel blue
-    iconColor: '#fff',
-    labelColor: '#28597A',
-  },
-  {
-    label: "Total No of Project's",
-    value: '10/15',
-    icon: <AssignmentIcon />,
-    iconBgColor: '#D17926',
-    bgColor: '#E7C9A8', // pastel orange
-    iconColor: '#fff',
-    labelColor: '#D17926',
-  },
-  {
-    label: 'Total No of Clients',
-    value: '159',
-    icon: <GroupIcon />,
-    iconBgColor: '#258D51',
-    bgColor: '#BFE9D1', // pastel green
-    iconColor: '#fff',
-    labelColor: '#258D51',
-  },
-  {
-    label: 'Attendance Overview',
-    value: '248/250',
-    icon: <EventNoteIcon />,
-    iconBgColor: '#9A4F62',
-    bgColor: '#E8D2D5', // pastel pink
-    iconColor: '#fff',
-    labelColor: '#9A4F62',
-  },
-];
 
 const CardsRow = () => {
   const { heading, button, text, spacing, isMobile } = useResponsiveFont();
@@ -58,7 +16,7 @@ const CardsRow = () => {
         justifyContent: { xs: 'center', sm: 'space-between' },
       }}
     >
-      {summaryCards.map(card => (
+      {MOCK_DASHBOARD_DATA.map(card => (
         <Card
           key={card.label}
           sx={{
@@ -101,16 +59,16 @@ const CardsRow = () => {
                 mb: { xs: 0.8, sm: 1, md: 1 },
               }}
             >
-              {React.cloneElement(card.icon, {
-                sx: {
+              <card.icon
+                sx={{
                   color: card.iconColor,
                   fontSize: {
                     xs: heading * 0.8,
                     sm: heading * 0.9,
                     md: heading,
                   },
-                },
-              })}
+                }}
+              />
             </Box>
 
             {/* Value and Label */}

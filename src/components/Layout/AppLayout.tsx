@@ -86,7 +86,12 @@ const AppLayout: React.FC<AppLayoutProps> = ({ children, title }) => {
           component='main'
           sx={{
             flex: 1,
-            backgroundColor: '#F8FAFC',
+            display: 'flex',
+            height: '100vh',
+            backgroundImage: 'url(/assets/bg.jpg)',
+            backgroundSize: 'cover',
+            backgroundRepeat: 'no-repeat',
+            backgroundPosition: 'center',
             padding: title === 'Dashboard' ? 0 : { xs: 2, sm: 3, md: 3 },
             overflowY: 'auto',
             paddingLeft: isMobile ? 2 : title === 'Dashboard' ? 0 : 3,

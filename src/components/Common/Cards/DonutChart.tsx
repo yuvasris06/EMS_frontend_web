@@ -1,22 +1,41 @@
 import { Box } from '@mui/material';
-import { Chart as ChartJS, ArcElement, Tooltip, Legend } from 'chart.js';
+import {
+  Chart as ChartJS,
+  ArcElement,
+  Tooltip,
+  Legend,
+  ChartOptions,
+  TooltipOptions,
+} from 'chart.js';
+import { ForwardedRef, forwardRef } from 'react';
 import { Doughnut } from 'react-chartjs-2';
 
 ChartJS.register(ArcElement, Tooltip, Legend);
 
-type Props = {
+export interface TooltipConfig extends Partial<TooltipOptions<'doughnut'>> {}
+
+export interface DonutChartProps {
   labels: string[];
   data: number[];
   colors?: string[];
   size?: number;
-};
+  showLegend?: boolean;
+  tooltipConfig?: TooltipConfig;
+  options?: ChartOptions<'doughnut'>;
+}
 
-const DonutChart = ({
-  labels,
-  data,
-  colors = ['#351C61', '#3E1881', '#9371CE', '#A99EBD'],
-  size = 130,
-}: Props) => {
+const DonutChart = forwardRef(function DonutChart(
+  {
+    labels,
+    data,
+    colors = ['#351C61', '#3E1881', '#9371CE', '#A99EBD'],
+    size = 130,
+    showLegend = false,
+    tooltipConfig,
+    options,
+  }: DonutChartProps,
+  ref: ForwardedRef<any>
+) {
   const chartData = {
     labels,
     datasets: [
@@ -24,17 +43,17 @@ const DonutChart = ({
         data,
         backgroundColor: colors,
         borderWidth: 0,
-        hoverOffset: 4, // reduced for stability
+        hoverOffset: 4,
       },
     ],
   };
 
-  const options = {
+  const defaultOptions: ChartOptions<'doughnut'> = {
     responsive: true,
     maintainAspectRatio: false,
     cutout: '75%',
     plugins: {
-      legend: { display: false },
+      legend: { display: showLegend },
       tooltip: {
         backgroundColor: '#4F3CA2',
         titleColor: '#fff',
@@ -43,6 +62,7 @@ const DonutChart = ({
         borderWidth: 0.5,
         cornerRadius: 5,
         padding: 9,
+        ...tooltipConfig, // allow overrides
       },
     },
   };
@@ -56,9 +76,13 @@ const DonutChart = ({
         overflow: 'hidden',
       }}
     >
-      <Doughnut data={chartData} options={options} />
+      <Doughnut
+        ref={ref}
+        data={chartData}
+        options={{ ...defaultOptions, ...options }}
+      />
     </Box>
   );
-};
+});
 
 export default DonutChart;
