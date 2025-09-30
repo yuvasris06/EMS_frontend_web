@@ -1,0 +1,123 @@
+import { Box, Card, CardContent, Typography, Button } from '@mui/material';
+import React from 'react';
+
+import { MOCK_DASHBOARD_DATA } from '../../../constants/mockData';
+import useResponsiveFont from '../../../hooks/useResponsiveFont';
+
+const CardsRow = () => {
+  const { heading, button, text, spacing, isMobile } = useResponsiveFont();
+
+  return (
+    <Box
+      sx={{
+        display: 'flex',
+        flexWrap: 'wrap',
+        gap: { xs: spacing.sm, sm: spacing.md, md: spacing.lg },
+        justifyContent: { xs: 'center', sm: 'space-between' },
+      }}
+    >
+      {MOCK_DASHBOARD_DATA.map(card => (
+        <Card
+          key={card.label}
+          sx={{
+            flex: {
+              xs: '1 1 100%',
+              sm: '1 1 calc(50% - 16px)',
+              md: '1 1 calc(25% - 24px)',
+            },
+            minWidth: { xs: 280, sm: 200, md: 220 },
+            height: { xs: 120, sm: 140, md: 150 },
+            bgcolor: card.bgColor,
+            borderRadius: 2,
+            boxShadow: 0,
+            display: 'flex',
+            flexDirection: 'column',
+            overflow: 'hidden',
+          }}
+        >
+          <CardContent
+            sx={{
+              display: 'flex',
+              flexDirection: 'column',
+              py: { xs: 1, sm: 1.2, md: 1.2 },
+              px: { xs: 1.5, sm: 2, md: 2 },
+              overflowY: 'auto',
+              scrollbarWidth: 'none',
+              '&::-webkit-scrollbar': { display: 'none' },
+            }}
+          >
+            {/* Icon */}
+            <Box
+              sx={{
+                bgcolor: card.iconBgColor,
+                borderRadius: 1,
+                width: { xs: 28, sm: 30, md: 32 },
+                height: { xs: 28, sm: 30, md: 32 },
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                mb: { xs: 0.8, sm: 1, md: 1 },
+              }}
+            >
+              <card.icon
+                sx={{
+                  color: card.iconColor,
+                  fontSize: {
+                    xs: heading * 0.8,
+                    sm: heading * 0.9,
+                    md: heading,
+                  },
+                }}
+              />
+            </Box>
+
+            {/* Value and Label */}
+            <Typography
+              sx={{
+                fontWeight: 'bold',
+                fontSize: { xs: heading * 0.9, sm: heading, md: heading },
+                color: '#000',
+                mb: 0.3,
+                lineHeight: 1.2,
+              }}
+            >
+              {card.value}
+            </Typography>
+            <Typography
+              sx={{
+                color: card.labelColor,
+                fontSize: { xs: text * 0.9, sm: text, md: text },
+                lineHeight: 1.2,
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {card.label}
+            </Typography>
+
+            {/* Spacer + Button */}
+            <Box sx={{ flexGrow: 1 }} />
+            <Button
+              variant='text'
+              sx={{
+                alignSelf: 'flex-end',
+                textTransform: 'none',
+                fontWeight: 'bold',
+                fontSize: { xs: button * 0.8, sm: button * 0.9, md: button },
+                color: '#000',
+                p: 0,
+                mt: 0.5,
+                minWidth: 'auto',
+              }}
+            >
+              View All
+            </Button>
+          </CardContent>
+        </Card>
+      ))}
+    </Box>
+  );
+};
+
+export default CardsRow;

@@ -1,4 +1,4 @@
-import { CssBaseline } from '@mui/material';
+import { CssBaseline, Box } from '@mui/material';
 import React, { useMemo } from 'react';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
@@ -6,7 +6,7 @@ import 'react-toastify/dist/ReactToastify.css';
 import { ErrorBoundary } from './components/Common/ErrorBoundary';
 import AppRouter from './components/Security/AppRouter';
 
-// Toast configuration with useMemo to prevent recreation
+// Toast configuration
 const useToastConfig = () => {
   return useMemo(
     () => ({
@@ -25,19 +25,25 @@ const useToastConfig = () => {
   );
 };
 
-// Main App component with React.memo optimization
 const App: React.FC = React.memo(() => {
   const toastConfig = useToastConfig();
 
   return (
     <ErrorBoundary>
       <CssBaseline />
-      <AppRouter />
-      <ToastContainer {...toastConfig} />
+      <Box
+        sx={{
+          minHeight: '100vh',
+          width: '100vw',
+          bgcolor: 'background.default',
+        }}
+      >
+        <AppRouter />
+        <ToastContainer {...toastConfig} />
+      </Box>
     </ErrorBoundary>
   );
 });
 
 App.displayName = 'App';
-
 export default App;
