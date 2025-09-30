@@ -9,6 +9,7 @@ import {
 } from '@mui/material';
 import React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+
 import { menuItems } from '../../components/config/menuItems';
 
 interface SidebarProps {
@@ -62,9 +63,9 @@ const Sidebar: React.FC<SidebarProps> = ({
         onClick={handleDrawerToggle}
       >
         <Box
-          component="img"
+          component='img'
           src={logoSrc}
-          alt="Workspace Logo"
+          alt='Workspace Logo'
           sx={{
             width: collapsed ? 40 : 120,
             objectFit: 'contain',
@@ -83,7 +84,7 @@ const Sidebar: React.FC<SidebarProps> = ({
           px: collapsed ? 0 : 1,
         }}
       >
-        {menuItems.map((item) => {
+        {menuItems.map(item => {
           const active = location.pathname.startsWith(item.path);
           return (
             <ListItemButton
@@ -103,10 +104,10 @@ const Sidebar: React.FC<SidebarProps> = ({
                 '&:hover': {
                   backgroundColor: active ? '#1A165B' : '#c5c5ff',
                 },
-                '&:focus-visible': { 
-      outline: '2px solid #2563eb',
-      outlineOffset: 2,
-    },
+                '&:focus-visible': {
+                  outline: '2px solid #2563eb',
+                  outlineOffset: 2,
+                },
               }}
             >
               <ListItemIcon
@@ -148,7 +149,7 @@ const Sidebar: React.FC<SidebarProps> = ({
     <>
       {/* Mobile Drawer */}
       <Drawer
-        variant="temporary"
+        variant='temporary'
         open={mobileOpen}
         onClose={() => setMobileOpen(false)}
         ModalProps={{ keepMounted: true }}
@@ -167,7 +168,7 @@ const Sidebar: React.FC<SidebarProps> = ({
 
       {/* Desktop Drawer */}
       <Drawer
-        variant="permanent"
+        variant='permanent'
         sx={{
           display: { xs: 'none', md: 'block' },
           width: sidebarWidth,

@@ -94,24 +94,23 @@ const AppLayout: React.FC<AppLayoutProps> = ({ children, title }) => {
               position: 'absolute',
               inset: 0,
               zIndex: 0,
-              backgroundImage: 'url(/assets/bg.jpg)',
+              backgroundImage:
+                'linear-gradient(rgba(248,250,252,0.65), rgba(248,250,252,0.45)), url(/assets/bg.jpg)',
               backgroundSize: 'cover',
               backgroundRepeat: 'no-repeat',
               backgroundPosition: 'center',
             }}
           />
-
-          {/* Overlay for contrast */}
+          Overlay for contrast
           <Box
             sx={{
               position: 'absolute',
               inset: 0,
               zIndex: 1, // above the background
-              bgcolor: 'rgba(0, 0, 0, 0)', // slightly darker overlay
+              // bgcolor: 'rgba(248,250,252,0.20)', // slightly darker overlay
               pointerEvents: 'none', // ensures clicks pass through
             }}
           />
-
           {/* Scrollable content with glass effect */}
           <Box
             sx={{

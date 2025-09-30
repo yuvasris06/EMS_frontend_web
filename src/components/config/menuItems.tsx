@@ -18,11 +18,11 @@ import React from 'react';
 
 export interface MenuItem {
   text: string;
-  icon:  React.ReactElement;
+  icon: React.ReactElement;
   path: string;
 }
 
- export const menuItems: MenuItem[] = [
+export const menuItems: MenuItem[] = [
   { text: 'Dashboard', icon: <Dashboard />, path: '/dashboard' },
   { text: 'Employees', icon: <People />, path: '/employees' },
   { text: 'Assets', icon: <Inventory />, path: '/assets' },
@@ -37,4 +37,3 @@ export interface MenuItem {
   { text: 'Reports', icon: <BarChart />, path: '/reports' },
   { text: 'Settings', icon: <Settings />, path: '/settings' },
 ];
-

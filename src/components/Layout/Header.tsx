@@ -103,7 +103,7 @@ const Header: React.FC<HeaderProps> = ({ logout, onMenuClick, isMobile }) => {
             },
           }}
         >
-          <Badge badgeContent={2} color="primary">
+          <Badge badgeContent={2} color='primary'>
             <CampaignIcon sx={{ fontSize: iconSize, color: '#616161' }} />
           </Badge>
         </IconButton>
@@ -119,7 +119,7 @@ const Header: React.FC<HeaderProps> = ({ logout, onMenuClick, isMobile }) => {
             },
           }}
         >
-          <Badge badgeContent={3} color="error">
+          <Badge badgeContent={3} color='error'>
             <NotificationsIcon sx={{ fontSize: iconSize, color: '#616161' }} />
           </Badge>
         </IconButton>
@@ -172,13 +172,13 @@ const Header: React.FC<HeaderProps> = ({ logout, onMenuClick, isMobile }) => {
         >
           <MenuItem onClick={handleProfile}>
             <ListItemIcon>
-              <PersonIcon fontSize="small" />
+              <PersonIcon fontSize='small' />
             </ListItemIcon>
             My Profile
           </MenuItem>
           <MenuItem onClick={handleLogout}>
             <ListItemIcon>
-              <LogoutIcon fontSize="small" />
+              <LogoutIcon fontSize='small' />
             </ListItemIcon>
             Logout
           </MenuItem>

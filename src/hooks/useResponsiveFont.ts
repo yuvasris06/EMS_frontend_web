@@ -1,5 +1,6 @@
 // src/hooks/useResponsiveFont.ts
 import { useMediaQuery, Theme } from '@mui/material';
+
 import {
   TYPOGRAPHY_TOKENS,
   SPACING_TOKENS,
@@ -13,9 +14,7 @@ const useResponsiveFont = () => {
   const isTablet = useMediaQuery((theme: Theme) =>
     theme.breakpoints.between('sm', 'md')
   );
-  const isDesktop = useMediaQuery((theme: Theme) =>
-    theme.breakpoints.up('lg')
-  );
+  const isDesktop = useMediaQuery((theme: Theme) => theme.breakpoints.up('lg'));
 
   const device = isMobile ? 'mobile' : isTablet ? 'tablet' : 'desktop';
 

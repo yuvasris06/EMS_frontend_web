@@ -1,4 +1,3 @@
-
 export const TYPOGRAPHY_TOKENS = {
   heading: { mobile: 16, tablet: 18, desktop: 20 },
   button: { mobile: 12, tablet: 14, desktop: 16 },
