@@ -1,5 +1,10 @@
 // src/hooks/useResponsiveFont.ts
 import { useMediaQuery, Theme } from '@mui/material';
+import {
+  TYPOGRAPHY_TOKENS,
+  SPACING_TOKENS,
+  CARD_HEIGHT_TOKENS,
+} from '../constants/typography';
 
 const useResponsiveFont = () => {
   const isMobile = useMediaQuery((theme: Theme) =>
@@ -8,38 +13,29 @@ const useResponsiveFont = () => {
   const isTablet = useMediaQuery((theme: Theme) =>
     theme.breakpoints.between('sm', 'md')
   );
-  const isDesktop = useMediaQuery((theme: Theme) => theme.breakpoints.up('lg'));
+  const isDesktop = useMediaQuery((theme: Theme) =>
+    theme.breakpoints.up('lg')
+  );
 
-  // Font sizes based on screen size
-  const heading = isMobile ? 16 : isTablet ? 18 : isDesktop ? 20 : 18;
-  const button = isMobile ? 12 : isTablet ? 14 : isDesktop ? 16 : 14;
-  const text = isMobile ? 12 : isTablet ? 13 : isDesktop ? 14 : 13;
-  const icon = isMobile ? 16 : isTablet ? 18 : isDesktop ? 20 : 18;
-  const smallText = isMobile ? 10 : isTablet ? 11 : isDesktop ? 12 : 11;
-
-  // Spacing based on screen size
-  const spacing = {
-    xs: isMobile ? 1 : isTablet ? 1.5 : 2,
-    sm: isMobile ? 1.5 : isTablet ? 2 : 2.5,
-    md: isMobile ? 2 : isTablet ? 2.5 : 3,
-    lg: isMobile ? 2.5 : isTablet ? 3 : 3.5,
-  };
-
-  // Card dimensions
-  const cardHeight = {
-    xs: isMobile ? 240 : isTablet ? 280 : 320,
-    sm: isMobile ? 280 : isTablet ? 320 : 360,
-    md: isMobile ? 320 : isTablet ? 360 : 400,
-  };
+  const device = isMobile ? 'mobile' : isTablet ? 'tablet' : 'desktop';
 
   return {
-    heading,
-    button,
-    text,
-    icon,
-    smallText,
-    spacing,
-    cardHeight,
+    heading: TYPOGRAPHY_TOKENS.heading[device],
+    button: TYPOGRAPHY_TOKENS.button[device],
+    text: TYPOGRAPHY_TOKENS.text[device],
+    icon: TYPOGRAPHY_TOKENS.icon[device],
+    smallText: TYPOGRAPHY_TOKENS.smallText[device],
+    spacing: {
+      xs: SPACING_TOKENS.xs[device],
+      sm: SPACING_TOKENS.sm[device],
+      md: SPACING_TOKENS.md[device],
+      lg: SPACING_TOKENS.lg[device],
+    },
+    cardHeight: {
+      xs: CARD_HEIGHT_TOKENS.xs[device],
+      sm: CARD_HEIGHT_TOKENS.sm[device],
+      md: CARD_HEIGHT_TOKENS.md[device],
+    },
     isMobile,
     isTablet,
     isDesktop,

@@ -1,20 +1,4 @@
 import {
-  Dashboard,
-  People,
-  Inventory,
-  AccountTree,
-  Business,
-  CalendarMonth,
-  Assignment,
-  Work,
-  Payments,
-  Campaign,
-  BarChart,
-  Settings,
-  Money,
-  Folder,
-} from '@mui/icons-material';
-import {
   Drawer,
   List,
   ListItemButton,
@@ -22,12 +6,10 @@ import {
   ListItemText,
   Toolbar,
   Box,
-  Typography,
-  useMediaQuery,
-  Theme,
 } from '@mui/material';
 import React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { menuItems } from '../../components/config/menuItems';
 
 interface SidebarProps {
   collapsed: boolean;
@@ -46,7 +28,6 @@ const Sidebar: React.FC<SidebarProps> = ({
   mobileOpen,
   setMobileOpen,
   isMobile,
-  onDrawerToggle,
 }) => {
   const [logoSrc, setLogoSrc] = React.useState('/default-logo.png');
   const location = useLocation();
@@ -62,26 +43,8 @@ const Sidebar: React.FC<SidebarProps> = ({
 
   const handleNavigation = (path: string) => {
     navigate(path);
-    if (isMobile) {
-      setMobileOpen(false);
-    }
+    if (isMobile) setMobileOpen(false);
   };
-
-  const menuItems = [
-    { text: 'Dashboard', icon: <Dashboard />, path: '/dashboard' },
-    { text: 'Employees', icon: <People />, path: '/employees' },
-    { text: 'Assets', icon: <Inventory />, path: '/assets' },
-    { text: 'Org structure', icon: <AccountTree />, path: '/org-structure' },
-    { text: 'Masters', icon: <Business />, path: '/master' },
-    { text: 'Attendance', icon: <CalendarMonth />, path: '/attendance' },
-    { text: 'Request', icon: <Assignment />, path: '/requests' },
-    { text: 'Deductions', icon: <Money />, path: '/deductions' },
-    { text: 'Projects', icon: <Folder />, path: '/projects' },
-    { text: 'Payroll', icon: <Payments />, path: '/payroll' },
-    { text: 'Announcement', icon: <Campaign />, path: '/announcements' },
-    { text: 'Reports', icon: <BarChart />, path: '/reports' },
-    { text: 'Settings', icon: <Settings />, path: '/settings' },
-  ];
 
   const drawerContent = (
     <>
@@ -95,19 +58,16 @@ const Sidebar: React.FC<SidebarProps> = ({
           minHeight: 64,
           cursor: 'pointer',
           mb: 1,
-          color: '#fff',
         }}
         onClick={handleDrawerToggle}
       >
         <Box
-          component='img'
+          component="img"
           src={logoSrc}
-          // alt='Workspace Logo'
+          alt="Workspace Logo"
           sx={{
-            color: '#fff',
-            fontWeight: 700,
-            fontSize: collapsed ? '1rem' : '1.2rem',
-            textAlign: 'center',
+            width: collapsed ? 40 : 120,
+            objectFit: 'contain',
           }}
           onError={() => setLogoSrc('/default-logo.png')}
         />
@@ -123,7 +83,7 @@ const Sidebar: React.FC<SidebarProps> = ({
           px: collapsed ? 0 : 1,
         }}
       >
-        {menuItems.map(item => {
+        {menuItems.map((item) => {
           const active = location.pathname.startsWith(item.path);
           return (
             <ListItemButton
@@ -132,7 +92,7 @@ const Sidebar: React.FC<SidebarProps> = ({
               sx={{
                 my: 0.5,
                 borderRadius: 1,
-                minHeight: collapsed ? 45 : 45,
+                minHeight: 45,
                 width: collapsed ? 85 : 'auto',
                 flexDirection: collapsed ? 'column' : 'row',
                 justifyContent: 'center',
@@ -141,14 +101,12 @@ const Sidebar: React.FC<SidebarProps> = ({
                 backgroundColor: active ? '#1A165B' : 'transparent',
                 transition: 'all 0.3s ease',
                 '&:hover': {
-                  backgroundColor: '#1A165B',
-                  '& .MuiSvgIcon-root': {
-                    color: '#fff',
-                  },
-                  '& .MuiTypography-root': {
-                    color: '#fff',
-                  },
+                  backgroundColor: active ? '#1A165B' : '#c5c5ff',
                 },
+                '&:focus-visible': { 
+      outline: '2px solid #2563eb',
+      outlineOffset: 2,
+    },
               }}
             >
               <ListItemIcon
@@ -156,41 +114,29 @@ const Sidebar: React.FC<SidebarProps> = ({
                   minWidth: collapsed ? 'auto' : 36,
                   justifyContent: 'center',
                   mb: collapsed ? 0.5 : 0,
-                  '& .MuiSvgIcon-root': {
-                    color: active ? '#fff' : '#000',
-                  },
+                  color: active ? '#fff' : '#000',
                 }}
               >
                 {item.icon}
               </ListItemIcon>
-              {collapsed ? (
-                <ListItemText
-                  primary={item.text}
-                  primaryTypographyProps={{
-                    fontSize: collapsed ? '0.7rem' : '1rem',
-                    fontWeight: active ? 600 : 500,
-                    textAlign: collapsed ? 'center' : 'left',
-                    lineHeight: 1.2,
-                    color: active ? '#fff' : '#000',
-                  }}
-                  sx={{
-                    textAlign: 'center',
-                    overflow: 'hidden',
-                    display: '-webkit-box',
-                    WebkitLineClamp: 2,
-                    WebkitBoxOrient: 'vertical',
-                  }}
-                />
-              ) : (
-                <ListItemText
-                  primary={item.text}
-                  primaryTypographyProps={{
-                    fontSize: '1rem',
-                    fontWeight: active ? 600 : 500,
-                    color: active ? '#fff' : '#000',
-                  }}
-                />
-              )}
+
+              <ListItemText
+                primary={item.text}
+                primaryTypographyProps={{
+                  fontSize: collapsed ? '0.7rem' : '1rem',
+                  fontWeight: active ? 600 : 500,
+                  textAlign: collapsed ? 'center' : 'left',
+                  color: active ? '#fff' : '#000',
+                  lineHeight: 1.2,
+                }}
+                sx={{
+                  overflow: 'hidden',
+                  display: '-webkit-box',
+                  WebkitLineClamp: collapsed ? 2 : 1,
+                  WebkitBoxOrient: 'vertical',
+                  textAlign: 'center',
+                }}
+              />
             </ListItemButton>
           );
         })}
@@ -202,19 +148,17 @@ const Sidebar: React.FC<SidebarProps> = ({
     <>
       {/* Mobile Drawer */}
       <Drawer
-        variant='temporary'
+        variant="temporary"
         open={mobileOpen}
         onClose={() => setMobileOpen(false)}
-        ModalProps={{
-          keepMounted: true,
-        }}
+        ModalProps={{ keepMounted: true }}
         sx={{
           display: { xs: 'block', md: 'none' },
           '& .MuiDrawer-paper': {
             boxSizing: 'border-box',
             width: sidebarWidth,
-            backgroundColor: '#ffffffff !important',
-            color: '#000000ff !important',
+            backgroundColor: '#ffffff',
+            color: '#000000',
           },
         }}
       >
@@ -223,7 +167,7 @@ const Sidebar: React.FC<SidebarProps> = ({
 
       {/* Desktop Drawer */}
       <Drawer
-        variant='permanent'
+        variant="permanent"
         sx={{
           display: { xs: 'none', md: 'block' },
           width: sidebarWidth,
@@ -231,11 +175,13 @@ const Sidebar: React.FC<SidebarProps> = ({
           '& .MuiDrawer-paper': {
             width: sidebarWidth,
             boxSizing: 'border-box',
-            backgroundColor: '#ffffffff !important',
-            color: '#000000ff !important',
+            backgroundColor: '#ffffff',
+            color: '#000000',
             height: '100vh',
-            overflow: 'auto',
+            overflowY: 'scroll',
+            scrollBehavior: 'smooth',
             scrollbarWidth: 'none',
+            msOverflowStyle: 'none',
             '&::-webkit-scrollbar': { display: 'none' },
             display: 'flex',
             flexDirection: 'column',

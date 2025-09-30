@@ -54,6 +54,7 @@ const Header: React.FC<HeaderProps> = ({ logout, onMenuClick, isMobile }) => {
   const avatarSize = isMobileScreen ? 30 : isTablet ? 34 : 36;
   const fontSize = isMobileScreen ? 14 : isTablet ? 15 : 16;
   const spacing = isMobileScreen ? 1.2 : 2;
+  const buttonSize = isMobileScreen ? 44 : 40;
 
   return (
     <Box
@@ -76,6 +77,12 @@ const Header: React.FC<HeaderProps> = ({ logout, onMenuClick, isMobile }) => {
             sx={{
               mr: 1,
               color: '#616161',
+              width: buttonSize,
+              height: buttonSize,
+              '&:focus-visible': {
+                outline: '2px solid #2563eb',
+                outlineOffset: 2,
+              },
             }}
           >
             <MenuIcon sx={{ fontSize: iconSize }} />
@@ -86,15 +93,33 @@ const Header: React.FC<HeaderProps> = ({ logout, onMenuClick, isMobile }) => {
       {/* Right section */}
       <Box sx={{ display: 'flex', alignItems: 'center', gap: spacing }}>
         {/* Announcement */}
-        <IconButton>
-          <Badge badgeContent={2} color='primary'>
+        <IconButton
+          sx={{
+            width: buttonSize,
+            height: buttonSize,
+            '&:focus-visible': {
+              outline: '2px solid #2563eb',
+              outlineOffset: 2,
+            },
+          }}
+        >
+          <Badge badgeContent={2} color="primary">
             <CampaignIcon sx={{ fontSize: iconSize, color: '#616161' }} />
           </Badge>
         </IconButton>
 
         {/* Notification */}
-        <IconButton>
-          <Badge badgeContent={3} color='error'>
+        <IconButton
+          sx={{
+            width: buttonSize,
+            height: buttonSize,
+            '&:focus-visible': {
+              outline: '2px solid #2563eb',
+              outlineOffset: 2,
+            },
+          }}
+        >
+          <Badge badgeContent={3} color="error">
             <NotificationsIcon sx={{ fontSize: iconSize, color: '#616161' }} />
           </Badge>
         </IconButton>
@@ -147,13 +172,13 @@ const Header: React.FC<HeaderProps> = ({ logout, onMenuClick, isMobile }) => {
         >
           <MenuItem onClick={handleProfile}>
             <ListItemIcon>
-              <PersonIcon fontSize='small' />
+              <PersonIcon fontSize="small" />
             </ListItemIcon>
             My Profile
           </MenuItem>
           <MenuItem onClick={handleLogout}>
             <ListItemIcon>
-              <LogoutIcon fontSize='small' />
+              <LogoutIcon fontSize="small" />
             </ListItemIcon>
             Logout
           </MenuItem>

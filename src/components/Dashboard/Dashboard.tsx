@@ -34,7 +34,9 @@ const DashboardContainer = () => {
         display: 'flex',
         flexDirection: 'column',
         boxSizing: 'border-box',
-        p: { xs: 2, sm: 2.5, md: 3 },
+        pt: { xs: 2, sm: 2.5, md: 3 },
+        px: { xs: 2, sm: 2.5, md: 3 },
+        pb: { xs: 2, sm: 2.5, md: 3 },
       }}
     >
       <WelcomeCard />
