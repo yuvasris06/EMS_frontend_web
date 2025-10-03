@@ -5,6 +5,7 @@ import { persist, createJSONStorage } from 'zustand/middleware';
 import { API_ENDPOINTS, AUTH_CONFIG } from '../constants/api';
 import { ROLE_MAP } from '../constants/roles';
 import { apiService } from '../services/api';
+import { useWorkspaceStore } from '../store/workspaceLogo';
 
 // ---------------- Types ----------------
 export interface User {
@@ -142,7 +143,7 @@ export const useAuthStore = create<AuthStore>()(
           set({ isLoading: true, error: null });
           const response = await apiService.post<{ meta: { message: string } }>(
             API_ENDPOINTS.AUTH.FORGOT,
-            { emailId: email } // ✅ change here
+            { emailId: email }
           );
           return true;
         } catch (err: any) {
@@ -159,7 +160,7 @@ export const useAuthStore = create<AuthStore>()(
           set({ isLoading: true, error: null });
           const response = await apiService.post<{ meta: { message: string } }>(
             API_ENDPOINTS.AUTH.RESET,
-            { token, newPassword: password } // ✅ change here
+            { token, newPassword: password }
           );
 
           return true;
@@ -226,6 +227,7 @@ export const useAuthStore = create<AuthStore>()(
               isLoading: false,
               error: null,
             });
+            get().reset();
             toast.success('Signup successful!');
             return true;
           }
@@ -243,12 +245,19 @@ export const useAuthStore = create<AuthStore>()(
       // ---------- Logout ----------
       logout: () => {
         localStorage.removeItem(AUTH_CONFIG.TOKEN_KEY);
+        localStorage.removeItem('auth-storage');
+
+        // 👇 Clear logo cache
+        const { resetWorkspaceLogo } = useWorkspaceStore.getState();
+        resetWorkspaceLogo();
+
         set({
           user: null,
           token: null,
           isAuthenticated: false,
           signupData: {},
         });
+
         toast.info('Logged out');
       },
 
