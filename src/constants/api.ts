@@ -31,6 +31,9 @@ export const API_ENDPOINTS = {
   UPLOADS: {
     WORKSPACE_LOGO: '/api/v1/upload/workspace-logo',
   },
+  WORKSPACE: {
+    GET_LOGO: '/api/v1/workspace/getLogo',
+  },
   MASTER_DATA: {
     DEPARTMENTS: '/api/v1/department/',
     DESIGNATIONS: '/api/v1/designation/',

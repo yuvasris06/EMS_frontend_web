@@ -7,10 +7,12 @@ import {
   Toolbar,
   Box,
 } from '@mui/material';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 import { menuItems } from '../../components/config/menuItems';
+import { DUMMY_WORKSPACE_LOGO } from '../../constants/constants';
+import { useWorkspaceStore } from '../../store/workspaceLogo';
 
 interface SidebarProps {
   collapsed: boolean;
@@ -30,9 +32,20 @@ const Sidebar: React.FC<SidebarProps> = ({
   setMobileOpen,
   isMobile,
 }) => {
-  const [logoSrc, setLogoSrc] = React.useState('/default-logo.png');
+  const { fetchWorkspaceLogo, logoUrl } = useWorkspaceStore();
+
   const location = useLocation();
   const navigate = useNavigate();
+
+  // Fetch workspace logo on mount
+  useEffect(() => {
+    if (localStorage.getItem('authToken')) {
+      fetchWorkspaceLogo();
+    }
+  }, [fetchWorkspaceLogo]);
+
+  // Fallback to default logo if logoUrl is empty
+  const imgSrc = logoUrl || DUMMY_WORKSPACE_LOGO;
 
   const handleDrawerToggle = () => {
     if (isMobile) {
@@ -64,13 +77,17 @@ const Sidebar: React.FC<SidebarProps> = ({
       >
         <Box
           component='img'
-          src={logoSrc}
+          src={imgSrc}
           alt='Workspace Logo'
           sx={{
             width: collapsed ? 40 : 120,
+            height: collapsed ? 40 : 60,
+            maxWidth: 120,
+            maxHeight: 70,
             objectFit: 'contain',
+            display: 'block',
+            marginTop: 3,
           }}
-          onError={() => setLogoSrc('/default-logo.png')}
         />
       </Toolbar>
 
