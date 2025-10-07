@@ -1,20 +1,4 @@
 import {
-  Dashboard,
-  People,
-  Inventory,
-  AccountTree,
-  Business,
-  CalendarMonth,
-  Assignment,
-  Work,
-  Payments,
-  Campaign,
-  BarChart,
-  Settings,
-  Money,
-  Folder,
-} from '@mui/icons-material';
-import {
   Drawer,
   List,
   ListItemButton,
@@ -26,61 +10,45 @@ import {
 import React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
+import { menuItems } from '../../components/config/menuItems';
+
 interface SidebarProps {
   collapsed: boolean;
   setCollapsed: (val: boolean) => void;
   sidebarWidth: number;
+  mobileOpen: boolean;
+  setMobileOpen: (val: boolean) => void;
+  isMobile: boolean;
+  onDrawerToggle: () => void;
 }
 
 const Sidebar: React.FC<SidebarProps> = ({
   collapsed,
   setCollapsed,
   sidebarWidth,
+  mobileOpen,
+  setMobileOpen,
+  isMobile,
 }) => {
   const [logoSrc, setLogoSrc] = React.useState('/default-logo.png');
   const location = useLocation();
   const navigate = useNavigate();
 
-  const menuItems = [
-    { text: 'Dashboard', icon: <Dashboard />, path: '/dashboard' },
-    { text: 'Employees', icon: <People />, path: '/employees' },
-    { text: 'Assets', icon: <Inventory />, path: '/assets' },
-    { text: 'Org structure', icon: <AccountTree />, path: '/org-structure' },
-    { text: 'Masters', icon: <Business />, path: '/master' },
-    { text: 'Attendance', icon: <CalendarMonth />, path: '/attendance' },
-    { text: 'Request', icon: <Assignment />, path: '/requests' },
-    { text: 'Deductions', icon: <Money />, path: '/deductions' },
-    { text: 'Projects', icon: <Folder />, path: '/projects' },
-    { text: 'Payroll', icon: <Payments />, path: '/payroll' },
-    { text: 'Announcement', icon: <Campaign />, path: '/announcements' },
-    { text: 'Reports', icon: <BarChart />, path: '/reports' },
-    { text: 'Settings', icon: <Settings />, path: '/settings' },
-  ];
+  const handleDrawerToggle = () => {
+    if (isMobile) {
+      setMobileOpen(!mobileOpen);
+    } else {
+      setCollapsed(!collapsed);
+    }
+  };
 
-  return (
-    <Drawer
-      variant='permanent'
-      sx={{
-        width: collapsed ? 100 : sidebarWidth,
-        flexShrink: 0,
-        '& .MuiDrawer-paper': {
-          width: collapsed ? 100 : sidebarWidth,
-          boxSizing: 'border-box',
-          backgroundColor: '#f5f5f5',
-          color: '#000',
-          height: '100vh',
-          overflow: 'auto',
-          scrollbarWidth: 'none',
-          '&::-webkit-scrollbar': { display: 'none' },
-          display: 'flex',
-          flexDirection: 'column',
-          boxShadow: '2px 0 10px rgba(0,0,0,0.1)',
-          borderRight: '1px solid rgba(0,0,0,0.05)',
-          backgroundImage: 'linear-gradient(to bottom, #ffffff, #f0f0f0)',
-        },
-      }}
-      PaperProps={{ elevation: 0 }}
-    >
+  const handleNavigation = (path: string) => {
+    navigate(path);
+    if (isMobile) setMobileOpen(false);
+  };
+
+  const drawerContent = (
+    <>
       {/* Logo */}
       <Toolbar
         disableGutters
@@ -92,18 +60,15 @@ const Sidebar: React.FC<SidebarProps> = ({
           cursor: 'pointer',
           mb: 1,
         }}
-        onClick={() => setCollapsed(!collapsed)}
+        onClick={handleDrawerToggle}
       >
         <Box
           component='img'
           src={logoSrc}
           alt='Workspace Logo'
           sx={{
-            height: 40,
-            width: 40,
-            borderRadius: '50%',
+            width: collapsed ? 40 : 120,
             objectFit: 'contain',
-            transition: 'all 0.3s',
           }}
           onError={() => setLogoSrc('/default-logo.png')}
         />
@@ -124,67 +89,112 @@ const Sidebar: React.FC<SidebarProps> = ({
           return (
             <ListItemButton
               key={item.text}
-              onClick={() => navigate(item.path)}
+              onClick={() => handleNavigation(item.path)}
               sx={{
                 my: 0.5,
                 borderRadius: 1,
-                minHeight: collapsed ? 45 : 45,
+                minHeight: 45,
                 width: collapsed ? 85 : 'auto',
                 flexDirection: collapsed ? 'column' : 'row',
                 justifyContent: 'center',
                 alignItems: 'center',
                 px: collapsed ? 0 : 2,
                 backgroundColor: active ? '#1A165B' : 'transparent',
-                color: active ? '#fff' : '#000',
+                transition: 'all 0.3s ease',
                 '&:hover': {
-                  backgroundColor: '#1A165B',
-                  color: '#fff',
-                  '& .MuiListItemIcon-root': { color: '#fff' },
+                  backgroundColor: active ? '#1A165B' : '#c5c5ff',
                 },
-                transition: 'all 0.3s',
+                '&:focus-visible': {
+                  outline: '2px solid #2563eb',
+                  outlineOffset: 2,
+                },
               }}
             >
               <ListItemIcon
                 sx={{
                   minWidth: collapsed ? 'auto' : 36,
-                  color: active ? '#fff' : '#000',
                   justifyContent: 'center',
                   mb: collapsed ? 0.5 : 0,
+                  color: active ? '#fff' : '#000',
                 }}
               >
                 {item.icon}
               </ListItemIcon>
-              {collapsed ? (
-                <ListItemText
-                  primary={item.text}
-                  primaryTypographyProps={{
-                    fontSize: '0.7rem',
-                    fontWeight: active ? 600 : 500,
-                    textAlign: 'center',
-                    lineHeight: 1.2,
-                  }}
-                  sx={{
-                    textAlign: 'center',
-                    overflow: 'hidden',
-                    display: '-webkit-box',
-                    WebkitLineClamp: 2,
-                    WebkitBoxOrient: 'vertical',
-                  }}
-                />
-              ) : (
-                <ListItemText
-                  primary={item.text}
-                  primaryTypographyProps={{
-                    fontSize: '1rem',
-                    fontWeight: active ? 600 : 500,
-                  }}
-                />
-              )}
+
+              <ListItemText
+                primary={item.text}
+                primaryTypographyProps={{
+                  fontSize: collapsed ? '0.7rem' : '1rem',
+                  fontWeight: active ? 600 : 500,
+                  textAlign: collapsed ? 'center' : 'left',
+                  color: active ? '#fff' : '#000',
+                  lineHeight: 1.2,
+                }}
+                sx={{
+                  overflow: 'hidden',
+                  display: '-webkit-box',
+                  WebkitLineClamp: collapsed ? 2 : 1,
+                  WebkitBoxOrient: 'vertical',
+                  textAlign: 'center',
+                }}
+              />
             </ListItemButton>
           );
         })}
       </List>
-    </Drawer>
+    </>
+  );
+
+  return (
+    <>
+      {/* Mobile Drawer */}
+      <Drawer
+        variant='temporary'
+        open={mobileOpen}
+        onClose={() => setMobileOpen(false)}
+        ModalProps={{ keepMounted: true }}
+        sx={{
+          display: { xs: 'block', md: 'none' },
+          '& .MuiDrawer-paper': {
+            boxSizing: 'border-box',
+            width: sidebarWidth,
+            backgroundColor: '#ffffff',
+            color: '#000000',
+          },
+        }}
+      >
+        {drawerContent}
+      </Drawer>
+
+      {/* Desktop Drawer */}
+      <Drawer
+        variant='permanent'
+        sx={{
+          display: { xs: 'none', md: 'block' },
+          width: sidebarWidth,
+          flexShrink: 0,
+          '& .MuiDrawer-paper': {
+            width: sidebarWidth,
+            boxSizing: 'border-box',
+            backgroundColor: '#ffffff',
+            color: '#000000',
+            height: '100vh',
+            overflowY: 'scroll',
+            scrollBehavior: 'smooth',
+            scrollbarWidth: 'none',
+            msOverflowStyle: 'none',
+            '&::-webkit-scrollbar': { display: 'none' },
+            display: 'flex',
+            flexDirection: 'column',
+            boxShadow: '2px 0 10px rgba(0,0,0,0.1)',
+            borderRight: '1px solid rgba(0,0,0,0.05)',
+          },
+        }}
+        PaperProps={{ elevation: 0 }}
+      >
+        {drawerContent}
+      </Drawer>
+    </>
   );
 };
 

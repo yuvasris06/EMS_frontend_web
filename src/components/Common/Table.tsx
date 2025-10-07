@@ -3,27 +3,35 @@ import React from 'react';
 export interface Column<T> {
   header: string;
   accessor: keyof T;
-  render?: (_value: any, _row: T) => React.ReactNode;
+   render?: (_value: any, _row: T, _index: number) => React.ReactNode;
 }
 
 interface TableProps<T> {
   readonly columns: readonly Column<T>[];
   readonly data: readonly T[];
   readonly onRowClick?: (row: T) => void;
+  readonly headerStyle?: React.CSSProperties;
+  readonly rowStyle?: React.CSSProperties;
 }
 
 function CommonTable<T extends { id: React.Key }>({
   columns,
   data,
   onRowClick,
+  headerStyle,
+  rowStyle,
 }: TableProps<T>) {
   return (
     <div
       style={{
-        overflow: 'auto',
-        maxHeight: 'calc(100vh - 250px)',
-        borderRadius: 8,
-        boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
+        overflowY: 'auto',
+        height: 'auto',
+        borderRadius: 4,
+        border: 'none',
+        backgroundColor: '#fff',
+        width: '100%',
+        margin: 0,
+        padding: 0,
       }}
     >
       <table
@@ -35,22 +43,29 @@ function CommonTable<T extends { id: React.Key }>({
         }}
       >
         <thead>
-          <tr style={{ backgroundColor: '#F0F2F5' }}>
-            {columns.map(col => (
+          <tr>
+            {columns.map((col, colIndex) => (
               <th
                 key={String(col.accessor)}
                 style={{
+                  
                   fontWeight: 600,
-                  fontSize: '0.875rem',
-                  color: '#333',
-                  padding: '12px 16px',
-                  borderBottom: '1px solid #ccc',
+                  fontSize: '0.9rem',
+                  color: '#1A165B',
+                 borderTop: '1px solid #ccc',
+      borderBottom: '1px solid #ccc',
+      borderLeft: colIndex === 0 ? '1px solid #ddd' : undefined,
+      borderRight: colIndex === columns.length - 1 ? '1px solid #ddd' : undefined,
+      padding: col.header === 'S.No' ? '14px 48px' : '14px 32px',
                   whiteSpace: 'nowrap',
                   textAlign: 'left',
                   position: 'sticky',
                   top: 0,
-                  background: '#D4D2ED',
-                  zIndex: 1,
+                  background: '#E6E3F5',
+                  zIndex: 10,
+                  verticalAlign: 'middle',
+                  
+                  ...headerStyle,
                 }}
               >
                 {col.header}
@@ -59,7 +74,7 @@ function CommonTable<T extends { id: React.Key }>({
           </tr>
         </thead>
         <tbody>
-          {data.map(row => (
+          {data.map((row, rowIndex) => (
             <tr
               key={row.id}
               onClick={onRowClick ? () => onRowClick(row) : undefined}
@@ -67,23 +82,33 @@ function CommonTable<T extends { id: React.Key }>({
                 cursor: onRowClick ? 'pointer' : 'default',
                 backgroundColor: '#fff',
                 transition: 'background 0.2s',
+                height: 48,
+                ...rowStyle,
               }}
-              onMouseEnter={e => (e.currentTarget.style.backgroundColor = '#f9f9f9')}
-              onMouseLeave={e => (e.currentTarget.style.backgroundColor = '#fff')}
+              onMouseEnter={e =>
+                (e.currentTarget.style.backgroundColor = '#f5f5f5')
+              }
+              onMouseLeave={e =>
+                (e.currentTarget.style.backgroundColor = '#fff')
+              }
             >
-              {columns.map(col => (
+              {columns.map((col, colIndex) => (
                 <td
                   key={String(col.accessor)}
                   style={{
-                    padding: '12px 16px',
+       borderBottom: rowIndex === data.length - 1 ? 'none' : '1px solid #eee',
+      borderLeft: colIndex === 0 ? '1px solid #ddd' : undefined,
+      borderRight: colIndex === columns.length - 1 ? '1px solid #ddd' : undefined,
+      padding: col.header === 'S.No' ? '14px 48px' : '14px 32px',
                     fontSize: '0.875rem',
                     color: '#444',
-                    borderBottom: '1px solid #eee',
                     whiteSpace: 'nowrap',
+                    verticalAlign: 'middle',
+                   
                   }}
                 >
                   {col.render
-                    ? col.render(row[col.accessor], row)
+                    ? col.render(row[col.accessor], row, rowIndex)
                     : (row[col.accessor] as any as React.ReactNode)}
                 </td>
               ))}

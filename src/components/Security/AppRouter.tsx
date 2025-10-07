@@ -16,7 +16,6 @@ const AppLayout = lazy(() => import('../Layout/AppLayout'));
 const Dashboard = lazy(() => import('../Dashboard/Dashboard'));
 const EmployeePage = lazy(() => import('../Employee/EmployeePage'));
 
-
 const RouteLoadingSpinner = () => (
   <Box
     sx={{
@@ -119,14 +118,12 @@ const AppRouter = () => {
             </Suspense>
           }
         />
-    
+
         <Route path='*' element={<Navigate to='/dashboard' replace />} />
       </>
-      
     ),
     [user?.name]
   );
-
 
   return <Routes>{isAuthenticated ? protectedRoutes : publicRoutes}</Routes>;
 };

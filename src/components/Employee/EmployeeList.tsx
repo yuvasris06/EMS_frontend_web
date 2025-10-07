@@ -1,46 +1,112 @@
-// src/components/Employee/EmployeeList.tsx
-import React from 'react';
-import CommonTable from '../Common/Table';
-import { Employee } from '../../types/employee';
-import { Column } from '../Common/Table';
-import { Box, Link, IconButton } from '@mui/material';
+import React, { useState } from 'react';
+import { Box, Link, IconButton, TablePagination } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
+import CommonTable, { Column } from '../Common/Table';
+import StatusBadge from '../Common/StatusBadge';
+import BooleanBadge from '../Common/BooleanBadge';
 
-const columns: Column<Employee>[] = [
-  { header: 'Department', accessor: 'department' },
-  { header: 'Email', accessor: 'email' },
-  { header: 'Phone No', accessor: 'phone' },
-  { header: 'Joining Date', accessor: 'joiningDate' },
-  { header: 'Status', accessor: 'status' },
-  { header: 'Is Suspended', accessor: 'isSuspended', render: (val) => val ? 'True' : 'False' },
-  {
-    header: 'Actions',
-    accessor: 'id',
-    render: (_val, row) => (
-      <Box sx={{ display: 'flex', gap: 1 }}>
-        <Link href={`/profile/${row.id}`} underline='hover'>View Profile</Link>
-        <IconButton size='small' color='error'>
-          <DeleteIcon fontSize='small' />
-        </IconButton>
-      </Box>
-    ),
-  },
-];
+interface Employee {
+  id: string;
+  name: string;
+  department: string;
+  email: string;
+  phone: string;
+  joiningDate: string;
+  status: 'Active' | 'Inactive';
+  isSuspended: boolean;
+}
 
-const dummyEmployees: Employee[] = [
-  { id: 'EMP001', department: 'Marketing', email: 'ajithkumar@gmail.com', phone: '9344076534', joiningDate: '07/01/2024', status: 'Active', isSuspended: false },
-  { id: 'EMP002', department: 'UI/UX', email: 'arvind45@gmail.com', phone: '9344076534', joiningDate: '07/01/2024', status: 'Active', isSuspended: false },
-  { id: 'EMP003', department: 'UI/UX', email: 'santhosh@gmail.com', phone: '9344076534', joiningDate: '07/01/2024', status: 'Active', isSuspended: false },
-  { id: 'EMP004', department: 'Developing', email: 'anoo@gmail.com', phone: '9344076534', joiningDate: '07/01/2024', status: 'Active', isSuspended: false },
-  { id: 'EMP005', department: 'Developing', email: 'asha07@gmail.com', phone: '9344076534', joiningDate: '07/01/2024', status: 'Active', isSuspended: false },
-  { id: 'EMP006', department: 'UI/UX', email: 'gopika11@gmail.com', phone: '9344076534', joiningDate: '07/01/2024', status: 'Active', isSuspended: false },
-  { id: 'EMP106', department: 'Marketing', email: 'sweeth@gmail.com', phone: '9344076534', joiningDate: '07/01/2024', status: 'Inactive', isSuspended: true },
-];
+// 🔧 Generate 20 dummy employees
+const dummyEmployees: Employee[] = Array.from({ length: 20 }, (_, i) => ({
+  id: `EMP${1001 + i}`,
+  name: `Employee ${i + 1}`,
+  department: ['Marketing', 'UI/UX', 'Developing'][i % 3],
+  email: `employee${i + 1}@gmail.com`,
+  phone: '9344076634',
+  joiningDate: '07/10/2024',
+  status: i % 7 === 0 ? 'Inactive' : 'Active',
+  isSuspended: i % 7 === 0,
+}));
 
 const EmployeeList = () => {
+  const [page, setPage] = useState(0);
+  const rowsPerPage = 10;
+
+  const handleChangePage = (_event: unknown, newPage: number) => {
+    setPage(newPage);
+  };
+
+  const paginatedData = dummyEmployees.slice(
+    page * rowsPerPage,
+    page * rowsPerPage + rowsPerPage
+  );
+
+  const columns: Column<Employee>[] = [
+    {
+      header: 'S.No',
+      accessor: 'id',
+      render: (_val, _row, index) =>
+        String(page * rowsPerPage + index + 1).padStart(2, '0'),
+    },
+    { header: 'Employee ID', accessor: 'id' },
+    { header: 'Employee Name', accessor: 'name' },
+    { header: 'Department', accessor: 'department' },
+    { header: 'Email', accessor: 'email' },
+    { header: 'Phone No', accessor: 'phone' },
+    { header: 'Joining Date', accessor: 'joiningDate' },
+    {
+      header: 'Status',
+      accessor: 'status',
+      render: val => <StatusBadge status={val} />,
+    },
+    {
+      header: 'Is Suspended',
+      accessor: 'isSuspended',
+      render: val => <BooleanBadge value={val} />,
+    },
+    {
+      header: '',
+      accessor: 'id',
+      render: (_val, row) => (
+        <Box sx={{ display: 'flex', gap: 5 }}>
+          <Link href={`/profile/${row.id}`} underline="hover"  sx={{
+      color: '#2c2929ff',          
+      fontSize: '0.875rem',   
+      fontWeight: 500,
+    }}>
+            View Profile
+          </Link>
+          <IconButton size="small" color="error">
+            <DeleteIcon fontSize="small" />
+          </IconButton>
+        </Box>
+      ),
+    },
+  ];
+
   return (
-    <Box sx={{ overflowX: 'auto' }}>
-      <CommonTable columns={columns} data={dummyEmployees} />
+    <Box sx={{ flex: 1, overflow: 'auto', padding: 0, margin: 0 }}>
+      <CommonTable
+        columns={columns}
+        data={paginatedData}
+        headerStyle={{
+          backgroundColor: '#E6E3F5',
+          fontWeight: 'bold',
+          fontSize: 14,
+        }}
+        rowStyle={{
+          borderBottom: '1px solid #eee',
+          fontSize: 13,
+        }}
+      />
+      <TablePagination
+        component="div"
+        count={dummyEmployees.length}
+        page={page}
+        onPageChange={handleChangePage}
+        rowsPerPage={rowsPerPage}
+        rowsPerPageOptions={[10]}
+      />
     </Box>
   );
 };
