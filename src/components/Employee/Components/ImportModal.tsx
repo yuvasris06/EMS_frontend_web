@@ -1,13 +1,14 @@
-import React, { useRef, useState } from 'react';
+import CloseIcon from '@mui/icons-material/Close';
+import FileUploadIcon from '@mui/icons-material/FileUpload';
 import {
   Box,
   Button,
   Typography,
   Modal,
   IconButton,
+  useTheme,
 } from '@mui/material';
-import CloseIcon from '@mui/icons-material/Close';
-import FileUploadIcon from '@mui/icons-material/FileUpload';
+import React, { useRef, useState } from 'react';
 
 interface Props {
   open: boolean;
@@ -18,6 +19,7 @@ const ImportModal: React.FC<Props> = ({ open, onClose }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [dragOver, setDragOver] = useState(false);
+  const theme = useTheme();
 
   const handleUploadClick = () => {
     fileInputRef.current?.click();
@@ -62,6 +64,13 @@ const ImportModal: React.FC<Props> = ({ open, onClose }) => {
           mx: 'auto',
           mt: '8%',
           position: 'relative',
+          [theme.breakpoints.down('md')]: {
+            width: 400,
+          },
+          [theme.breakpoints.down('sm')]: {
+            width: '90%',
+            mt: '15%',
+          },
         }}
       >
         {/* Close Button */}
@@ -69,7 +78,7 @@ const ImportModal: React.FC<Props> = ({ open, onClose }) => {
           onClick={onClose}
           sx={{ position: 'absolute', top: 12, right: 12, color: '#fff' }}
         >
-          <CloseIcon />
+          <CloseIcon fontSize='small' />
         </IconButton>
 
         {/* Header */}
@@ -81,17 +90,50 @@ const ImportModal: React.FC<Props> = ({ open, onClose }) => {
             px: 3,
             py: 2,
             color: '#fff',
+            [theme.breakpoints.down('sm')]: {
+              px: 2,
+              py: 1.5,
+            },
           }}
         >
-          <Typography variant="h6" fontWeight={600} fontSize="1.1rem">
+          <Typography
+            variant='h6'
+            fontWeight={600}
+            fontSize='1.1rem'
+            sx={{
+              [theme.breakpoints.down('sm')]: {
+                fontSize: '1rem',
+              },
+            }}
+          >
             Import Employee Data
           </Typography>
         </Box>
 
         {/* Content */}
-        <Box sx={{ px: 3, py: 3 }}>
-          <Typography fontSize="0.875rem" color="text.secondary" mb={3}>
-            Fill out our template and upload your file below to import multiple employees at once.
+        <Box
+          sx={{
+            px: 3,
+            py: 3,
+            [theme.breakpoints.down('sm')]: {
+              px: 2,
+              py: 2,
+            },
+          }}
+        >
+          <Typography
+            fontSize='0.875rem'
+            color='text.secondary'
+            mb={3}
+            sx={{
+              [theme.breakpoints.down('sm')]: {
+                fontSize: '0.8rem',
+                mb: 2,
+              },
+            }}
+          >
+            Fill out our template and upload your file below to import multiple
+            employees at once.
           </Typography>
 
           {/* Drag & Drop Zone */}
@@ -111,6 +153,10 @@ const ImportModal: React.FC<Props> = ({ open, onClose }) => {
               mb: 2,
               backgroundColor: dragOver ? '#F0F0F0' : 'transparent',
               transition: 'all 0.2s ease-in-out',
+              [theme.breakpoints.down('sm')]: {
+                height: 100,
+                fontSize: '0.75rem',
+              },
             }}
           >
             Drag and drop your file here
@@ -118,18 +164,24 @@ const ImportModal: React.FC<Props> = ({ open, onClose }) => {
 
           {/* Separator */}
           <Typography
-            align="center"
-            fontSize="0.75rem"
-            color="text.secondary"
+            align='center'
+            fontSize='0.75rem'
+            color='text.secondary'
             mb={2}
+            sx={{
+              [theme.breakpoints.down('sm')]: {
+                fontSize: '0.7rem',
+                mb: 1.5,
+              },
+            }}
           >
             — OR —
           </Typography>
 
           {/* Upload Button */}
           <Button
-            variant="contained"
-            startIcon={<FileUploadIcon	 />}
+            variant='contained'
+            startIcon={<FileUploadIcon fontSize='small' />}
             onClick={handleUploadClick}
             sx={{
               backgroundColor: '#1A165B',
@@ -142,6 +194,10 @@ const ImportModal: React.FC<Props> = ({ open, onClose }) => {
               '&:hover': {
                 backgroundColor: '#15124A',
               },
+              [theme.breakpoints.down('sm')]: {
+                fontSize: '0.75rem',
+                py: 1,
+              },
             }}
           >
             Upload File
@@ -149,45 +205,53 @@ const ImportModal: React.FC<Props> = ({ open, onClose }) => {
 
           {/* Hidden File Input */}
           <input
-            type="file"
+            type='file'
             hidden
             ref={fileInputRef}
             onChange={handleFileChange}
           />
 
           {/* File Preview */}
-         {selectedFile && (
-  <Box
-    sx={{
-      mt: 2,
-      display: 'flex',
-      justifyContent: 'space-between',
-      alignItems: 'center',
-      backgroundColor: '#F5F5F5',
-      borderRadius: 1,
-      px: 2,
-      py: 1,
-      fontSize: '0.75rem',
-      color: '#333',
-    }}
-  >
-    <Typography>Selected file: {selectedFile.name}</Typography>
-    <Button
-      size="small"
-      onClick={() => setSelectedFile(null)}
-      sx={{
-        textTransform: 'none',
-        fontSize: '0.75rem',
-        color: '#1A165B',
-        minWidth: 0,
-        px: 1,
-      }}
-    >
-      Remove
-    </Button>
-  </Box>
-)}
-
+          {selectedFile && (
+            <Box
+              sx={{
+                mt: 2,
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                backgroundColor: '#F5F5F5',
+                borderRadius: 1,
+                px: 2,
+                py: 1,
+                fontSize: '0.75rem',
+                color: '#333',
+                [theme.breakpoints.down('sm')]: {
+                  fontSize: '0.7rem',
+                  px: 1.5,
+                  py: 0.8,
+                },
+              }}
+            >
+              <Typography>Selected file: {selectedFile.name}</Typography>
+              <Button
+                size='small'
+                onClick={() => setSelectedFile(null)}
+                sx={{
+                  textTransform: 'none',
+                  fontSize: '0.75rem',
+                  color: '#1A165B',
+                  minWidth: 0,
+                  px: 1,
+                  [theme.breakpoints.down('sm')]: {
+                    fontSize: '0.7rem',
+                    px: 0.8,
+                  },
+                }}
+              >
+                Remove
+              </Button>
+            </Box>
+          )}
         </Box>
       </Box>
     </Modal>

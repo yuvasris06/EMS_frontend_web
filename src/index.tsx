@@ -1,4 +1,6 @@
 import { createTheme, ThemeProvider } from '@mui/material/styles';
+import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { SnackbarProvider } from 'notistack';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
@@ -24,7 +26,9 @@ root.render(
     >
       <BrowserRouter>
         <ThemeProvider theme={theme}>
-          <App />
+          <LocalizationProvider dateAdapter={AdapterDayjs}>
+            <App />
+          </LocalizationProvider>
         </ThemeProvider>
       </BrowserRouter>
     </SnackbarProvider>

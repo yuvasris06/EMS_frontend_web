@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
-import { Box, Link, IconButton, TablePagination } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
-import CommonTable, { Column } from '../Common/Table';
-import StatusBadge from '../Common/StatusBadge';
-import BooleanBadge from '../Common/BooleanBadge';
+import { Box, Link, IconButton, TablePagination } from '@mui/material';
+import React, { useState } from 'react';
+
+import BooleanBadge from '../../Common/BooleanBadge';
+import StatusBadge from '../../Common/StatusBadge';
+import CommonTable, { Column } from '../../Common/Table';
 
 interface Employee {
   id: string;
@@ -69,15 +70,19 @@ const EmployeeList = () => {
       accessor: 'id',
       render: (_val, row) => (
         <Box sx={{ display: 'flex', gap: 5 }}>
-          <Link href={`/profile/${row.id}`} underline="hover"  sx={{
-      color: '#2c2929ff',          
-      fontSize: '0.875rem',   
-      fontWeight: 500,
-    }}>
+          <Link
+            href={`/profile/${row.id}`}
+            underline='hover'
+            sx={{
+              color: '#2c2929ff',
+              fontSize: '0.875rem',
+              fontWeight: 500,
+            }}
+          >
             View Profile
           </Link>
-          <IconButton size="small" color="error">
-            <DeleteIcon fontSize="small" />
+          <IconButton size='small' color='error'>
+            <DeleteIcon fontSize='small' />
           </IconButton>
         </Box>
       ),
@@ -100,7 +105,7 @@ const EmployeeList = () => {
         }}
       />
       <TablePagination
-        component="div"
+        component='div'
         count={dummyEmployees.length}
         page={page}
         onPageChange={handleChangePage}

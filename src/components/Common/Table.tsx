@@ -3,7 +3,7 @@ import React from 'react';
 export interface Column<T> {
   header: string;
   accessor: keyof T;
-   render?: (_value: any, _row: T, _index: number) => React.ReactNode;
+  render?: (_value: any, _row: T, _index: number) => React.ReactNode;
 }
 
 interface TableProps<T> {
@@ -48,15 +48,17 @@ function CommonTable<T extends { id: React.Key }>({
               <th
                 key={String(col.accessor)}
                 style={{
-                  
                   fontWeight: 600,
                   fontSize: '0.9rem',
                   color: '#1A165B',
-                 borderTop: '1px solid #ccc',
-      borderBottom: '1px solid #ccc',
-      borderLeft: colIndex === 0 ? '1px solid #ddd' : undefined,
-      borderRight: colIndex === columns.length - 1 ? '1px solid #ddd' : undefined,
-      padding: col.header === 'S.No' ? '14px 48px' : '14px 32px',
+                  borderTop: '1px solid #ccc',
+                  borderBottom: '1px solid #ccc',
+                  borderLeft: colIndex === 0 ? '1px solid #ddd' : undefined,
+                  borderRight:
+                    colIndex === columns.length - 1
+                      ? '1px solid #ddd'
+                      : undefined,
+                  padding: col.header === 'S.No' ? '14px 48px' : '14px 32px',
                   whiteSpace: 'nowrap',
                   textAlign: 'left',
                   position: 'sticky',
@@ -64,7 +66,7 @@ function CommonTable<T extends { id: React.Key }>({
                   background: '#E6E3F5',
                   zIndex: 10,
                   verticalAlign: 'middle',
-                  
+
                   ...headerStyle,
                 }}
               >
@@ -96,15 +98,18 @@ function CommonTable<T extends { id: React.Key }>({
                 <td
                   key={String(col.accessor)}
                   style={{
-       borderBottom: rowIndex === data.length - 1 ? 'none' : '1px solid #eee',
-      borderLeft: colIndex === 0 ? '1px solid #ddd' : undefined,
-      borderRight: colIndex === columns.length - 1 ? '1px solid #ddd' : undefined,
-      padding: col.header === 'S.No' ? '14px 48px' : '14px 32px',
+                    borderBottom:
+                      rowIndex === data.length - 1 ? 'none' : '1px solid #eee',
+                    borderLeft: colIndex === 0 ? '1px solid #ddd' : undefined,
+                    borderRight:
+                      colIndex === columns.length - 1
+                        ? '1px solid #ddd'
+                        : undefined,
+                    padding: col.header === 'S.No' ? '14px 48px' : '14px 32px',
                     fontSize: '0.875rem',
                     color: '#444',
                     whiteSpace: 'nowrap',
                     verticalAlign: 'middle',
-                   
                   }}
                 >
                   {col.render

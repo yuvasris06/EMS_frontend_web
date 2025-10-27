@@ -27,12 +27,18 @@ interface DepartmentState {
 
 export const useDepartmentStore = create<DepartmentState>()(
   persist(
-    set => ({
+    (set, get) => ({
       departments: [],
       isLoading: false,
 
       fetchDepartments: async params => {
         set({ isLoading: true });
+
+        // ✅ Clear existing departments if it's the first page
+        if ((params?.offset ?? 0) === 0) {
+          set({ departments: [] });
+        }
+
         try {
           const paramsString = new URLSearchParams({
             offset: String(params?.offset ?? 0),
@@ -44,11 +50,28 @@ export const useDepartmentStore = create<DepartmentState>()(
           );
 
           if (response.success && response.data?.page) {
-            return response.data.page.map(d => ({
+            const cleanData = response.data.page.map(d => ({
               ...d,
               id: d.id.toString(),
             }));
+
+            // ✅ Optional: Deduplicate by ID
+            const uniqueData = cleanData.filter(
+              (item, index, self) =>
+                index === self.findIndex(d => d.id === item.id)
+            );
+
+            // ✅ Replace or append based on offset
+            set(state => ({
+              departments:
+                (params?.offset ?? 0) === 0
+                  ? uniqueData
+                  : [...state.departments, ...uniqueData],
+            }));
+
+            return uniqueData;
           }
+
           toast.error(response.message ?? 'Failed to fetch departments');
           return [];
         } catch (err: any) {
@@ -107,6 +130,7 @@ export const useDepartmentStore = create<DepartmentState>()(
             }));
             return true;
           }
+
           toast.error(response.message ?? 'Failed to update department');
           return false;
         } catch (err: any) {

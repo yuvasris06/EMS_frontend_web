@@ -1,5 +1,5 @@
-import React from 'react';
 import { Box } from '@mui/material';
+import React from 'react';
 
 interface Props {
   status: 'Active' | 'Inactive';
@@ -13,7 +13,7 @@ const StatusBadge: React.FC<Props> = ({ status }) => {
       sx={{
         px: 2,
         py: 0.5,
-        borderRadius:2,
+        borderRadius: 2,
         fontSize: '0.75rem',
         fontWeight: 500,
         display: 'inline-block',

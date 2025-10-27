@@ -1,14 +1,15 @@
 // src/components/Employee/EmployeePage.tsx
 import { Box, Paper, useMediaQuery, Theme } from '@mui/material';
-import EmployeeHeader from './EmployeeHeader';
-import EmployeeList from './EmployeeList';
+
+import EmployeeHeader from '../Components/EmployeeHeader';
+import EmployeeList from '../Components/EmployeeList';
 
 const EmployeePage = () => {
   const isMobile = useMediaQuery((theme: Theme) =>
     theme.breakpoints.down('md')
   );
 
-   const HEADER_HEIGHT = 80; 
+  const HEADER_HEIGHT = 80;
 
   return (
     <Box
@@ -23,7 +24,6 @@ const EmployeePage = () => {
         backgroundRepeat: 'no-repeat',
         backgroundPosition: 'center',
         marginTop: -2,
-        
       }}
     >
       <Paper
@@ -31,7 +31,7 @@ const EmployeePage = () => {
         sx={{
           flex: 1,
           width: '100%',
-           height: '80vh',
+          height: '80vh',
           backgroundColor: '#fff',
           borderRadius: 1,
           maxHeight: '950px',
@@ -40,7 +40,6 @@ const EmployeePage = () => {
           display: 'flex',
           flexDirection: 'column',
           overflow: 'hidden',
-           
         }}
       >
         {/* Sticky Header */}
@@ -51,7 +50,6 @@ const EmployeePage = () => {
             zIndex: 10,
             backgroundColor: '#fff',
             padding: 3,
-            
           }}
         >
           <EmployeeHeader />
@@ -65,7 +63,7 @@ const EmployeePage = () => {
             borderRadius: 0,
             border: 'none',
             padding: 2,
-            margin:0
+            margin: 0,
           }}
         >
           <EmployeeList />
