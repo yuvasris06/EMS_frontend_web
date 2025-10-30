@@ -7,9 +7,9 @@ import {
   useMediaQuery,
   useTheme,
 } from '@mui/material';
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-
+import { useEffect, useMemo, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { getEmployeeById } from '../../../services/employeeService';
 import SidebarNav from '../Components/SidebarNav';
 import DocumentUploadForm from '../formSections/DocumentsForm';
 import PasswordSetup from '../formSections/PasswordSetupForm';
@@ -66,8 +66,27 @@ const CreateEmployeePage = () => {
   const [salaryInfo, setSalaryInfo] = useState(initialSalaryInfo);
   const [completedSteps, setCompletedSteps] = useState<string[]>([]);
   const navigate = useNavigate();
+  const location = useLocation();
+  const mode = useMemo<'create' | 'edit' | 'view'>(() => {
+    const q = new URLSearchParams(location.search).get('mode');
+    return q === 'edit' || q === 'view' ? q : 'create';
+  }, [location.search]);
   const theme = useTheme();
   const isMobileOrTablet = useMediaQuery(theme.breakpoints.down('md'));
+
+  // Load data for edit/view
+  useEffect(() => {
+    const q = new URLSearchParams(location.search);
+    const id = q.get('id');
+    if (mode !== 'create' && id) {
+      (async () => {
+        const data = await getEmployeeById(id);
+        setPersonalInfo(data.personal);
+        setWorkInfo(data.work);
+        setSalaryInfo(data.salary);
+      })();
+    }
+  }, [location.search, mode]);
 
   const handleContinue = () => {
     const steps = ['personal', 'work', 'salary', 'documents', 'password'];
@@ -87,6 +106,7 @@ const CreateEmployeePage = () => {
             values={personalInfo}
             onChange={setPersonalInfo}
             onContinue={handleContinue}
+            mode={mode}
           />
         );
       case 'work':
@@ -96,6 +116,7 @@ const CreateEmployeePage = () => {
             onChange={setWorkInfo}
             onBack={() => setActiveSection('personal')}
             onContinue={handleContinue}
+            mode={mode}
           />
         );
       case 'salary':
@@ -105,18 +126,25 @@ const CreateEmployeePage = () => {
             onChange={setSalaryInfo}
             onBack={() => setActiveSection('work')}
             onContinue={handleContinue}
+            mode={mode}
           />
         );
       case 'documents':
-        return  <DocumentUploadForm
-      onBack={() => setActiveSection('salary')}
-      onContinue={handleContinue}
-    />
+        return (
+          <DocumentUploadForm
+            onBack={() => setActiveSection('salary')}
+            onContinue={handleContinue}
+            mode={mode}
+          />
+        );
       case 'password':
-        return   <PasswordSetup
-      onBack={() => setActiveSection('documents')}
-      onContinue={() => handleContinue()}
-    />;
+        return (
+          <PasswordSetup
+            onBack={() => setActiveSection('documents')}
+            onContinue={() => handleContinue()}
+            mode={mode}
+          />
+        );
       default:
         return null;
     }

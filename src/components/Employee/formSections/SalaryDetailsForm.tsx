@@ -34,6 +34,7 @@ interface SalaryDetailsFormProps {
   onChange: (data: typeof initialFormState) => void;
   onBack: () => void;
   onContinue: () => void;
+  mode?: 'create' | 'edit' | 'view';
 }
 
 const SalaryDetailsForm: React.FC<SalaryDetailsFormProps> = ({
@@ -41,6 +42,7 @@ const SalaryDetailsForm: React.FC<SalaryDetailsFormProps> = ({
   onChange,
   onBack,
   onContinue,
+  mode = 'create',
 }) => {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
@@ -131,6 +133,7 @@ const SalaryDetailsForm: React.FC<SalaryDetailsFormProps> = ({
           helperText={errors.paymentCycle}
           fullWidth
           sx={fieldStyle}
+          disabled={mode === 'view'}
         >
           <MenuItem value=''>Select</MenuItem>
           {paymentCycles.map(cycle => (
@@ -148,6 +151,7 @@ const SalaryDetailsForm: React.FC<SalaryDetailsFormProps> = ({
           helperText={errors.basicSalary}
           fullWidth
           sx={fieldStyle}
+          disabled={mode === 'view'}
         />
 
         <TextField
@@ -172,6 +176,7 @@ const SalaryDetailsForm: React.FC<SalaryDetailsFormProps> = ({
           helperText={errors.probation}
           fullWidth
           sx={fieldStyle}
+          disabled={mode === 'view'}
         />
       </Box>
 
@@ -192,6 +197,7 @@ const SalaryDetailsForm: React.FC<SalaryDetailsFormProps> = ({
           helperText={errors.hra}
           fullWidth
           sx={fieldStyle}
+          disabled={mode === 'view'}
         />
         <Box />
         <Box />
@@ -219,6 +225,7 @@ const SalaryDetailsForm: React.FC<SalaryDetailsFormProps> = ({
             helperText={idx === 0 ? errors[`allowance-${idx}`] : ''}
             fullWidth
             sx={fieldStyle}
+            disabled={mode === 'view'}
           />
           <TextField
             label='Allowance amount'
@@ -227,6 +234,7 @@ const SalaryDetailsForm: React.FC<SalaryDetailsFormProps> = ({
             error={!!errors[`allowance-${idx}`]}
             fullWidth
             sx={fieldStyle}
+            disabled={mode === 'view'}
           />
           <TextField
             label='Allowance description'
@@ -236,6 +244,7 @@ const SalaryDetailsForm: React.FC<SalaryDetailsFormProps> = ({
             }
             fullWidth
             sx={fieldStyle}
+            disabled={mode === 'view'}
           />
         </Box>
       ))}
@@ -246,6 +255,7 @@ const SalaryDetailsForm: React.FC<SalaryDetailsFormProps> = ({
           underline='none'
           color='primary'
           onClick={handleAddAllowance}
+          disabled={mode === 'view'}
           sx={{
             display: 'flex',
             alignItems: 'center',
@@ -273,18 +283,20 @@ const SalaryDetailsForm: React.FC<SalaryDetailsFormProps> = ({
         >
           Back
         </Button>
-        <Button
-          variant='contained'
-          onClick={handleContinueClick}
-          sx={{
-            minWidth: 120,
-            textTransform: 'none',
-            backgroundColor: '#18186a',
-            '&:hover': { backgroundColor: '#14113d' },
-          }}
-        >
-          Continue
-        </Button>
+        {mode !== 'view' && (
+          <Button
+            variant='contained'
+            onClick={handleContinueClick}
+            sx={{
+              minWidth: 120,
+              textTransform: 'none',
+              backgroundColor: '#18186a',
+              '&:hover': { backgroundColor: '#14113d' },
+            }}
+          >
+            Continue
+          </Button>
+        )}
       </Box>
 
       {/* Probation Dialog */}
@@ -316,7 +328,7 @@ const SalaryDetailsForm: React.FC<SalaryDetailsFormProps> = ({
             alignItems: 'center',
             px: isMobile ? 1 : 2,
             py: isMobile ? 1 : 1.5,
-            minHeight: isMobile ? 100 : 110,
+            minHeight: 'auto',
             overflow: 'visible',
           }}
         >
@@ -334,8 +346,7 @@ const SalaryDetailsForm: React.FC<SalaryDetailsFormProps> = ({
             {/* FROM Calendar Box */}
             <Box
               sx={{
-                width: 230,
-                minHeight: 220, // reduced height
+                width: 260,
                 bgcolor: '#fff',
                 borderRadius: 2,
                 border: '1.5px solid #e0e0e0',
@@ -344,7 +355,7 @@ const SalaryDetailsForm: React.FC<SalaryDetailsFormProps> = ({
                 flexDirection: 'column',
                 alignItems: 'center',
                 justifyContent: 'flex-start',
-                p: 1.5, // reduced padding
+                p: 1,
               }}
             >
               <Typography
@@ -358,7 +369,7 @@ const SalaryDetailsForm: React.FC<SalaryDetailsFormProps> = ({
               >
                 From
               </Typography>
-              <Box sx={{ flex: 1, display: 'flex', justifyContent: 'center' }}>
+              <Box sx={{ display: 'flex', justifyContent: 'center' }}>
                 <DateCalendar
                   value={
                     values.probationStart ? dayjs(values.probationStart) : null
@@ -386,8 +397,26 @@ const SalaryDetailsForm: React.FC<SalaryDetailsFormProps> = ({
                     });
                   }}
                   sx={{
-                    transform: 'scale(0.8)',
-                    transformOrigin: 'top center',
+                    width: '100%',
+                    '& .MuiPickersLayout-root': {
+                      padding: 0,
+                    },
+                    '& .MuiPickersLayout-contentWrapper': {
+                      padding: 0,
+                    },
+                    '& .MuiDayCalendar-root': {
+                      margin: 0,
+                    },
+                    '& .MuiDayCalendar-monthContainer': {
+                      margin: 0,
+                    },
+                    '& .MuiPickersCalendarHeader-root': {
+                      margin: 0,
+                      padding: '4px 0',
+                    },
+                    '& .MuiDayCalendar-weekContainer': {
+                      marginBottom: 0,
+                    },
                     '& .MuiPickersDay-root': {
                       width: 30,
                       height: 30,
@@ -416,7 +445,7 @@ const SalaryDetailsForm: React.FC<SalaryDetailsFormProps> = ({
               <Typography
                 variant='body2'
                 sx={{
-                  mt: 0.5,
+                  mt: 0,
                   fontSize: '0.8rem',
                   color: values.probationStart ? '#18186a' : '#999',
                   fontWeight: 500,
@@ -432,8 +461,7 @@ const SalaryDetailsForm: React.FC<SalaryDetailsFormProps> = ({
             {/* TO Calendar Box */}
             <Box
               sx={{
-                width: 230,
-                minHeight: 220,
+                width: 260,
                 bgcolor: '#fff',
                 borderRadius: 2,
                 border: '1.5px solid #e0e0e0',
@@ -442,7 +470,7 @@ const SalaryDetailsForm: React.FC<SalaryDetailsFormProps> = ({
                 flexDirection: 'column',
                 alignItems: 'center',
                 justifyContent: 'flex-start',
-                p: 1.5,
+                p: 1,
               }}
             >
               <Typography
@@ -456,7 +484,7 @@ const SalaryDetailsForm: React.FC<SalaryDetailsFormProps> = ({
               >
                 To
               </Typography>
-              <Box sx={{ flex: 1, display: 'flex', justifyContent: 'center' }}>
+              <Box sx={{ display: 'flex', justifyContent: 'center' }}>
                 <DateCalendar
                   value={
                     values.probationEnd ? dayjs(values.probationEnd) : null
@@ -485,8 +513,26 @@ const SalaryDetailsForm: React.FC<SalaryDetailsFormProps> = ({
                     });
                   }}
                   sx={{
-                    transform: 'scale(0.8)',
-                    transformOrigin: 'top center',
+                    width: '100%',
+                    '& .MuiPickersLayout-root': {
+                      padding: 0,
+                    },
+                    '& .MuiPickersLayout-contentWrapper': {
+                      padding: 0,
+                    },
+                    '& .MuiDayCalendar-root': {
+                      margin: 0,
+                    },
+                    '& .MuiDayCalendar-monthContainer': {
+                      margin: 0,
+                    },
+                    '& .MuiPickersCalendarHeader-root': {
+                      margin: 0,
+                      padding: '4px 0',
+                    },
+                    '& .MuiDayCalendar-weekContainer': {
+                      marginBottom: 0,
+                    },
                     '& .MuiPickersDay-root': {
                       width: 30,
                       height: 30,
@@ -515,7 +561,7 @@ const SalaryDetailsForm: React.FC<SalaryDetailsFormProps> = ({
               <Typography
                 variant='body2'
                 sx={{
-                  mt: 0.5,
+                  mt: 0,
                   fontSize: '0.8rem',
                   color: values.probationEnd ? '#18186a' : '#999',
                   fontWeight: 500,

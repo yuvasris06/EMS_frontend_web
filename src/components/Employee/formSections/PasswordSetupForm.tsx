@@ -1,4 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import AutorenewIcon from '@mui/icons-material/Autorenew';
+import ContentCopyIcon from '@mui/icons-material/ContentCopy';
+import LockIcon from '@mui/icons-material/Lock';
+import Visibility from '@mui/icons-material/Visibility';
+import VisibilityOff from '@mui/icons-material/VisibilityOff';
 import {
   Box,
   Typography,
@@ -9,19 +13,20 @@ import {
   useMediaQuery,
   useTheme,
 } from '@mui/material';
-import ContentCopyIcon from '@mui/icons-material/ContentCopy';
-import AutorenewIcon from '@mui/icons-material/Autorenew';
-import LockIcon from '@mui/icons-material/Lock';
-import Visibility from '@mui/icons-material/Visibility';
-import VisibilityOff from '@mui/icons-material/VisibilityOff';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 interface PasswordSetupProps {
   onBack: () => void;
   onContinue: () => void;
+  mode?: 'create' | 'edit' | 'view';
 }
 
-const PasswordSetup: React.FC<PasswordSetupProps> = ({ onBack }) => {
+const PasswordSetup: React.FC<PasswordSetupProps> = ({
+  onBack,
+  onContinue,
+  mode = 'create',
+}) => {
   const theme = useTheme();
   const isTablet = useMediaQuery(theme.breakpoints.between('sm', 'md'));
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
@@ -92,9 +97,8 @@ const PasswordSetup: React.FC<PasswordSetupProps> = ({ onBack }) => {
   };
 
   const handleContinue = () => {
-    navigate('/employees', {
-      state: { message: 'Employee added successfully!' },
-    });
+    if (mode === 'view') return;
+    onContinue?.();
   };
 
   const handleResetPassword = () => {
@@ -187,10 +191,11 @@ const PasswordSetup: React.FC<PasswordSetupProps> = ({ onBack }) => {
                 </InputAdornment>
               ),
             }}
+            disabled={mode === 'view'}
           />
 
           {/* GOOGLE PASSWORD POPUP */}
-          {passwordMode === 'google' && (
+          {passwordMode === 'google' && mode !== 'view' && (
             <Box
               sx={{
                 mt: 1.5,
@@ -257,7 +262,7 @@ const PasswordSetup: React.FC<PasswordSetupProps> = ({ onBack }) => {
           )}
 
           {/* LIVE VALIDATION */}
-          {passwordMode === 'manual' && showValidation && (
+          {passwordMode === 'manual' && showValidation && mode !== 'view' && (
             <Box sx={{ mt: 1.5, pl: 1 }}>
               <Typography
                 variant='body2'
@@ -331,25 +336,28 @@ const PasswordSetup: React.FC<PasswordSetupProps> = ({ onBack }) => {
                 </InputAdornment>
               ),
             }}
+            disabled={mode === 'view'}
           />
         </Box>
 
         {/* RESET PASSWORD */}
-        <Button
-          fullWidth
-          variant='contained'
-          onClick={handleResetPassword}
-          sx={{
-            backgroundColor: '#2E7D32',
-            '&:hover': { backgroundColor: '#1B5E20' },
-            py: isMobile ? 1 : 1.3,
-            fontWeight: 600,
-            fontSize: isMobile ? 13 : 15,
-            textTransform: 'none',
-          }}
-        >
-          Reset Password
-        </Button>
+        {mode !== 'view' && (
+          <Button
+            fullWidth
+            variant='contained'
+            onClick={handleResetPassword}
+            sx={{
+              backgroundColor: '#2E7D32',
+              '&:hover': { backgroundColor: '#1B5E20' },
+              py: isMobile ? 1 : 1.3,
+              fontWeight: 600,
+              fontSize: isMobile ? 13 : 15,
+              textTransform: 'none',
+            }}
+          >
+            Reset Password
+          </Button>
+        )}
 
         {/* FOOTER BUTTONS */}
         <Box
@@ -380,19 +388,21 @@ const PasswordSetup: React.FC<PasswordSetupProps> = ({ onBack }) => {
             Back
           </Button>
 
-          <Button
-            variant='contained'
-            onClick={handleContinue}
-            sx={{
-              backgroundColor: '#1A165B',
-              '&:hover': { backgroundColor: '#120E44' },
-              textTransform: 'none',
-              px: isMobile ? 2 : 4,
-              fontSize: isMobile ? 13 : 15,
-            }}
-          >
-            Save
-          </Button>
+          {mode !== 'view' && (
+            <Button
+              variant='contained'
+              onClick={handleContinue}
+              sx={{
+                backgroundColor: '#1A165B',
+                '&:hover': { backgroundColor: '#120E44' },
+                textTransform: 'none',
+                px: isMobile ? 2 : 4,
+                fontSize: isMobile ? 13 : 15,
+              }}
+            >
+              Save
+            </Button>
+          )}
         </Box>
       </Box>
     </Box>

@@ -1,5 +1,6 @@
 import DeleteIcon from '@mui/icons-material/Delete';
 import { Box, Link, IconButton, TablePagination } from '@mui/material';
+import { Link as RouterLink } from 'react-router-dom';
 import React, { useState } from 'react';
 
 import BooleanBadge from '../../Common/BooleanBadge';
@@ -71,7 +72,8 @@ const EmployeeList = () => {
       render: (_val, row) => (
         <Box sx={{ display: 'flex', gap: 5 }}>
           <Link
-            href={`/profile/${row.id}`}
+            component={RouterLink}
+            to={`/employees/create?mode=view&id=${row.id}`}
             underline='hover'
             sx={{
               color: '#2c2929ff',

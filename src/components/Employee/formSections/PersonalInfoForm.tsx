@@ -35,12 +35,14 @@ interface PersonalInfoFormProps {
   values: typeof initialFormState;
   onChange: (data: typeof initialFormState) => void;
   onContinue: () => void;
+  mode?: 'create' | 'edit' | 'view';
 }
 
 const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({
   values,
   onChange,
   onContinue,
+  mode = 'create',
 }) => {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
@@ -187,6 +189,7 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({
               },
             }}
             InputLabelProps={{ shrink: true }}
+            disabled={mode === 'view'}
           />
           {renderSelectField('nationality', 'Nationality', ['Indian', 'Other'])}
           {renderSelectField('bloodGroup', 'Blood Group', [
@@ -235,33 +238,37 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({
           flexWrap: isMobile ? 'wrap' : 'nowrap',
         }}
       >
-        <Button
-          variant='outlined'
-          onClick={handleCancelClick}
-          sx={{
-            minWidth: 120,
-            textTransform: 'none',
-            borderColor: '#bbb',
-            backgroundColor: '#dfdfdfff',
-            color: '#000',
-            '&:hover': { backgroundColor: '#cfcfcfff', borderColor: '#aaa' },
-          }}
-        >
-          Cancel
-        </Button>
-        <Button
-          variant='contained'
-          onClick={handleContinueClick}
-          disabled={!isFormValid}
-          sx={{
-            minWidth: 120,
-            textTransform: 'none',
-            backgroundColor: '#1e1a55',
-            '&:hover': { backgroundColor: '#14113d' },
-          }}
-        >
-          Continue
-        </Button>
+        {mode !== 'view' && (
+          <Button
+            variant='outlined'
+            onClick={handleCancelClick}
+            sx={{
+              minWidth: 120,
+              textTransform: 'none',
+              borderColor: '#bbb',
+              backgroundColor: '#dfdfdfff',
+              color: '#000',
+              '&:hover': { backgroundColor: '#cfcfcfff', borderColor: '#aaa' },
+            }}
+          >
+            Cancel
+          </Button>
+        )}
+        {mode !== 'view' && (
+          <Button
+            variant='contained'
+            onClick={handleContinueClick}
+            disabled={!isFormValid}
+            sx={{
+              minWidth: 120,
+              textTransform: 'none',
+              backgroundColor: '#1e1a55',
+              '&:hover': { backgroundColor: '#14113d' },
+            }}
+          >
+            Continue
+          </Button>
+        )}
       </Box>
     </Box>
   );
@@ -280,6 +287,7 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({
         error={!!errors[field]}
         helperText={errors[field]}
         sx={fieldStyle}
+        disabled={mode === 'view'}
       />
     );
   }
@@ -299,6 +307,7 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({
         error={!!errors[field]}
         helperText={errors[field]}
         sx={fieldStyle}
+        disabled={mode === 'view'}
       >
         <MenuItem value=''>Select {label}</MenuItem>
         {options.map(opt => (

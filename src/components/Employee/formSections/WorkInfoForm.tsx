@@ -25,6 +25,7 @@ interface WorkInfoFormProps {
   onChange: (data: typeof initialFormState) => void;
   onBack: () => void;
   onContinue: () => void;
+  mode?: 'create' | 'edit' | 'view';
 }
 
 const departmentOptions = ['HR', 'Engineering', 'Sales', 'Marketing'];
@@ -38,6 +39,7 @@ const WorkInfoForm: React.FC<WorkInfoFormProps> = ({
   onChange,
   onBack,
   onContinue,
+  mode = 'create',
 }) => {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
@@ -130,6 +132,7 @@ const WorkInfoForm: React.FC<WorkInfoFormProps> = ({
           error={!!errors.department}
           helperText={errors.department}
           sx={fieldStyle}
+          disabled={mode === 'view'}
         >
           <MenuItem value=''>Select Department</MenuItem>
           {departmentOptions.map(opt => (
@@ -147,6 +150,7 @@ const WorkInfoForm: React.FC<WorkInfoFormProps> = ({
           error={!!errors.designation}
           helperText={errors.designation}
           sx={fieldStyle}
+          disabled={mode === 'view'}
         >
           <MenuItem value=''>Select Designation</MenuItem>
           {designationOptions.map(opt => (
@@ -164,6 +168,7 @@ const WorkInfoForm: React.FC<WorkInfoFormProps> = ({
           error={!!errors.role}
           helperText={errors.role}
           sx={fieldStyle}
+          disabled={mode === 'view'}
         >
           <MenuItem value=''>Select Role</MenuItem>
           {roleOptions.map(opt => (
@@ -181,6 +186,7 @@ const WorkInfoForm: React.FC<WorkInfoFormProps> = ({
           helperText={errors.workMail}
           sx={fieldStyle}
           placeholder='Enter work email'
+          disabled={mode === 'view'}
         />
         <TextField
           label='Work Location'
@@ -191,6 +197,7 @@ const WorkInfoForm: React.FC<WorkInfoFormProps> = ({
           helperText={errors.workLocation}
           sx={fieldStyle}
           placeholder='Enter work location'
+          disabled={mode === 'view'}
         />
         <TextField
           label='Shift'
@@ -201,6 +208,7 @@ const WorkInfoForm: React.FC<WorkInfoFormProps> = ({
           error={!!errors.shift}
           helperText={errors.shift}
           sx={fieldStyle}
+          disabled={mode === 'view'}
         >
           <MenuItem value=''>Select Shift</MenuItem>
           {shiftOptions.map(opt => (
@@ -219,6 +227,7 @@ const WorkInfoForm: React.FC<WorkInfoFormProps> = ({
           helperText={errors.joiningDate}
           sx={fieldStyle}
           InputLabelProps={{ shrink: true }}
+          disabled={mode === 'view'}
         />
         <TextField
           label='Work Type'
@@ -229,6 +238,7 @@ const WorkInfoForm: React.FC<WorkInfoFormProps> = ({
           error={!!errors.workType}
           helperText={errors.workType}
           sx={fieldStyle}
+          disabled={mode === 'view'}
         >
           <MenuItem value=''>Select Work Type</MenuItem>
           {workTypeOptions.map(opt => (
@@ -263,19 +273,21 @@ const WorkInfoForm: React.FC<WorkInfoFormProps> = ({
         >
           Back
         </Button>
-        <Button
-          variant='contained'
-          onClick={handleContinueClick}
-          disabled={!isFormValid}
-          sx={{
-            minWidth: 120,
-            textTransform: 'none',
-            backgroundColor: '#1e1a55',
-            '&:hover': { backgroundColor: '#14113d' },
-          }}
-        >
-          Continue
-        </Button>
+        {mode !== 'view' && (
+          <Button
+            variant='contained'
+            onClick={handleContinueClick}
+            disabled={!isFormValid}
+            sx={{
+              minWidth: 120,
+              textTransform: 'none',
+              backgroundColor: '#1e1a55',
+              '&:hover': { backgroundColor: '#14113d' },
+            }}
+          >
+            Continue
+          </Button>
+        )}
       </Box>
     </Box>
   );
