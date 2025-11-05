@@ -8,21 +8,14 @@ import {
   useMediaQuery,
 } from '@mui/material';
 import React, { useState } from 'react';
+import { z, ZodIssue } from 'zod';
 
-const initialFormState = {
-  department: '',
-  designation: '',
-  role: '',
-  workMail: '',
-  workLocation: '',
-  shift: '',
-  joiningDate: '',
-  workType: '',
-};
+import { workInfoSchema } from '../../Schema/employeeFormSchema';
+import { WorkInfoData } from '../../Schema/employeeInitialStates';
 
 interface WorkInfoFormProps {
-  values: typeof initialFormState;
-  onChange: (data: typeof initialFormState) => void;
+  values: WorkInfoData;
+  onChange: (data: WorkInfoData) => void;
   onBack: () => void;
   onContinue: () => void;
   mode?: 'create' | 'edit' | 'view';
@@ -44,60 +37,51 @@ const WorkInfoForm: React.FC<WorkInfoFormProps> = ({
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
-  // Only keep errors in local state
   const [errors, setErrors] = useState<
-    Record<keyof typeof initialFormState, string>
-  >(
-    Object.keys(initialFormState).reduce(
-      (acc, key) => {
-        acc[key as keyof typeof initialFormState] = '';
-        return acc;
-      },
-      {} as Record<keyof typeof initialFormState, string>
-    )
-  );
+    Partial<Record<keyof WorkInfoData, string>>
+  >({});
 
-  const validateField = (
-    field: keyof typeof initialFormState,
-    value: string
-  ) => {
-    let error = '';
-    const trimmed = value.trim();
+  // ✅ Validate one field
+  const validateField = (field: keyof WorkInfoData, value: string) => {
+    const result = workInfoSchema.safeParse({ ...values, [field]: value });
 
-    if (!trimmed) {
-      error = 'This field is required';
-    } else if (field === 'workMail') {
-      // Proper email validation
-      if (!/^[\w-.]+@([\w-]+\.)+[\w-]{2,4}$/.test(trimmed)) {
-        error = 'Enter a valid email address';
-      }
+    if (!result.success) {
+      const err = result.error.issues.find(
+        (e: ZodIssue) => e.path[0] === field
+      );
+      setErrors(prev => ({ ...prev, [field]: err?.message || '' }));
+    } else {
+      setErrors(prev => ({ ...prev, [field]: '' }));
     }
-    setErrors(prev => ({ ...prev, [field]: error }));
-    return error;
   };
 
+  // ✅ Handle input changes
   const handleChange =
-    (field: keyof typeof initialFormState) =>
+    (field: keyof WorkInfoData) =>
     (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
       const value = event.target.value;
       onChange({ ...values, [field]: value });
       validateField(field, value);
     };
 
-  const isFormValid =
-    Object.values(errors).every(err => err === '') &&
-    Object.values(values).every(val => val.trim() !== '');
-
+  // ✅ Validate entire form before continuing
   const handleContinueClick = () => {
-    let valid = true;
-    Object.entries(values).forEach(([key, value]) => {
-      const error = validateField(key as keyof typeof initialFormState, value);
-      if (error) valid = false;
-    });
-    if (valid) {
+    const result = workInfoSchema.safeParse(values);
+
+    if (result.success) {
+      setErrors({});
       onContinue();
+    } else {
+      const fieldErrors: Partial<Record<keyof WorkInfoData, string>> = {};
+      result.error.issues.forEach((err: ZodIssue) => {
+        const key = err.path[0] as keyof WorkInfoData;
+        fieldErrors[key] = err.message;
+      });
+      setErrors(fieldErrors);
     }
   };
+
+  const isFormValid = workInfoSchema.safeParse(values).success;
 
   return (
     <Box
@@ -112,6 +96,7 @@ const WorkInfoForm: React.FC<WorkInfoFormProps> = ({
       <Typography variant='h6' fontWeight={700} mb={2}>
         Work Information
       </Typography>
+
       <Box
         sx={{
           display: 'grid',
@@ -123,130 +108,14 @@ const WorkInfoForm: React.FC<WorkInfoFormProps> = ({
           },
         }}
       >
-        <TextField
-          label='Department'
-          select
-          fullWidth
-          value={values.department}
-          onChange={handleChange('department')}
-          error={!!errors.department}
-          helperText={errors.department}
-          sx={fieldStyle}
-          disabled={mode === 'view'}
-        >
-          <MenuItem value=''>Select Department</MenuItem>
-          {departmentOptions.map(opt => (
-            <MenuItem key={opt} value={opt}>
-              {opt}
-            </MenuItem>
-          ))}
-        </TextField>
-        <TextField
-          label='Designation'
-          select
-          fullWidth
-          value={values.designation}
-          onChange={handleChange('designation')}
-          error={!!errors.designation}
-          helperText={errors.designation}
-          sx={fieldStyle}
-          disabled={mode === 'view'}
-        >
-          <MenuItem value=''>Select Designation</MenuItem>
-          {designationOptions.map(opt => (
-            <MenuItem key={opt} value={opt}>
-              {opt}
-            </MenuItem>
-          ))}
-        </TextField>
-        <TextField
-          label='Role'
-          select
-          fullWidth
-          value={values.role}
-          onChange={handleChange('role')}
-          error={!!errors.role}
-          helperText={errors.role}
-          sx={fieldStyle}
-          disabled={mode === 'view'}
-        >
-          <MenuItem value=''>Select Role</MenuItem>
-          {roleOptions.map(opt => (
-            <MenuItem key={opt} value={opt}>
-              {opt}
-            </MenuItem>
-          ))}
-        </TextField>
-        <TextField
-          label='Work Mail ID'
-          fullWidth
-          value={values.workMail}
-          onChange={handleChange('workMail')}
-          error={!!errors.workMail}
-          helperText={errors.workMail}
-          sx={fieldStyle}
-          placeholder='Enter work email'
-          disabled={mode === 'view'}
-        />
-        <TextField
-          label='Work Location'
-          fullWidth
-          value={values.workLocation}
-          onChange={handleChange('workLocation')}
-          error={!!errors.workLocation}
-          helperText={errors.workLocation}
-          sx={fieldStyle}
-          placeholder='Enter work location'
-          disabled={mode === 'view'}
-        />
-        <TextField
-          label='Shift'
-          select
-          fullWidth
-          value={values.shift}
-          onChange={handleChange('shift')}
-          error={!!errors.shift}
-          helperText={errors.shift}
-          sx={fieldStyle}
-          disabled={mode === 'view'}
-        >
-          <MenuItem value=''>Select Shift</MenuItem>
-          {shiftOptions.map(opt => (
-            <MenuItem key={opt} value={opt}>
-              {opt}
-            </MenuItem>
-          ))}
-        </TextField>
-        <TextField
-          label='Joining Date'
-          type='date'
-          fullWidth
-          value={values.joiningDate}
-          onChange={handleChange('joiningDate')}
-          error={!!errors.joiningDate}
-          helperText={errors.joiningDate}
-          sx={fieldStyle}
-          InputLabelProps={{ shrink: true }}
-          disabled={mode === 'view'}
-        />
-        <TextField
-          label='Work Type'
-          select
-          fullWidth
-          value={values.workType}
-          onChange={handleChange('workType')}
-          error={!!errors.workType}
-          helperText={errors.workType}
-          sx={fieldStyle}
-          disabled={mode === 'view'}
-        >
-          <MenuItem value=''>Select Work Type</MenuItem>
-          {workTypeOptions.map(opt => (
-            <MenuItem key={opt} value={opt}>
-              {opt}
-            </MenuItem>
-          ))}
-        </TextField>
+        {renderSelectField('department', 'Department', departmentOptions)}
+        {renderSelectField('designation', 'Designation', designationOptions)}
+        {renderSelectField('role', 'Role', roleOptions)}
+        {renderTextField('workMail', 'Work Mail ID')}
+        {renderTextField('workLocation', 'Work Location')}
+        {renderSelectField('shift', 'Shift', shiftOptions)}
+        {renderTextField('joiningDate', 'Joining Date', 'date')}
+        {renderSelectField('workType', 'Work Type', workTypeOptions)}
       </Box>
 
       {/* ACTION BUTTONS */}
@@ -266,9 +135,9 @@ const WorkInfoForm: React.FC<WorkInfoFormProps> = ({
             minWidth: 120,
             textTransform: 'none',
             borderColor: '#bbb',
-            backgroundColor: '#dfdfdfff',
+            backgroundColor: '#dfdfdf',
             color: '#000',
-            '&:hover': { backgroundColor: '#cfcfcfff', borderColor: '#aaa' },
+            '&:hover': { backgroundColor: '#cfcfcf', borderColor: '#aaa' },
           }}
         >
           Back
@@ -291,9 +160,58 @@ const WorkInfoForm: React.FC<WorkInfoFormProps> = ({
       </Box>
     </Box>
   );
+
+  /* ---------- Field Renderers ---------- */
+  function renderTextField(
+    field: keyof WorkInfoData,
+    label: string,
+    type: string = 'text'
+  ) {
+    return (
+      <TextField
+        label={label}
+        fullWidth
+        type={type}
+        value={values[field] || ''}
+        onChange={handleChange(field)}
+        error={!!errors[field]}
+        helperText={errors[field]}
+        sx={fieldStyle}
+        disabled={mode === 'view'}
+        InputLabelProps={type === 'date' ? { shrink: true } : undefined}
+      />
+    );
+  }
+
+  function renderSelectField(
+    field: keyof WorkInfoData,
+    label: string,
+    options: string[]
+  ) {
+    return (
+      <TextField
+        label={label}
+        select
+        fullWidth
+        value={values[field] || ''}
+        onChange={handleChange(field)}
+        error={!!errors[field]}
+        helperText={errors[field]}
+        sx={fieldStyle}
+        disabled={mode === 'view'}
+      >
+        <MenuItem value=''>Select {label}</MenuItem>
+        {options.map(opt => (
+          <MenuItem key={opt} value={opt}>
+            {opt}
+          </MenuItem>
+        ))}
+      </TextField>
+    );
+  }
 };
 
-/* =================== STYLES =================== */
+/* ---------- Styles ---------- */
 const fieldStyle = {
   borderRadius: 1,
   '& .MuiInputBase-root': {
@@ -301,37 +219,14 @@ const fieldStyle = {
     height: 44,
     paddingX: 1.2,
     fontSize: '0.85rem',
-    boxShadow: 'none',
   },
-  '& .MuiInputBase-root.Mui-focused': {
-    boxShadow: 'none',
-    backgroundColor: '#f5f5f5',
-  },
-  '& .MuiInputBase-root.Mui-error': {
-    boxShadow: 'none',
-    backgroundColor: '#f5f5f5',
-  },
-  '& .MuiOutlinedInput-notchedOutline': {
-    borderColor: '#e0e0e0',
-  },
-  '& .Mui-focused .MuiOutlinedInput-notchedOutline': {
-    borderColor: '#1e1a55',
-  },
-  '& .Mui-error .MuiOutlinedInput-notchedOutline': {
-    borderColor: '#d32f2f',
-  },
-  '& .MuiInputLabel-root': {
-    fontSize: '0.85rem',
-    fontWeight: 400,
-    color: '#7c7c7cff',
-  },
+  '& .MuiOutlinedInput-notchedOutline': { borderColor: '#e0e0e0' },
+  '& .Mui-focused .MuiOutlinedInput-notchedOutline': { borderColor: '#1e1a55' },
+  '& .MuiInputLabel-root': { fontSize: '0.85rem', color: '#7c7c7cff' },
   '& .MuiFormHelperText-root': {
-    backgroundColor: 'unset',
-    boxShadow: 'none',
-    marginTop: '4px',
     fontSize: '0.75rem',
     color: '#d32f2f',
-    padding: 0,
+    marginTop: '4px',
   },
 };
 

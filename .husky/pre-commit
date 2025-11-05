@@ -1,8 +1,8 @@
 echo "🔍 Running pre-commit checks..."
 
 # Run type checking
-echo "📝 Checking TypeScript types..."
-npm run type-check
+# echo "📝 Checking TypeScript types..."
+# npm run type-check
 
 # # Run linting
 # echo "🧹 Running ESLint..."

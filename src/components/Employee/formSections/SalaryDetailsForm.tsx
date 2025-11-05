@@ -4,10 +4,10 @@ import {
   Box,
   TextField,
   MenuItem,
-  Button,
   Typography,
-  InputAdornment,
+  Button,
   Link,
+  InputAdornment,
   Dialog,
   DialogContent,
   DialogActions,
@@ -16,89 +16,102 @@ import {
 } from '@mui/material';
 import { DateCalendar } from '@mui/x-date-pickers/DateCalendar';
 import dayjs, { Dayjs } from 'dayjs';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { z, ZodIssue } from 'zod';
 
-const paymentCycles = ['monthly', 'quarterly', 'yearly'];
+import { salarySchema } from '../../Schema/employeeFormSchema';
+import { initialSalaryInfo } from '../../Schema/employeeInitialStates';
 
-const initialFormState = {
-  paymentCycle: '',
-  basicSalary: '',
-  probationStart: '',
-  probationEnd: '',
-  hra: '',
-  allowances: [{ name: '', amount: '', description: '' }],
-};
+const paymentCycles = ['Monthly', 'Quarterly', 'Yearly'];
 
-interface SalaryDetailsFormProps {
-  values: typeof initialFormState;
-  onChange: (data: typeof initialFormState) => void;
-  onBack: () => void;
+export type SalaryInfoData = z.infer<typeof salarySchema>;
+
+interface SalaryInfoFormProps {
+  values?: SalaryInfoData;
+  onChange: (data: SalaryInfoData) => void;
   onContinue: () => void;
+  onBack: () => void;
   mode?: 'create' | 'edit' | 'view';
 }
 
-const SalaryDetailsForm: React.FC<SalaryDetailsFormProps> = ({
-  values,
+const SalaryInfoForm: React.FC<SalaryInfoFormProps> = ({
+  values = initialSalaryInfo, // ✅ ensures default initialization
   onChange,
-  onBack,
   onContinue,
+  onBack,
   mode = 'create',
 }) => {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [errors, setErrors] = useState<
+    Partial<Record<keyof SalaryInfoData, string>>
+  >({});
   const [openDialog, setOpenDialog] = useState(false);
 
-  const handleAllowanceChange = (idx: number, field: string, value: string) => {
-    const updatedAllowances = values.allowances.map((a, i) =>
-      i === idx ? { ...a, [field]: value } : a
-    );
-    onChange({ ...values, allowances: updatedAllowances });
+  const [tempProbation, setTempProbation] = useState({
+    start: values.probationStart ? dayjs(values.probationStart) : null,
+    end: values.probationEnd ? dayjs(values.probationEnd) : null,
+  });
+
+  // ✅ Ensure the form always has the correct structure (even if partially empty)
+  useEffect(() => {
+    onChange({ ...initialSalaryInfo, ...values });
+  }, []);
+
+  const validateField = (field: keyof SalaryInfoData, value: string) => {
+    const result = salarySchema.safeParse({ ...values, [field]: value });
+    if (!result.success) {
+      const err = result.error.issues.find(
+        (e: ZodIssue) => e.path[0] === field
+      );
+      setErrors(prev => ({ ...prev, [field]: err?.message || '' }));
+    } else {
+      setErrors(prev => ({ ...prev, [field]: '' }));
+    }
+  };
+
+  const handleChange =
+    (field: keyof SalaryInfoData) =>
+    (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      const value = event.target.value;
+      onChange({ ...values, [field]: value });
+      validateField(field, value);
+    };
+
+  const handleContinueClick = () => {
+    const result = salarySchema.safeParse(values);
+    if (result.success) {
+      setErrors({});
+      onContinue();
+    } else {
+      const fieldErrors: Partial<Record<keyof SalaryInfoData, string>> = {};
+      result.error.issues.forEach((err: ZodIssue) => {
+        const key = err.path[0] as keyof SalaryInfoData;
+        fieldErrors[key] = err.message;
+      });
+      setErrors(fieldErrors);
+    }
   };
 
   const handleAddAllowance = () => {
     onChange({
       ...values,
       allowances: [
-        ...values.allowances,
+        ...(values.allowances || []),
         { name: '', amount: '', description: '' },
       ],
     });
   };
 
-  const validate = () => {
-    let valid = true;
-    const newErrors: Record<string, string> = {};
-
-    if (!values.paymentCycle) {
-      newErrors.paymentCycle = 'Required';
-      valid = false;
-    }
-    if (!values.basicSalary) {
-      newErrors.basicSalary = 'Required';
-      valid = false;
-    }
-    if (!values.probationStart || !values.probationEnd) {
-      newErrors.probation = 'Required';
-      valid = false;
-    }
-    if (!values.hra) {
-      newErrors.hra = 'Required';
-      valid = false;
-    }
-    values.allowances.forEach((a, idx) => {
-      if (!a.name || !a.amount) {
-        newErrors[`allowance-${idx}`] = 'Name and amount required';
-        valid = false;
-      }
-    });
-
-    setErrors(newErrors);
-    return valid;
-  };
-
-  const handleContinueClick = () => {
-    if (validate()) onContinue();
+  const handleAllowanceChange = (
+    index: number,
+    field: string,
+    value: string
+  ) => {
+    const updated = values.allowances.map((item: any, idx: number) =>
+      idx === index ? { ...item, [field]: value } : item
+    );
+    onChange({ ...values, allowances: updated });
   };
 
   return (
@@ -128,7 +141,7 @@ const SalaryDetailsForm: React.FC<SalaryDetailsFormProps> = ({
           select
           label='Payment cycle'
           value={values.paymentCycle}
-          onChange={e => onChange({ ...values, paymentCycle: e.target.value })}
+          onChange={handleChange('paymentCycle')}
           error={!!errors.paymentCycle}
           helperText={errors.paymentCycle}
           fullWidth
@@ -146,7 +159,7 @@ const SalaryDetailsForm: React.FC<SalaryDetailsFormProps> = ({
         <TextField
           label='Basic salary'
           value={values.basicSalary}
-          onChange={e => onChange({ ...values, basicSalary: e.target.value })}
+          onChange={handleChange('basicSalary')}
           error={!!errors.basicSalary}
           helperText={errors.basicSalary}
           fullWidth
@@ -172,8 +185,8 @@ const SalaryDetailsForm: React.FC<SalaryDetailsFormProps> = ({
               </InputAdornment>
             ),
           }}
-          error={!!errors.probation}
-          helperText={errors.probation}
+          error={!!errors.probationStart || !!errors.probationEnd}
+          helperText={errors.probationStart || errors.probationEnd}
           fullWidth
           sx={fieldStyle}
           disabled={mode === 'view'}
@@ -192,7 +205,7 @@ const SalaryDetailsForm: React.FC<SalaryDetailsFormProps> = ({
         <TextField
           label='HRA'
           value={values.hra}
-          onChange={e => onChange({ ...values, hra: e.target.value })}
+          onChange={handleChange('hra')}
           error={!!errors.hra}
           helperText={errors.hra}
           fullWidth
@@ -205,9 +218,9 @@ const SalaryDetailsForm: React.FC<SalaryDetailsFormProps> = ({
 
       {/* Allowances */}
       <Typography variant='subtitle1' fontWeight={700} mt={4} mb={1}>
-        Allowance
+        Allowances
       </Typography>
-      {values.allowances.map((a, idx) => (
+      {values.allowances.map((a: any, idx: number) => (
         <Box
           key={idx}
           sx={{
@@ -221,23 +234,22 @@ const SalaryDetailsForm: React.FC<SalaryDetailsFormProps> = ({
             label='Allowance name'
             value={a.name}
             onChange={e => handleAllowanceChange(idx, 'name', e.target.value)}
-            error={!!errors[`allowance-${idx}`]}
-            helperText={idx === 0 ? errors[`allowance-${idx}`] : ''}
             fullWidth
             sx={fieldStyle}
             disabled={mode === 'view'}
           />
           <TextField
             label='Allowance amount'
+            type='number'
+            inputMode='decimal'
             value={a.amount}
             onChange={e => handleAllowanceChange(idx, 'amount', e.target.value)}
-            error={!!errors[`allowance-${idx}`]}
             fullWidth
             sx={fieldStyle}
             disabled={mode === 'view'}
           />
           <TextField
-            label='Allowance description'
+            label='Description'
             value={a.description}
             onChange={e =>
               handleAllowanceChange(idx, 'description', e.target.value)
@@ -250,21 +262,22 @@ const SalaryDetailsForm: React.FC<SalaryDetailsFormProps> = ({
       ))}
 
       <Box sx={{ mb: 3 }}>
-        <Link
-          component='button'
-          underline='none'
-          color='primary'
-          onClick={handleAddAllowance}
-          disabled={mode === 'view'}
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 0.5,
-            fontWeight: 500,
-          }}
-        >
-          <AddCircleOutlineIcon fontSize='small' /> Add more
-        </Link>
+        {mode !== 'view' && (
+          <Link
+            component='button'
+            underline='none'
+            color='primary'
+            onClick={handleAddAllowance}
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 0.5,
+              fontWeight: 500,
+            }}
+          >
+            <AddCircleOutlineIcon fontSize='small' /> Add more
+          </Link>
+        )}
       </Box>
 
       {/* Buttons */}
@@ -504,9 +517,14 @@ const SalaryDetailsForm: React.FC<SalaryDetailsFormProps> = ({
                       ? dayjs(values.probationStart)
                       : null;
                     if (currentFrom && newTo.isBefore(currentFrom)) {
-                      alert('End date cannot be earlier than start date');
+                      setErrors(prev => ({
+                        ...prev,
+                        probationEnd:
+                          'End date cannot be earlier than start date',
+                      }));
                       return;
                     }
+
                     onChange({
                       ...values,
                       probationEnd: newTo.format('YYYY-MM-DD'),
@@ -635,7 +653,6 @@ const SalaryDetailsForm: React.FC<SalaryDetailsFormProps> = ({
   );
 };
 
-// =================== STYLES =================== //
 const fieldStyle = {
   borderRadius: 1,
   '& .MuiInputBase-root': {
@@ -650,7 +667,6 @@ const fieldStyle = {
   },
   '& .MuiInputLabel-root': {
     fontSize: '0.85rem',
-    fontWeight: 400,
     color: '#7c7c7cff',
   },
   '& .MuiFormHelperText-root': {
@@ -660,4 +676,4 @@ const fieldStyle = {
   },
 };
 
-export default SalaryDetailsForm;
+export default SalaryInfoForm;

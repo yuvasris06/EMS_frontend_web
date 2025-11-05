@@ -13,16 +13,26 @@ import {
   useMediaQuery,
   useTheme,
 } from '@mui/material';
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { ZodIssue } from 'zod';
+
+import { passwordSchema } from '../../Schema/employeeFormSchema';
+import {
+  PasswordInfo,
+  initialPasswordInfo,
+} from '../../Schema/employeeInitialStates';
 
 interface PasswordSetupProps {
+  values: PasswordInfo;
+  onChange: (values: PasswordInfo) => void;
   onBack: () => void;
   onContinue: () => void;
   mode?: 'create' | 'edit' | 'view';
 }
 
 const PasswordSetup: React.FC<PasswordSetupProps> = ({
+  values,
+  onChange,
   onBack,
   onContinue,
   mode = 'create',
@@ -30,13 +40,10 @@ const PasswordSetup: React.FC<PasswordSetupProps> = ({
   const theme = useTheme();
   const isTablet = useMediaQuery(theme.breakpoints.between('sm', 'md'));
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
-  const navigate = useNavigate();
 
   const [passwordMode, setPasswordMode] = useState<'google' | 'manual'>(
     'google'
   );
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [showValidation, setShowValidation] = useState(false);
@@ -47,7 +54,12 @@ const PasswordSetup: React.FC<PasswordSetupProps> = ({
     upper: false,
     lower: false,
   });
+  const [errors, setErrors] = useState<{
+    password?: string;
+    confirmPassword?: string;
+  }>({});
 
+  // Strong password generator (keeps your original style)
   const generateStrongPassword = () => {
     const chars =
       'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@#$%&*!';
@@ -58,52 +70,64 @@ const PasswordSetup: React.FC<PasswordSetupProps> = ({
     return result;
   };
 
+  // Initialize with strong password on mount (keeps your original behaviour)
   useEffect(() => {
     const strongPass = generateStrongPassword();
-    setPassword(strongPass);
-    setConfirmPassword(strongPass);
+    onChange({ password: strongPass, confirmPassword: strongPass });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handleGenerateStrongPassword = () => {
-    const newPass = generateStrongPassword();
-    setPassword(newPass);
-    setConfirmPassword(newPass);
-    setPasswordMode('google');
-  };
-
-  const handleChooseOwn = () => {
-    setPassword('');
-    setConfirmPassword('');
-    setPasswordMode('manual');
-  };
-
+  // Live password change handler
   const handlePasswordChange = (value: string) => {
-    setPassword(value);
-    if (passwordMode === 'manual') {
-      setConfirmPassword('');
-      if (value.length > 0) setShowValidation(true);
-      else setShowValidation(false);
+    // keep parent state in sync
+    onChange({ ...values, password: value });
 
-      setValidation({
+    if (passwordMode === 'manual') {
+      // show live validation only in manual mode
+      setShowValidation(value.length > 0);
+
+      const newValidation = {
         length: value.length >= 8,
         number: /\d/.test(value),
         special: /[@$!%*?&#+]/.test(value),
         upper: /[A-Z]/.test(value),
         lower: /[a-z]/.test(value),
-      });
+      };
+      setValidation(newValidation);
+
+      // quick confirm-password mismatch handling
+      if (values.confirmPassword && values.confirmPassword !== value) {
+        setErrors(prev => ({
+          ...prev,
+          confirmPassword: "Passwords don't match",
+        }));
+      } else {
+        setErrors(prev => ({ ...prev, confirmPassword: undefined }));
+      }
     } else {
-      setConfirmPassword(value);
+      // google mode keeps confirm equal to password
+      onChange({ password: value, confirmPassword: value });
+      setErrors({});
     }
   };
 
-  const handleContinue = () => {
-    if (mode === 'view') return;
-    onContinue?.();
+  // Confirm field change - update parent and verify match
+  const handleConfirmChange = (value: string) => {
+    onChange({ ...values, confirmPassword: value });
+
+    if (values.password !== value) {
+      setErrors(prev => ({
+        ...prev,
+        confirmPassword: "Passwords don't match",
+      }));
+    } else {
+      setErrors(prev => ({ ...prev, confirmPassword: undefined }));
+    }
   };
 
-  const handleResetPassword = () => {
-    setPassword('');
-    setConfirmPassword('');
+  // Choose own password
+  const handleChooseOwn = () => {
+    onChange({ password: '', confirmPassword: '' });
     setPasswordMode('manual');
     setValidation({
       length: false,
@@ -112,8 +136,61 @@ const PasswordSetup: React.FC<PasswordSetupProps> = ({
       upper: false,
       lower: false,
     });
+    setShowValidation(false);
+    setErrors({});
   };
 
+  // Generate and use strong password
+  const handleGenerateStrongPassword = () => {
+    const newPass = generateStrongPassword();
+    onChange({ password: newPass, confirmPassword: newPass });
+    setPasswordMode('google');
+    setErrors({});
+  };
+
+  // Reset password to empty (manual)
+  const handleResetPassword = () => {
+    onChange({ password: '', confirmPassword: '' });
+    setPasswordMode('manual');
+    setValidation({
+      length: false,
+      number: false,
+      special: false,
+      upper: false,
+      lower: false,
+    });
+    setShowValidation(false);
+    setErrors({});
+  };
+
+  // Client-side + Zod validation before calling parent's onContinue
+  const validateAndContinue = () => {
+    // run zod validation on current values
+    const parsed = passwordSchema.safeParse(values);
+    if (parsed.success) {
+      setErrors({});
+      onContinue(); // parent handles navigation/toast
+    } else {
+      // Map zod issues to field-level errors (safe)
+      const errMap: { password?: string; confirmPassword?: string } = {};
+      parsed.error.issues.forEach((issue: ZodIssue) => {
+        const pathKey = String(issue.path[0] ?? '');
+        if (pathKey === 'password') errMap.password = issue.message;
+        if (pathKey === 'confirmPassword')
+          errMap.confirmPassword = issue.message;
+        // If it's a refine mismatch message, ensure it shows under confirmPassword
+        if (issue.message?.toLowerCase().includes("passwords don't match")) {
+          errMap.confirmPassword = issue.message;
+        }
+      });
+      setErrors(errMap);
+    }
+  };
+
+  // Whether Save should be enabled (reflects zod schema)
+  const isPasswordValid = passwordSchema.safeParse(values).success;
+
+  // Keep UI exactly as original — only logic changed
   return (
     <Box
       sx={{
@@ -176,7 +253,7 @@ const PasswordSetup: React.FC<PasswordSetupProps> = ({
             fullWidth
             type={showPassword ? 'text' : 'password'}
             placeholder='Enter new password'
-            value={password}
+            value={values.password}
             onChange={e => handlePasswordChange(e.target.value)}
             sx={{
               '& .MuiOutlinedInput-root': { borderRadius: 2 },
@@ -193,6 +270,12 @@ const PasswordSetup: React.FC<PasswordSetupProps> = ({
             }}
             disabled={mode === 'view'}
           />
+          {/* show zod error for password if any */}
+          {errors.password && (
+            <Typography color='error' sx={{ mt: 0.5, fontSize: 13 }}>
+              {errors.password}
+            </Typography>
+          )}
 
           {/* GOOGLE PASSWORD POPUP */}
           {passwordMode === 'google' && mode !== 'view' && (
@@ -321,8 +404,8 @@ const PasswordSetup: React.FC<PasswordSetupProps> = ({
             fullWidth
             type={showConfirm ? 'text' : 'password'}
             placeholder='Re-enter password'
-            value={confirmPassword}
-            onChange={e => setConfirmPassword(e.target.value)}
+            value={values.confirmPassword}
+            onChange={e => handleConfirmChange(e.target.value)}
             sx={{
               '& .MuiOutlinedInput-root': { borderRadius: 2 },
               '& input': { fontSize: isMobile ? 13 : 15 },
@@ -338,6 +421,11 @@ const PasswordSetup: React.FC<PasswordSetupProps> = ({
             }}
             disabled={mode === 'view'}
           />
+          {errors.confirmPassword && (
+            <Typography color='error' sx={{ mt: 0.5, fontSize: 13 }}>
+              {errors.confirmPassword}
+            </Typography>
+          )}
         </Box>
 
         {/* RESET PASSWORD */}
@@ -391,7 +479,8 @@ const PasswordSetup: React.FC<PasswordSetupProps> = ({
           {mode !== 'view' && (
             <Button
               variant='contained'
-              onClick={handleContinue}
+              onClick={validateAndContinue}
+              disabled={!isPasswordValid}
               sx={{
                 backgroundColor: '#1A165B',
                 '&:hover': { backgroundColor: '#120E44' },

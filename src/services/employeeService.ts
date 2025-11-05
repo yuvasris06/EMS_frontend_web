@@ -38,16 +38,26 @@ export type SalaryInfo = {
   allowances: { name: string; amount: string; description: string }[];
 };
 
+export type DocumentInfo = {
+  aadhar: string;
+  pan: string;
+};
+
+export type PasswordInfo = {
+  password: string;
+  confirmPassword: string;
+};
+
 export type EmployeeFormData = {
   personal: PersonalInfo;
   work: WorkInfo;
   salary: SalaryInfo;
+  documents: DocumentInfo;
+  password: PasswordInfo;
 };
 
 // Temporary mock fetcher. Replace with API call when available.
-export async function getEmployeeById(
-  id: string
-): Promise<EmployeeFormData> {
+export async function getEmployeeById(id: string): Promise<EmployeeFormData> {
   // Simulate network latency
   await new Promise(r => setTimeout(r, 150));
 
@@ -91,7 +101,13 @@ export async function getEmployeeById(
         { name: 'Internet', amount: '1000', description: 'Home internet' },
       ],
     },
+    documents: {
+      aadhar: '1234-5678-9012',
+      pan: 'ABCDE1234F',
+    },
+    password: {
+      password: '',
+      confirmPassword: '',
+    },
   };
 }
-
-

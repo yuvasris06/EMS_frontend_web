@@ -8,33 +8,20 @@ import {
   useMediaQuery,
 } from '@mui/material';
 import React, { useState } from 'react';
+import { z, ZodIssue } from 'zod';
 
+import { employeeSchema } from '../../Schema/employeeFormSchema';
+import { initialPersonalInfo } from '../../Schema/employeeInitialStates';
 import AvatarUploader from '../Components/AvatarUpload';
 
-const initialFormState = {
-  employeeId: '',
-  fullName: '',
-  gender: '',
-  dob: '',
-  nationality: '',
-  bloodGroup: '',
-  maritalStatus: '',
-  religion: '',
-  mobile: '',
-  emergency: '',
-  permanentAddress: '',
-  currentAddress: '',
-  pincode: '',
-  bankName: '',
-  branchName: '',
-  accountNo: '',
-  ifsc: '',
-};
+// ✅ Extract type from schema
+type PersonalInfoData = z.infer<typeof employeeSchema>['personal'];
 
 interface PersonalInfoFormProps {
-  values: typeof initialFormState;
-  onChange: (data: typeof initialFormState) => void;
+  values: PersonalInfoData;
+  onChange: (data: PersonalInfoData) => void;
   onContinue: () => void;
+  onCancel?: () => void;
   mode?: 'create' | 'edit' | 'view';
 }
 
@@ -42,99 +29,69 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({
   values,
   onChange,
   onContinue,
+  onCancel,
   mode = 'create',
 }) => {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
   const [errors, setErrors] = useState<
-    Record<keyof typeof initialFormState, string>
-  >(
-    Object.keys(initialFormState).reduce(
-      (acc, key) => {
-        acc[key as keyof typeof initialFormState] = '';
-        return acc;
-      },
-      {} as Record<keyof typeof initialFormState, string>
-    )
-  );
+    Partial<Record<keyof PersonalInfoData, string>>
+  >({});
 
-  const validateField = (
-    field: keyof typeof initialFormState,
-    value: string
-  ) => {
-    let error = '';
-    const trimmed = value.trim();
+  // ✅ Schema for validation
+  const personalSchema = employeeSchema.shape.personal;
 
-    if (!trimmed) {
-      error = 'This field is required';
+  // ✅ Field validation
+  const validateField = (field: keyof PersonalInfoData, value: string) => {
+    const result = personalSchema.safeParse({ ...values, [field]: value });
+
+    if (!result.success) {
+      const err = result.error.issues.find(
+        (e: ZodIssue) => e.path[0] === field
+      );
+      setErrors(prev => ({ ...prev, [field]: err?.message || '' }));
     } else {
-      switch (field) {
-        case 'employeeId':
-          if (trimmed.length < 3)
-            error = 'Employee ID must be at least 3 characters';
-          break;
-        case 'mobile':
-        case 'emergency':
-          if (!/^\d{10}$/.test(trimmed))
-            error = 'Must be a valid 10-digit number';
-          break;
-        case 'pincode':
-          if (!/^\d{6}$/.test(trimmed))
-            error = 'Must be a valid 6-digit pincode';
-          break;
-        case 'accountNo':
-          if (!/^\d{6,}$/.test(trimmed))
-            error = 'Account number must be at least 6 digits';
-          break;
-        case 'ifsc':
-          if (!/^[A-Za-z]{4}\d{7}$/.test(trimmed))
-            error = 'Invalid IFSC format';
-          break;
-        default:
-          break;
-      }
+      setErrors(prev => ({ ...prev, [field]: '' }));
     }
-
-    setErrors(prev => ({ ...prev, [field]: error }));
-    return error;
   };
 
+  // ✅ Handle change
   const handleChange =
-    (field: keyof typeof initialFormState) =>
+    (field: keyof PersonalInfoData) =>
     (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
       const value = event.target.value;
       onChange({ ...values, [field]: value });
       validateField(field, value);
     };
 
-  const isFormValid =
-    Object.values(errors).every(err => err === '') &&
-    Object.values(values).every(val => val.trim() !== '');
-
+  // ✅ Continue button click
   const handleContinueClick = () => {
-    let valid = true;
-    Object.entries(values).forEach(([key, value]) => {
-      const error = validateField(key as keyof typeof initialFormState, value);
-      if (error) valid = false;
-    });
-    if (valid) {
+    const result = personalSchema.safeParse(values);
+
+    if (result.success) {
+      setErrors({});
       onContinue();
+    } else {
+      const fieldErrors: Partial<Record<keyof PersonalInfoData, string>> = {};
+      result.error.issues.forEach((err: ZodIssue) => {
+        const key = err.path[0] as keyof PersonalInfoData;
+        fieldErrors[key] = err.message;
+      });
+      setErrors(fieldErrors);
     }
   };
 
+  // ✅ Cancel click
   const handleCancelClick = () => {
-    onChange(initialFormState);
-    setErrors(
-      Object.keys(initialFormState).reduce(
-        (acc, key) => {
-          acc[key as keyof typeof initialFormState] = '';
-          return acc;
-        },
-        {} as Record<keyof typeof initialFormState, string>
-      )
-    );
+    if (onCancel) onCancel();
+    else {
+      onChange(initialPersonalInfo);
+      setErrors({});
+    }
   };
+
+  const isFormValid = personalSchema.safeParse(values).success;
 
   return (
     <Box
@@ -146,12 +103,10 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({
         paddingBottom: 2,
         overflowY: 'auto',
         scrollbarWidth: 'none',
-        '&::-webkit-scrollbar': {
-          display: 'none',
-        },
+        '&::-webkit-scrollbar': { display: 'none' },
       }}
     >
-      {/* ================= TOP SECTION ================= */}
+      {/* ================= PROFILE IMAGE ================= */}
       <Box
         sx={{
           display: 'flex',
@@ -172,25 +127,7 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({
           {renderTextField('employeeId', 'Employee ID')}
           {renderTextField('fullName', 'Full Name')}
           {renderSelectField('gender', 'Gender', ['Male', 'Female'])}
-          <TextField
-            label='Date of Birth'
-            type='date'
-            fullWidth
-            value={values.dob}
-            onChange={handleChange('dob')}
-            error={!!errors.dob}
-            helperText={errors.dob}
-            sx={{
-              ...fieldStyle,
-              '& input': {
-                fontSize: '0.85rem',
-                color: '#7c7c7cff',
-                cursor: 'pointer',
-              },
-            }}
-            InputLabelProps={{ shrink: true }}
-            disabled={mode === 'view'}
-          />
+          {renderTextField('dob', 'Date of Birth', 'date')}
           {renderSelectField('nationality', 'Nationality', ['Indian', 'Other'])}
           {renderSelectField('bloodGroup', 'Blood Group', [
             'O+',
@@ -210,11 +147,11 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({
       {/* ================= CONTACT INFO ================= */}
       <Section title='Contact Information'>
         <ResponsiveGrid>
-          {renderTextField('mobile', 'Mobile Number')}
-          {renderTextField('emergency', 'Emergency Contact')}
+          {renderTextField('mobile', 'Mobile Number', 'tel')}
+          {renderTextField('emergency', 'Emergency Contact', 'tel')}
           {renderTextField('permanentAddress', 'Permanent Address')}
           {renderTextField('currentAddress', 'Current Address')}
-          {renderTextField('pincode', 'Pincode')}
+          {renderTextField('pincode', 'Pincode', 'tel')}
         </ResponsiveGrid>
       </Section>
 
@@ -223,7 +160,7 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({
         <ResponsiveGrid>
           {renderTextField('bankName', 'Bank Name')}
           {renderTextField('branchName', 'Branch Name')}
-          {renderTextField('accountNo', 'Account No')}
+          {renderTextField('accountNo', 'Account No', 'tel')}
           {renderTextField('ifsc', 'IFSC Code')}
         </ResponsiveGrid>
       </Section>
@@ -246,9 +183,9 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({
               minWidth: 120,
               textTransform: 'none',
               borderColor: '#bbb',
-              backgroundColor: '#dfdfdfff',
+              backgroundColor: '#dfdfdf',
               color: '#000',
-              '&:hover': { backgroundColor: '#cfcfcfff', borderColor: '#aaa' },
+              '&:hover': { backgroundColor: '#cfcfcf', borderColor: '#aaa' },
             }}
           >
             Cancel
@@ -273,27 +210,36 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({
     </Box>
   );
 
+  // ---------- Input Helpers ----------
   function renderTextField(
-    field: keyof typeof initialFormState,
-    label: string
+    field: keyof PersonalInfoData,
+    label: string,
+    type: string = 'text'
   ) {
     return (
       <TextField
         label={label}
         placeholder={`Enter ${label}`}
         fullWidth
-        value={values[field]}
+        type={type}
+        value={values[field] || ''}
         onChange={handleChange(field)}
         error={!!errors[field]}
         helperText={errors[field]}
         sx={fieldStyle}
         disabled={mode === 'view'}
+        inputProps={
+          type === 'tel'
+            ? { inputMode: 'numeric', pattern: '\\d*', maxLength: 10 }
+            : undefined
+        }
+        InputLabelProps={type === 'date' ? { shrink: true } : undefined}
       />
     );
   }
 
   function renderSelectField(
-    field: keyof typeof initialFormState,
+    field: keyof PersonalInfoData,
     label: string,
     options: string[]
   ) {
@@ -302,7 +248,7 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({
         label={label}
         select
         fullWidth
-        value={values[field]}
+        value={values[field] || ''}
         onChange={handleChange(field)}
         error={!!errors[field]}
         helperText={errors[field]}
@@ -320,8 +266,7 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({
   }
 };
 
-/* =================== REUSABLE COMPONENTS =================== */
-
+/* ---------- Reusable Layout ---------- */
 const Section = ({
   title,
   children,
@@ -353,8 +298,7 @@ const ResponsiveGrid = ({ children }: { children: React.ReactNode }) => (
   </Box>
 );
 
-/* =================== STYLES =================== */
-
+/* ---------- Styles ---------- */
 const fieldStyle = {
   borderRadius: 1,
   '& .MuiInputBase-root': {
@@ -362,37 +306,14 @@ const fieldStyle = {
     height: 44,
     paddingX: 1.2,
     fontSize: '0.85rem',
-    boxShadow: 'none',
   },
-  '& .MuiInputBase-root.Mui-focused': {
-    boxShadow: 'none',
-    backgroundColor: '#f5f5f5',
-  },
-  '& .MuiInputBase-root.Mui-error': {
-    boxShadow: 'none',
-    backgroundColor: '#f5f5f5',
-  },
-  '& .MuiOutlinedInput-notchedOutline': {
-    borderColor: '#e0e0e0',
-  },
-  '& .Mui-focused .MuiOutlinedInput-notchedOutline': {
-    borderColor: '#1e1a55',
-  },
-  '& .Mui-error .MuiOutlinedInput-notchedOutline': {
-    borderColor: '#d32f2f',
-  },
-  '& .MuiInputLabel-root': {
-    fontSize: '0.85rem',
-    fontWeight: 400,
-    color: '#7c7c7cff',
-  },
+  '& .MuiOutlinedInput-notchedOutline': { borderColor: '#e0e0e0' },
+  '& .Mui-focused .MuiOutlinedInput-notchedOutline': { borderColor: '#1e1a55' },
+  '& .MuiInputLabel-root': { fontSize: '0.85rem', color: '#7c7c7cff' },
   '& .MuiFormHelperText-root': {
-    backgroundColor: 'unset',
-    boxShadow: 'none',
-    marginTop: '4px',
     fontSize: '0.75rem',
     color: '#d32f2f',
-    padding: 0,
+    marginTop: '4px',
   },
 };
 

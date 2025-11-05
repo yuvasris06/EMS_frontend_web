@@ -1,6 +1,6 @@
 import CheckIcon from '@mui/icons-material/Check';
 import { Box, Typography, useTheme } from '@mui/material';
-import React from 'react';
+import React, { KeyboardEvent } from 'react';
 
 const sections = [
   { key: 'personal', label: 'Personal Information' },
@@ -16,14 +16,27 @@ interface SidebarNavProps {
   active: SectionKey;
   completedSteps: string[];
   onSectionClick?: (key: SectionKey) => void;
+  /** Optional: disable navigation to steps out of order */
+  disableRandomAccess?: boolean;
 }
 
 const SidebarNav: React.FC<SidebarNavProps> = ({
   active,
   completedSteps,
   onSectionClick,
+  disableRandomAccess = false,
 }) => {
   const theme = useTheme();
+
+  const handleKeyDown = (
+    event: KeyboardEvent<HTMLDivElement>,
+    key: SectionKey
+  ) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      onSectionClick?.(key);
+    }
+  };
 
   return (
     <Box
@@ -31,9 +44,9 @@ const SidebarNav: React.FC<SidebarNavProps> = ({
         backgroundColor: '#1A165B',
         display: 'flex',
         flexDirection: {
-          xs: 'row', // mobile
-          sm: 'row', // tablet
-          md: 'column', // desktop
+          xs: 'row',
+          sm: 'row',
+          md: 'column',
         },
         overflowX: {
           xs: 'auto',
@@ -50,9 +63,7 @@ const SidebarNav: React.FC<SidebarNavProps> = ({
           md: 260,
         },
         scrollbarWidth: 'thin',
-        '&::-webkit-scrollbar': {
-          height: 6,
-        },
+        '&::-webkit-scrollbar': { height: 6 },
         '&::-webkit-scrollbar-thumb': {
           backgroundColor: '#888',
           borderRadius: 4,
@@ -62,11 +73,21 @@ const SidebarNav: React.FC<SidebarNavProps> = ({
       {sections.map((section, index) => {
         const isActive = section.key === active;
         const isCompleted = completedSteps.includes(section.key);
+        const isClickable =
+          !disableRandomAccess || isCompleted || section.key === active;
 
         return (
           <Box
             key={section.key}
-            onClick={() => onSectionClick?.(section.key as SectionKey)}
+            role='button'
+            aria-current={isActive ? 'step' : undefined}
+            tabIndex={isClickable ? 0 : -1}
+            onClick={() =>
+              isClickable && onSectionClick?.(section.key as SectionKey)
+            }
+            onKeyDown={e =>
+              isClickable && handleKeyDown(e, section.key as SectionKey)
+            }
             sx={{
               display: 'flex',
               alignItems: 'center',
@@ -84,10 +105,19 @@ const SidebarNav: React.FC<SidebarNavProps> = ({
                 sm: 200,
                 md: 'auto',
               },
-              cursor: 'pointer',
+              cursor: isClickable ? 'pointer' : 'not-allowed',
               transition: 'background-color 0.3s',
+              outline: 'none',
               '&:hover': {
-                backgroundColor: isActive ? '#f0f0f0' : '#2A2570',
+                backgroundColor: isClickable
+                  ? isActive
+                    ? '#f0f0f0'
+                    : '#2A2570'
+                  : 'transparent',
+              },
+              '&:focus-visible': {
+                outline: '2px solid #FFD700',
+                outlineOffset: '2px',
               },
             }}
           >

@@ -8,8 +8,15 @@ import {
   useTheme,
 } from '@mui/material';
 import { useEffect, useMemo, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { z } from 'zod';
+
+import {
+  EMPLOYEE_CREATION_STEPS,
+  EmployeeStep,
+} from '../../../constants/employeeSteps';
 import { getEmployeeById } from '../../../services/employeeService';
+import { employeeSchema } from '../../Schema/employeeFormSchema';
 import SidebarNav from '../Components/SidebarNav';
 import DocumentUploadForm from '../formSections/DocumentsForm';
 import PasswordSetup from '../formSections/PasswordSetupForm';
@@ -17,122 +24,271 @@ import PersonalInfoForm from '../formSections/PersonalInfoForm';
 import SalaryDetailsForm from '../formSections/SalaryDetailsForm';
 import WorkInfoForm from '../formSections/WorkInfoForm';
 
-const initialPersonalInfo = {
-  employeeId: '',
-  fullName: '',
-  gender: '',
-  dob: '',
-  nationality: '',
-  bloodGroup: '',
-  maritalStatus: '',
-  religion: '',
-  mobile: '',
-  emergency: '',
-  permanentAddress: '',
-  currentAddress: '',
-  pincode: '',
-  bankName: '',
-  branchName: '',
-  accountNo: '',
-  ifsc: '',
+// ----------------------
+// Types
+// ----------------------
+type UploadedDoc = {
+  name: string;
+  url: string;
 };
 
-const initialWorkInfo = {
-  department: '',
-  designation: '',
-  role: '',
-  workMail: '',
-  workLocation: '',
-  shift: '',
-  joiningDate: '',
-  workType: '',
+type FormDataType = {
+  personal: {
+    employeeId: string;
+    fullName: string;
+    gender: string;
+    dob: string;
+    nationality: string;
+    bloodGroup: string;
+    maritalStatus: string;
+    religion: string;
+    mobile: string;
+    emergency: string;
+    permanentAddress: string;
+    currentAddress: string;
+    pincode: string;
+    bankName: string;
+    branchName: string;
+    accountNo: string;
+    ifsc: string;
+  };
+  work: {
+    department: string;
+    designation: string;
+    role: string;
+    workMail: string;
+    workLocation: string;
+    shift: string;
+    joiningDate: string;
+    workType: string;
+  };
+  salary: {
+    paymentCycle: string;
+    basicSalary: string;
+    probationStart: string;
+    probationEnd: string;
+    hra: string;
+    allowances: { name: string; amount: string; description: string }[];
+  };
+  documents: UploadedDoc[];
+  password: { password: string; confirmPassword: string };
 };
 
-const initialSalaryInfo = {
-  paymentCycle: '',
-  basicSalary: '',
-  probationStart: '',
-  probationEnd: '',
-  hra: '',
-  allowances: [{ name: '', amount: '', description: '' }],
-};
+const STORAGE_KEY = 'employee_draft_data';
 
 const CreateEmployeePage = () => {
-  const [activeSection, setActiveSection] = useState<
-    'personal' | 'work' | 'salary' | 'documents' | 'password'
-  >('personal');
-  const [personalInfo, setPersonalInfo] = useState(initialPersonalInfo);
-  const [workInfo, setWorkInfo] = useState(initialWorkInfo);
-  const [salaryInfo, setSalaryInfo] = useState(initialSalaryInfo);
-  const [completedSteps, setCompletedSteps] = useState<string[]>([]);
   const navigate = useNavigate();
   const location = useLocation();
+  const { step } = useParams<{ step: EmployeeStep }>();
+  const theme = useTheme();
+  const isMobileOrTablet = useMediaQuery(theme.breakpoints.down('md'));
+
+  const [formData, setFormData] = useState<FormDataType>({
+    personal: {
+      employeeId: '',
+      fullName: '',
+      gender: '',
+      dob: '',
+      nationality: '',
+      bloodGroup: '',
+      maritalStatus: '',
+      religion: '',
+      mobile: '',
+      emergency: '',
+      permanentAddress: '',
+      currentAddress: '',
+      pincode: '',
+      bankName: '',
+      branchName: '',
+      accountNo: '',
+      ifsc: '',
+    },
+    work: {
+      department: '',
+      designation: '',
+      role: '',
+      workMail: '',
+      workLocation: '',
+      shift: '',
+      joiningDate: '',
+      workType: '',
+    },
+    salary: {
+      paymentCycle: '',
+      basicSalary: '',
+      probationStart: '',
+      probationEnd: '',
+      hra: '',
+      allowances: [{ name: '', amount: '', description: '' }],
+    },
+    documents: [],
+    password: {
+      password: '',
+      confirmPassword: '',
+    },
+  });
+
+  const [completedSteps, setCompletedSteps] = useState<EmployeeStep[]>([]);
+
+  // 🧭 Keep URL step in sync
+  const activeSection: EmployeeStep = EMPLOYEE_CREATION_STEPS.includes(
+    step as EmployeeStep
+  )
+    ? (step as EmployeeStep)
+    : 'personal';
+
+  useEffect(() => {
+    if (!EMPLOYEE_CREATION_STEPS.includes(activeSection)) {
+      navigate('/employees/create/personal', { replace: true });
+    }
+  }, [activeSection, navigate]);
+
+  // Determine mode (create / edit / view)
   const mode = useMemo<'create' | 'edit' | 'view'>(() => {
     const q = new URLSearchParams(location.search).get('mode');
     return q === 'edit' || q === 'view' ? q : 'create';
   }, [location.search]);
-  const theme = useTheme();
-  const isMobileOrTablet = useMediaQuery(theme.breakpoints.down('md'));
 
-  // Load data for edit/view
+  // Load employee data if editing/viewing
   useEffect(() => {
     const q = new URLSearchParams(location.search);
     const id = q.get('id');
     if (mode !== 'create' && id) {
       (async () => {
         const data = await getEmployeeById(id);
-        setPersonalInfo(data.personal);
-        setWorkInfo(data.work);
-        setSalaryInfo(data.salary);
+        const normalizedDocuments: UploadedDoc[] = Array.isArray(data.documents)
+          ? data.documents.map((doc: any) => ({
+              name: doc.name || doc.document_name || 'Unknown Document',
+              url: doc.url || doc.document_url || '',
+            }))
+          : [];
+
+        setFormData({
+          personal: data.personal,
+          work: data.work,
+          salary: data.salary,
+          documents: normalizedDocuments,
+          password: { password: '', confirmPassword: '' },
+        });
       })();
     }
   }, [location.search, mode]);
 
+  // Load draft from localStorage
+  useEffect(() => {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved && mode === 'create') {
+      try {
+        const parsed = JSON.parse(saved);
+        setFormData(parsed);
+      } catch {
+        console.warn('Failed to load draft data');
+      }
+    }
+  }, [mode]);
+
+  // Save draft progress
+  useEffect(() => {
+    if (mode === 'create') {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(formData));
+    }
+  }, [formData, mode]);
+
+  // Step navigation with route update
   const handleContinue = () => {
-    const steps = ['personal', 'work', 'salary', 'documents', 'password'];
-    const currentIndex = steps.indexOf(activeSection);
-    const nextStep = steps[currentIndex + 1];
+    const currentIndex = EMPLOYEE_CREATION_STEPS.indexOf(activeSection);
+    const nextStep = EMPLOYEE_CREATION_STEPS[currentIndex + 1];
     if (!completedSteps.includes(activeSection)) {
       setCompletedSteps([...completedSteps, activeSection]);
     }
-    if (nextStep) setActiveSection(nextStep as typeof activeSection);
+    if (nextStep) navigate(`/employees/create/${nextStep}`);
   };
 
+  const handleBack = () => {
+    const currentIndex = EMPLOYEE_CREATION_STEPS.indexOf(activeSection);
+    const prevStep = EMPLOYEE_CREATION_STEPS[currentIndex - 1];
+    if (prevStep) navigate(`/employees/create/${prevStep}`);
+  };
+
+  // Validation
+  const validateSection = (section: EmployeeStep) => {
+    try {
+      const schema = employeeSchema.shape[section] as z.ZodTypeAny;
+      schema.parse(formData[section]);
+      return true;
+    } catch (err) {
+      console.error('Validation failed for section:', section, err);
+      return false;
+    }
+  };
+
+  // Section rendering
   const renderSection = () => {
     switch (activeSection) {
       case 'personal':
         return (
           <PersonalInfoForm
-            values={personalInfo}
-            onChange={setPersonalInfo}
-            onContinue={handleContinue}
+            values={formData.personal}
+            onChange={values =>
+              setFormData(prev => ({ ...prev, personal: values }))
+            }
+            onContinue={() => {
+              if (validateSection('personal')) handleContinue();
+            }}
             mode={mode}
           />
         );
       case 'work':
         return (
           <WorkInfoForm
-            values={workInfo}
-            onChange={setWorkInfo}
-            onBack={() => setActiveSection('personal')}
-            onContinue={handleContinue}
+            values={formData.work}
+            onChange={values =>
+              setFormData(prev => ({ ...prev, work: values }))
+            }
+            onBack={handleBack}
+            onContinue={() => {
+              if (validateSection('work')) handleContinue();
+            }}
             mode={mode}
           />
         );
       case 'salary':
         return (
           <SalaryDetailsForm
-            values={salaryInfo}
-            onChange={setSalaryInfo}
-            onBack={() => setActiveSection('work')}
-            onContinue={handleContinue}
+            values={formData.salary}
+            onChange={values =>
+              setFormData(prev => ({
+                ...prev,
+                salary: {
+                  ...values,
+                  // ensure all optional fields are strings
+                  probationStart: values.probationStart ?? '',
+                  probationEnd: values.probationEnd ?? '',
+                  hra: values.hra ?? '',
+                  allowances: values.allowances.map(a => ({
+                    name: a.name,
+                    amount: a.amount,
+                    description: a.description ?? '',
+                  })),
+                },
+              }))
+            }
+            onBack={handleBack}
+            onContinue={() => {
+              if (validateSection('salary')) handleContinue();
+            }}
             mode={mode}
           />
         );
+
       case 'documents':
         return (
           <DocumentUploadForm
-            onBack={() => setActiveSection('salary')}
+            values={formData.documents}
+            onChange={updatedDocs =>
+              setFormData(prev => ({ ...prev, documents: updatedDocs }))
+            }
+            onBack={handleBack}
             onContinue={handleContinue}
             mode={mode}
           />
@@ -140,8 +296,14 @@ const CreateEmployeePage = () => {
       case 'password':
         return (
           <PasswordSetup
-            onBack={() => setActiveSection('documents')}
-            onContinue={() => handleContinue()}
+            values={formData.password}
+            onChange={values =>
+              setFormData(prev => ({ ...prev, password: values }))
+            }
+            onBack={handleBack}
+            onContinue={() => {
+              if (validateSection('password')) handleContinue();
+            }}
             mode={mode}
           />
         );
@@ -186,12 +348,12 @@ const CreateEmployeePage = () => {
             Employees
           </Typography>
           <Typography color='text.primary' sx={{ fontSize: 14 }}>
-            Add Employee
+            {mode === 'edit' ? 'Edit Employee' : 'Add Employee'}
           </Typography>
         </Breadcrumbs>
       </Box>
 
-      {/* Main layout */}
+      {/* Layout */}
       <Box
         sx={{
           display: 'flex',
@@ -200,14 +362,11 @@ const CreateEmployeePage = () => {
           flexDirection: isMobileOrTablet ? 'column' : 'row',
         }}
       >
-        {/* SidebarNav handles its own layout */}
         <SidebarNav
           active={activeSection}
           completedSteps={completedSteps}
-          onSectionClick={key => setActiveSection(key)}
+          onSectionClick={key => navigate(`/employees/create/${key}`)}
         />
-
-        {/* Form Section */}
         <Box
           sx={{
             flex: 1,
@@ -217,9 +376,7 @@ const CreateEmployeePage = () => {
             backgroundColor: '#fff',
             borderRadius: isMobileOrTablet ? 0 : 1,
             scrollbarWidth: 'none',
-            '&::-webkit-scrollbar': {
-              display: 'none',
-            },
+            '&::-webkit-scrollbar': { display: 'none' },
           }}
         >
           {renderSection()}

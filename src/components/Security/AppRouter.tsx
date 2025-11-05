@@ -123,7 +123,7 @@ const AppRouter = () => {
         />
 
         <Route
-          path='/employees/create'
+          path='/employees/create/:step'
           element={
             <Suspense fallback={<RouteLoadingSpinner />}>
               <AppLayout title='Add Employee'>
@@ -131,6 +131,10 @@ const AppRouter = () => {
               </AppLayout>
             </Suspense>
           }
+        />
+        <Route
+          path='/employees/create'
+          element={<Navigate to='/employees/create/personal' replace />}
         />
         <Route path='*' element={<Navigate to='/dashboard' replace />} />
       </>
