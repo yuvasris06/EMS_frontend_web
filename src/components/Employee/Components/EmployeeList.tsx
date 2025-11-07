@@ -2,10 +2,10 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import { Box, Link, IconButton, TablePagination } from '@mui/material';
 import React, { useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
-
 import BooleanBadge from '../../Common/BooleanBadge';
 import StatusBadge from '../../Common/StatusBadge';
 import CommonTable, { Column } from '../../Common/Table';
+import Swal, { SweetAlertResult } from 'sweetalert2';
 
 interface Employee {
   id: string;
@@ -16,6 +16,7 @@ interface Employee {
   joiningDate: string;
   status: 'Active' | 'Inactive';
   isSuspended: boolean;
+  isDeleted?: boolean;
 }
 
 // 🔧 Generate 20 dummy employees
@@ -32,13 +33,59 @@ const dummyEmployees: Employee[] = Array.from({ length: 20 }, (_, i) => ({
 
 const EmployeeList = () => {
   const [page, setPage] = useState(0);
+  const [employees, setEmployees] = useState<Employee[]>(dummyEmployees);
   const rowsPerPage = 10;
 
   const handleChangePage = (_event: unknown, newPage: number) => {
     setPage(newPage);
   };
+ 
+const handleDelete = (id: string) => {
+  Swal.fire({
+    title: 'Are you sure?',
+    text: 'This employee will be soft deleted (not permanently removed).',
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonText: 'Delete',
+    cancelButtonText: 'Cancel',
+    customClass: {
+      popup: 'custom-swal-popup',
+      title: 'custom-swal-title',
+      htmlContainer: 'custom-swal-text',
+      confirmButton: 'custom-swal-confirm',
+      cancelButton: 'custom-swal-cancel',
+    },
+    buttonsStyling: false,
+  }).then((result: SweetAlertResult) => {
+    if (result.isConfirmed) {
+      setEmployees((prev: Employee[]) =>
+        prev.map((emp: Employee) =>
+          emp.id === id ? { ...emp, isDeleted: true } : emp
+        )
+      );
 
-  const paginatedData = dummyEmployees.slice(
+      Swal.fire({
+        icon: 'success',
+        title: 'Deleted!',
+        text: 'Employee soft deleted successfully.',
+        timer: 1500,
+        showConfirmButton: false,
+        customClass: {
+          popup: 'custom-swal-popup',
+          title: 'custom-swal-title',
+          htmlContainer: 'custom-swal-text',
+        },
+      });
+    }
+  });
+};
+
+
+   const activeEmployees = employees.filter((emp) => !emp.isDeleted);
+
+
+
+  const paginatedData = activeEmployees.slice(
     page * rowsPerPage,
     page * rowsPerPage + rowsPerPage
   );
@@ -73,7 +120,7 @@ const EmployeeList = () => {
         <Box sx={{ display: 'flex', gap: 5 }}>
           <Link
             component={RouterLink}
-            to={`/employees/create?mode=view&id=${row.id}`}
+            to={`/employees/create/personal?mode=view&id=${row.id}`}
             underline='hover'
             sx={{
               color: '#2c2929ff',
@@ -83,9 +130,9 @@ const EmployeeList = () => {
           >
             View Profile
           </Link>
-          <IconButton size='small' color='error'>
-            <DeleteIcon fontSize='small' />
-          </IconButton>
+          <IconButton size='small' color='error' onClick={() => handleDelete(row.id)}>
+  <DeleteIcon fontSize='small' />
+</IconButton>
         </Box>
       ),
     },
@@ -108,7 +155,7 @@ const EmployeeList = () => {
       />
       <TablePagination
         component='div'
-        count={dummyEmployees.length}
+        count={activeEmployees.length}
         page={page}
         onPageChange={handleChangePage}
         rowsPerPage={rowsPerPage}

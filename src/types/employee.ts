@@ -7,3 +7,8 @@ export interface Employee {
   status: 'Active' | 'Inactive';
   isSuspended: boolean;
 }
+
+export interface DocumentInfo {
+  name: string;
+  url: string;
+}

@@ -23,6 +23,8 @@ import PasswordSetup from '../formSections/PasswordSetupForm';
 import PersonalInfoForm from '../formSections/PersonalInfoForm';
 import SalaryDetailsForm from '../formSections/SalaryDetailsForm';
 import WorkInfoForm from '../formSections/WorkInfoForm';
+import Swal from 'sweetalert2';
+import { DocumentInfo } from '../../../types/employee';
 
 // ----------------------
 // Types
@@ -74,7 +76,7 @@ type FormDataType = {
   password: { password: string; confirmPassword: string };
 };
 
-const STORAGE_KEY = 'employee_draft_data';
+const STORAGE_KEY = 'ems_employee_draft_data';
 
 const CreateEmployeePage = () => {
   const navigate = useNavigate();
@@ -141,7 +143,7 @@ const CreateEmployeePage = () => {
     if (!EMPLOYEE_CREATION_STEPS.includes(activeSection)) {
       navigate('/employees/create/personal', { replace: true });
     }
-  }, [activeSection, navigate]);
+  }, [activeSection, navigate, EMPLOYEE_CREATION_STEPS]);
 
   // Determine mode (create / edit / view)
   const mode = useMemo<'create' | 'edit' | 'view'>(() => {
@@ -157,11 +159,13 @@ const CreateEmployeePage = () => {
       (async () => {
         const data = await getEmployeeById(id);
         const normalizedDocuments: UploadedDoc[] = Array.isArray(data.documents)
-          ? data.documents.map((doc: any) => ({
-              name: doc.name || doc.document_name || 'Unknown Document',
-              url: doc.url || doc.document_url || '',
+          ? data.documents.map((doc: DocumentInfo) => ({
+              name: doc.name,
+              url: doc.url,
             }))
+            
           : [];
+
 
         setFormData({
           personal: data.personal,
@@ -176,20 +180,18 @@ const CreateEmployeePage = () => {
 
   // Load draft from localStorage
   useEffect(() => {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved && mode === 'create') {
-      try {
-        const parsed = JSON.parse(saved);
-        setFormData(parsed);
-      } catch {
-        console.warn('Failed to load draft data');
-      }
-    }
-  }, [mode]);
+  if (mode === 'create') {
+    const timeout = setTimeout(() => {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(formData));
+    }, 800); 
+    return () => clearTimeout(timeout);
+  }
+}, [formData, mode]);
+
 
   // Save draft progress
   useEffect(() => {
-    if (mode === 'create') {
+    if (mode === 'create' && !formData.personal?.employeeId){
       localStorage.setItem(STORAGE_KEY, JSON.stringify(formData));
     }
   }, [formData, mode]);
@@ -216,10 +218,16 @@ const CreateEmployeePage = () => {
       const schema = employeeSchema.shape[section] as z.ZodTypeAny;
       schema.parse(formData[section]);
       return true;
-    } catch (err) {
-      console.error('Validation failed for section:', section, err);
-      return false;
-    }
+    } catch (err: any) {
+  const message = err.errors?.[0]?.message || 'Validation failed';
+  Swal.fire({
+    icon: 'error',
+    title: 'Validation Error',
+    text: message,
+    confirmButtonColor: '#E53935',
+  });
+}
+    return false;
   };
 
   // Section rendering
@@ -348,7 +356,12 @@ const CreateEmployeePage = () => {
             Employees
           </Typography>
           <Typography color='text.primary' sx={{ fontSize: 14 }}>
-            {mode === 'edit' ? 'Edit Employee' : 'Add Employee'}
+           {mode === 'edit'
+  ? 'Edit Employee'
+  : mode === 'view'
+  ? 'View Employee'
+  : 'Add Employee'}
+
           </Typography>
         </Breadcrumbs>
       </Box>
@@ -365,7 +378,7 @@ const CreateEmployeePage = () => {
         <SidebarNav
           active={activeSection}
           completedSteps={completedSteps}
-          onSectionClick={key => navigate(`/employees/create/${key}`)}
+         onSectionClick={key => navigate(`/employees/create/${key}${location.search}`)}
         />
         <Box
           sx={{
