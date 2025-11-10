@@ -9,6 +9,16 @@ import theme from '../Common/WorkspaceformStyle';
 import WorkspaceForm, { WorkspaceFormData } from './WorkspaceForm';
 import WorkspacePreview from './WorkspacePreview';
 
+/* -------------------------------------------------------------------------- */
+/*  STEP CONFIG - Single Source of Truth for Steps + Routes */
+/* -------------------------------------------------------------------------- */
+export const SIGNUP_STEPS = [
+  { path: '/signup/workspace', label: 'Workspace Setup' },
+  { path: '/signup/department', label: 'Department Setup' },
+  { path: '/signup/designation', label: 'Designation Setup' },
+  { path: '/signup/shift', label: 'Shift Setup' },
+];
+
 const WorkspaceLayout: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => (
@@ -41,21 +51,23 @@ const WorkspaceLayout: React.FC<{ children: React.ReactNode }> = ({
   </Box>
 );
 
+/* -------------------------------------------------------------------------- */
+/*  MAIN COMPONENT */
+/* -------------------------------------------------------------------------- */
 const WorkspaceSetup: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { setData } = useAuthStore();
 
-  const stepMap: Record<string, number> = {
-    '/signup/workspace': 0,
-    '/signup/department': 1,
-    '/signup/designation': 2,
-    '/signup/shift': 3,
-  };
+  /* ---------- Derive current step dynamically from SIGNUP_STEPS ---------- */
+  const currentStep = SIGNUP_STEPS.findIndex(
+    step => step.path === location.pathname
+  );
 
-  const currentStep = stepMap[location.pathname] ?? 0;
-  const showStepper = currentStep > 0;
+  // Optional: show stepper even for the first step (0) for better orientation
+  const showStepper = currentStep >= 0;
 
+  /* ---------------------------- Submit Handler ---------------------------- */
   const onSubmit = useCallback(
     async (formData: WorkspaceFormData) => {
       try {
@@ -65,7 +77,6 @@ const WorkspaceSetup: React.FC = () => {
         };
 
         setData(updatedData);
-
         navigate('/signup/department');
       } catch (error) {
         console.error('Error submitting workspace data:', error);
@@ -85,10 +96,17 @@ const WorkspaceSetup: React.FC = () => {
             flexDirection: 'column',
           }}
         >
+          {/* ---------------------------- Signup Stepper ---------------------------- */}
           <Box sx={{ width: '100%', maxWidth: 900, mx: 'auto', mt: 1, mb: 1 }}>
-            {showStepper && <SignupStepper activeStep={currentStep} />}
+            {false && (
+              <SignupStepper
+                activeStep={currentStep}
+                steps={SIGNUP_STEPS.map(s => s.label)} // derived labels
+              />
+            )}
           </Box>
 
+          {/* ---------------------------- Workspace Form Area ---------------------------- */}
           <Box
             sx={{
               display: 'flex',
@@ -100,7 +118,11 @@ const WorkspaceSetup: React.FC = () => {
               <WorkspacePreview />
             </Box>
             <Box sx={{ flex: 1, p: { xs: 2, md: 4 } }}>
-              <WorkspaceForm onSubmit={onSubmit} />
+              <WorkspaceForm
+                mode='create' // reusable mode prop for future edit/view
+                initialValues={{}} // placeholder for future data prefill
+                onSubmit={onSubmit}
+              />
             </Box>
           </Box>
         </Box>

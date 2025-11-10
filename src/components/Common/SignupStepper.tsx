@@ -1,6 +1,7 @@
-import { Stepper, Step, StepLabel } from '@mui/material';
+import { Stepper, Step, StepLabel, useTheme } from '@mui/material';
+import React, { useMemo } from 'react';
 
-const steps = [
+const DEFAULT_STEPS = [
   'Email Verification',
   'Workspace Setup',
   'Department Setup',
@@ -11,28 +12,35 @@ const steps = [
 
 interface SignupStepperProps {
   activeStep: number;
+  steps?: string[];
+  renderLabel?: (label: string, index: number) => React.ReactNode;
 }
 
-const SignupStepper = ({ activeStep }: SignupStepperProps) => (
-  <Stepper
-    activeStep={activeStep}
-    alternativeLabel
-    sx={{
-      mb: { xs: 3, md: 5 }, // Increased bottom margin for breathing space
+const SignupStepper: React.FC<SignupStepperProps> = ({
+  activeStep,
+  steps = DEFAULT_STEPS,
+  renderLabel,
+}) => {
+  const theme = useTheme();
+
+  // Memoized sx to prevent reallocation on every render
+  const stepperSx = useMemo(
+    () => ({
+      mb: { xs: 3, md: 5 },
       width: '100%',
-      maxWidth: 900, // Limit max width for alignment with cards
-      mx: 'auto', // Center horizontally
-      px: { xs: 1, md: 2 }, // Responsive horizontal padding
+      maxWidth: 900,
+      mx: 'auto',
+      px: { xs: 1, md: 2 },
       '& .MuiStepLabel-root': {
-        fontSize: { xs: 12, md: 15 }, // Responsive font size
-        color: '#828282', // Default label color
+        fontSize: { xs: 12, md: 15 },
+        color: theme.palette.text.secondary, // Moved from hard-coded #828282
         '&.Mui-active': {
-          color: '#3855b3', // Active step color (brand blue)
-          fontWeight: '700',
+          color: theme.palette.primary.main, // Moved from #3855b3
+          fontWeight: 700,
         },
         '&.Mui-completed': {
-          color: '#0c852f', // Completed step color (green)
-          fontWeight: '600',
+          color: theme.palette.success.main, // Moved from #0c852f
+          fontWeight: 600,
         },
         '& .MuiStepLabel-label': {
           fontWeight: 600,
@@ -40,17 +48,24 @@ const SignupStepper = ({ activeStep }: SignupStepperProps) => (
         },
       },
       '& .MuiStepConnector-line': {
-        borderColor: '#b9b9b9', // Softer connector line color
-        borderTopWidth: 3, // Thicker connector line
+        borderColor: theme.palette.grey[400], // Moved from #b9b9b9
+        borderTopWidth: 3,
       },
-    }}
-  >
-    {steps.map(label => (
-      <Step key={label}>
-        <StepLabel>{label}</StepLabel>
-      </Step>
-    ))}
-  </Stepper>
-);
+    }),
+    [theme]
+  );
+
+  return (
+    <Stepper activeStep={activeStep} alternativeLabel sx={stepperSx}>
+      {steps.map((label, index) => (
+        <Step key={label}>
+          <StepLabel>
+            {renderLabel ? renderLabel(label, index) : label}
+          </StepLabel>
+        </Step>
+      ))}
+    </Stepper>
+  );
+};
 
 export default SignupStepper;

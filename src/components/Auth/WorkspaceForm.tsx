@@ -1,4 +1,3 @@
-// src/components/Auth/WorkspaceForm.tsx
 import BusinessIcon from '@mui/icons-material/Business';
 import LockIcon from '@mui/icons-material/Lock';
 import PersonIcon from '@mui/icons-material/Person';
@@ -13,7 +12,7 @@ import {
   MenuItem,
   Button,
 } from '@mui/material';
-import React, { ChangeEvent, FormEvent } from 'react';
+import React, { ChangeEvent, FormEvent, useEffect } from 'react';
 
 import { FILE_RULES } from '../../constants/fileRules';
 import { ROLE_OPTIONS, RoleKey } from '../../constants/roles';
@@ -21,7 +20,9 @@ import { useWorkspaceValidation } from '../../hooks/useWorkspaceValidation';
 import { useFileUploadStore } from '../../store/fileUploadStore';
 import FileUploadField from '../Common/FileUploadField';
 
-// ✅ Export the interface properly
+/* -------------------------------------------------------------------------- */
+/* ✅ TYPES */
+/* -------------------------------------------------------------------------- */
 export interface WorkspaceFormData {
   workspaceName: string;
   name: string;
@@ -32,11 +33,22 @@ export interface WorkspaceFormData {
   workspaceLogoUrl?: string;
 }
 
-interface WorkspaceFormProps {
+export interface WorkspaceFormProps {
   onSubmit: (formData: WorkspaceFormData) => void;
+  onCancel?: () => void;
+  mode?: 'create' | 'edit' | 'view';
+  initialValues?: Partial<WorkspaceFormData>;
 }
 
-const WorkspaceForm: React.FC<WorkspaceFormProps> = ({ onSubmit }) => {
+/* -------------------------------------------------------------------------- */
+/* 🧩 COMPONENT */
+/* -------------------------------------------------------------------------- */
+const WorkspaceForm: React.FC<WorkspaceFormProps> = ({
+  onSubmit,
+  onCancel,
+  mode = 'create',
+  initialValues = {},
+}) => {
   const {
     form,
     setForm,
@@ -49,23 +61,30 @@ const WorkspaceForm: React.FC<WorkspaceFormProps> = ({ onSubmit }) => {
     validateField,
     validate,
   } = useWorkspaceValidation({
-    workspaceName: '',
-    name: '',
-    password: '',
-    confirmPassword: '',
-    role: 'Admin', // RoleKey type
-    logo: null,
-    workspaceLogoUrl: undefined,
+    workspaceName: initialValues.workspaceName ?? '',
+    name: initialValues.name ?? '',
+    password: initialValues.password ?? '',
+    confirmPassword: initialValues.confirmPassword ?? '',
+    role: initialValues.role ?? 'Admin',
+    logo: initialValues.logo ?? null,
+    workspaceLogoUrl: initialValues.workspaceLogoUrl,
   });
 
   const { uploadWorkspaceLogo } = useFileUploadStore();
 
-  // Handle input fields including workspaceName, name, password, confirmPassword
+  /* -------------------------- Prefill on edit/view ------------------------- */
+  useEffect(() => {
+    if (initialValues && Object.keys(initialValues).length > 0) {
+      setForm(prev => ({ ...prev, ...initialValues }));
+    }
+  }, [initialValues, setForm]);
+
+  /* ---------------------------- Input Handlers ----------------------------- */
   const handleInputChange = (
     e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
     const { name, value } = e.target;
-    const fieldName = name as keyof typeof form; // type cast safely
+    const fieldName = name as keyof typeof form;
 
     setForm(prev => ({ ...prev, [fieldName]: value }));
     setErrors(prev => ({
@@ -81,14 +100,12 @@ const WorkspaceForm: React.FC<WorkspaceFormProps> = ({ onSubmit }) => {
     }
   };
 
-  // Handle role selection
   const handleRoleChange = (e: ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value as RoleKey;
     setForm(prev => ({ ...prev, role: value }));
     setErrors(prev => ({ ...prev, role: validateField('role', value) }));
   };
 
-  // Handle logo upload
   const handleLogoChange = async (info: { file: File | null } | null) => {
     const file = info?.file ?? null;
     if (!file || file === form.logo) return;
@@ -105,8 +122,10 @@ const WorkspaceForm: React.FC<WorkspaceFormProps> = ({ onSubmit }) => {
     }
   };
 
+  /* ---------------------------- Form Submit ---------------------------- */
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (mode === 'view') return; // no submission in view mode
     if (!validate()) return;
 
     let logoUrl = form.workspaceLogoUrl;
@@ -129,6 +148,11 @@ const WorkspaceForm: React.FC<WorkspaceFormProps> = ({ onSubmit }) => {
     onSubmit({ ...form, workspaceLogoUrl: logoUrl });
   };
 
+  const isView = mode === 'view';
+
+  /* -------------------------------------------------------------------------- */
+  /* 🧱 UI SECTION */
+  /* -------------------------------------------------------------------------- */
   return (
     <Box
       component='form'
@@ -156,12 +180,20 @@ const WorkspaceForm: React.FC<WorkspaceFormProps> = ({ onSubmit }) => {
             color: '#000',
           }}
         >
-          Setup Your Workspace
+          {mode === 'edit'
+            ? 'Edit Workspace'
+            : mode === 'view'
+              ? 'View Workspace'
+              : 'Setup Your Workspace'}
         </Typography>
         <Typography
           sx={{ color: '#7e7e7e', fontSize: { xs: 13, sm: 15, md: 16 }, mt: 1 }}
         >
-          Complete your profile to get started.
+          {mode === 'edit'
+            ? 'Update your workspace details.'
+            : mode === 'view'
+              ? 'Workspace details are displayed below.'
+              : 'Complete your profile to get started.'}
         </Typography>
       </Box>
 
@@ -175,6 +207,7 @@ const WorkspaceForm: React.FC<WorkspaceFormProps> = ({ onSubmit }) => {
         helperText={errors.workspaceName}
         fullWidth
         required
+        disabled={isView}
         InputProps={{
           startAdornment: (
             <InputAdornment position='start'>
@@ -194,6 +227,7 @@ const WorkspaceForm: React.FC<WorkspaceFormProps> = ({ onSubmit }) => {
         helperText={errors.name}
         fullWidth
         required
+        disabled={isView}
         InputProps={{
           startAdornment: (
             <InputAdornment position='start'>
@@ -214,6 +248,7 @@ const WorkspaceForm: React.FC<WorkspaceFormProps> = ({ onSubmit }) => {
         helperText={errors.password}
         fullWidth
         required
+        disabled={isView}
         InputProps={{
           startAdornment: (
             <InputAdornment position='start'>
@@ -222,12 +257,14 @@ const WorkspaceForm: React.FC<WorkspaceFormProps> = ({ onSubmit }) => {
           ),
           endAdornment: (
             <InputAdornment position='end'>
-              <IconButton
-                size='small'
-                onClick={() => setShowPassword(!showPassword)}
-              >
-                {showPassword ? <VisibilityOff /> : <Visibility />}
-              </IconButton>
+              {!isView && (
+                <IconButton
+                  size='small'
+                  onClick={() => setShowPassword(!showPassword)}
+                >
+                  {showPassword ? <VisibilityOff /> : <Visibility />}
+                </IconButton>
+              )}
             </InputAdornment>
           ),
         }}
@@ -244,6 +281,7 @@ const WorkspaceForm: React.FC<WorkspaceFormProps> = ({ onSubmit }) => {
         helperText={errors.confirmPassword}
         fullWidth
         required
+        disabled={isView}
         InputProps={{
           startAdornment: (
             <InputAdornment position='start'>
@@ -252,12 +290,14 @@ const WorkspaceForm: React.FC<WorkspaceFormProps> = ({ onSubmit }) => {
           ),
           endAdornment: (
             <InputAdornment position='end'>
-              <IconButton
-                size='small'
-                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-              >
-                {showConfirmPassword ? <VisibilityOff /> : <Visibility />}
-              </IconButton>
+              {!isView && (
+                <IconButton
+                  size='small'
+                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                >
+                  {showConfirmPassword ? <VisibilityOff /> : <Visibility />}
+                </IconButton>
+              )}
             </InputAdornment>
           ),
         }}
@@ -274,6 +314,7 @@ const WorkspaceForm: React.FC<WorkspaceFormProps> = ({ onSubmit }) => {
         helperText={errors.role}
         fullWidth
         required
+        disabled={isView}
       >
         {ROLE_OPTIONS.map(role => (
           <MenuItem key={role} value={role} disabled={role !== 'Admin'}>
@@ -289,7 +330,7 @@ const WorkspaceForm: React.FC<WorkspaceFormProps> = ({ onSubmit }) => {
           accept='image/png,image/jpeg,image/gif,image/webp'
           rules={FILE_RULES.workspaceLogo}
           helperWhenEmpty='JPG, PNG, GIF, or WEBP only, max 2MB, size 64–1024px'
-          onChange={handleLogoChange}
+          onChange={isView ? undefined : handleLogoChange}
         />
         {errors.logo && (
           <Typography color='error' variant='caption'>
@@ -298,32 +339,52 @@ const WorkspaceForm: React.FC<WorkspaceFormProps> = ({ onSubmit }) => {
         )}
       </Box>
 
-      {/* Submit */}
-      <Box
-        sx={{
-          gridColumn: '1 / -1',
-          mt: 4,
-          display: 'flex',
-          justifyContent: { xs: 'center', md: 'flex-start' },
-        }}
-      >
-        <Button
-          variant='contained'
-          type='submit'
+      {/* Actions */}
+      {!isView && (
+        <Box
           sx={{
-            height: 52,
-            width: { xs: '100%', md: '48%' },
-            bgcolor: '#3855b3',
-            fontWeight: 700,
-            fontSize: 18,
-            textTransform: 'none',
-            borderRadius: 1.5,
-            '&:hover': { bgcolor: '#2d4493' },
+            gridColumn: '1 / -1',
+            mt: 4,
+            display: 'flex',
+            justifyContent: { xs: 'center', md: 'flex-start' },
+            gap: 2,
           }}
         >
-          Next
-        </Button>
-      </Box>
+          <Button
+            variant='contained'
+            type='submit'
+            sx={{
+              height: 52,
+              width: { xs: '100%', md: '48%' },
+              bgcolor: '#3855b3',
+              fontWeight: 700,
+              fontSize: 18,
+              textTransform: 'none',
+              borderRadius: 1.5,
+              '&:hover': { bgcolor: '#2d4493' },
+            }}
+          >
+            {mode === 'edit' ? 'Save Changes' : 'Next'}
+          </Button>
+
+          {onCancel && (
+            <Button
+              variant='outlined'
+              onClick={onCancel}
+              sx={{
+                height: 52,
+                width: { xs: '100%', md: '48%' },
+                fontWeight: 600,
+                fontSize: 18,
+                textTransform: 'none',
+                borderRadius: 1.5,
+              }}
+            >
+              Cancel
+            </Button>
+          )}
+        </Box>
+      )}
     </Box>
   );
 };
