@@ -163,9 +163,7 @@ const CreateEmployeePage = () => {
               name: doc.name,
               url: doc.url,
             }))
-            
           : [];
-
 
         setFormData({
           personal: data.personal,
@@ -178,38 +176,45 @@ const CreateEmployeePage = () => {
     }
   }, [location.search, mode]);
 
-  // Load draft from localStorage
+  // ✅ Restore draft from localStorage on mount
   useEffect(() => {
-  if (mode === 'create') {
-    const timeout = setTimeout(() => {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(formData));
-    }, 800); 
-    return () => clearTimeout(timeout);
-  }
-}, [formData, mode]);
+    if (mode === 'create') {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          setFormData(parsed);
+        } catch (err) {
+          console.error('Failed to parse saved draft:', err);
+        }
+      }
+    }
+  }, [mode]);
 
-
-  // Save draft progress
+  // ✅ Save draft (debounced)
   useEffect(() => {
-    if (mode === 'create' && !formData.personal?.employeeId){
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(formData));
+    if (mode === 'create') {
+      const timeout = setTimeout(() => {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(formData));
+      }, 800);
+      return () => clearTimeout(timeout);
     }
   }, [formData, mode]);
 
-  // Step navigation with route update
+  // ✅ Step navigation (preserve query params)
   const handleContinue = () => {
     const currentIndex = EMPLOYEE_CREATION_STEPS.indexOf(activeSection);
     const nextStep = EMPLOYEE_CREATION_STEPS[currentIndex + 1];
     if (!completedSteps.includes(activeSection)) {
       setCompletedSteps([...completedSteps, activeSection]);
     }
-    if (nextStep) navigate(`/employees/create/${nextStep}`);
+    if (nextStep) navigate(`/employees/create/${nextStep}${location.search}`);
   };
 
   const handleBack = () => {
     const currentIndex = EMPLOYEE_CREATION_STEPS.indexOf(activeSection);
     const prevStep = EMPLOYEE_CREATION_STEPS[currentIndex - 1];
-    if (prevStep) navigate(`/employees/create/${prevStep}`);
+    if (prevStep) navigate(`/employees/create/${prevStep}${location.search}`);
   };
 
   // Validation
@@ -219,14 +224,14 @@ const CreateEmployeePage = () => {
       schema.parse(formData[section]);
       return true;
     } catch (err: any) {
-  const message = err.errors?.[0]?.message || 'Validation failed';
-  Swal.fire({
-    icon: 'error',
-    title: 'Validation Error',
-    text: message,
-    confirmButtonColor: '#E53935',
-  });
-}
+      const message = err.errors?.[0]?.message || 'Validation failed';
+      Swal.fire({
+        icon: 'error',
+        title: 'Validation Error',
+        text: message,
+        confirmButtonColor: '#E53935',
+      });
+    }
     return false;
   };
 
@@ -269,7 +274,6 @@ const CreateEmployeePage = () => {
                 ...prev,
                 salary: {
                   ...values,
-                  // ensure all optional fields are strings
                   probationStart: values.probationStart ?? '',
                   probationEnd: values.probationEnd ?? '',
                   hra: values.hra ?? '',
@@ -356,12 +360,11 @@ const CreateEmployeePage = () => {
             Employees
           </Typography>
           <Typography color='text.primary' sx={{ fontSize: 14 }}>
-           {mode === 'edit'
-  ? 'Edit Employee'
-  : mode === 'view'
-  ? 'View Employee'
-  : 'Add Employee'}
-
+            {mode === 'edit'
+              ? 'Edit Employee'
+              : mode === 'view'
+                ? 'View Employee'
+                : 'Add Employee'}
           </Typography>
         </Breadcrumbs>
       </Box>
@@ -378,7 +381,9 @@ const CreateEmployeePage = () => {
         <SidebarNav
           active={activeSection}
           completedSteps={completedSteps}
-         onSectionClick={key => navigate(`/employees/create/${key}${location.search}`)}
+          onSectionClick={key =>
+            navigate(`/employees/create/${key}${location.search}`)
+          }
         />
         <Box
           sx={{
