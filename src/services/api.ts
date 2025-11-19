@@ -40,7 +40,7 @@ class ApiService {
         return config;
       },
       error => {
-        return Promise.reject(new Error(error));
+        return Promise.reject(error);
       }
     );
 
@@ -81,7 +81,7 @@ class ApiService {
           navigateTo('/login');
         }
 
-        return Promise.reject(new Error(error));
+        return Promise.reject(error);
       }
     );
   }
@@ -107,6 +107,7 @@ class ApiService {
         url,
         data,
         headers: config?.headers,
+        params: config?.params,
         timeout: config?.timeout,
         withCredentials: config?.withCredentials,
       };
@@ -168,6 +169,15 @@ class ApiService {
     config?: RequestConfig
   ): Promise<ApiResponse<T>> {
     return this.makeRequest<T>('DELETE', url, undefined, config);
+  }
+
+  // Allow sending request body with DELETE when backend expects payload
+  async deleteWithBody<T>(
+    url: string,
+    data?: any,
+    config?: RequestConfig
+  ): Promise<ApiResponse<T>> {
+    return this.makeRequest<T>('DELETE', url, data, config);
   }
 
   // File upload method

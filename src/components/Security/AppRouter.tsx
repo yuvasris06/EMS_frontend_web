@@ -121,6 +121,16 @@ const AppRouter = () => {
             </Suspense>
           }
         />
+        <Route
+          path='/employees/filtered'
+          element={
+            <Suspense fallback={<RouteLoadingSpinner />}>
+              <AppLayout title='Employees (Filtered)'>
+                {React.createElement(require('../Employee/Pages/FilteredEmployeesPage').default)}
+              </AppLayout>
+            </Suspense>
+          }
+        />
 
         <Route
           path='/employees/create/:step'

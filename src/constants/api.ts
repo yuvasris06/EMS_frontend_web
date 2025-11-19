@@ -31,18 +31,39 @@ export const API_ENDPOINTS = {
   UPLOADS: {
     WORKSPACE_LOGO: '/api/v1/upload/workspace-logo',
   },
+
   WORKSPACE: {
     GET_LOGO: '/api/v1/workspace/getLogo',
+    DEPARTMENTS: '/api/v1/workspace/departments',
+    DESIGNATIONS: '/api/v1/workspace/designations',
+  },
+
+  UPLOAD: {
+    FILE_UPLOAD: '/api/v1/uploadFile/upload',
   },
   MASTER_DATA: {
     DEPARTMENTS: '/api/v1/department/',
     DESIGNATIONS: '/api/v1/designation/',
+    ROLES: '/api/v1/masteuserrole/list',
+    GENDERS: '/api/v1/mastergender/list',
+    SHIFTS: '/api/v1/workspaceshift/get',
   },
+
+ 
+  EMPLOYEES: {
+    LIST: '/api/v1/employees/list',
+    CREATE: '/api/v1/employees/create',
+    VIEW: (id: string | number): string => `/api/v1/employees/${id}`,
+    UPDATE: (id: string | number): string => `/api/v1/employees/${id}`,
+    DELETE: (id: string | number): string => `/api/v1/employees/${id}`,
+  },
+
+
   USER: {
     PROFILE: '/user/profile',
     UPDATE: '/user/update',
   },
-  // Add more endpoints as needed
+  
 };
 
 export const HTTP_STATUS = {

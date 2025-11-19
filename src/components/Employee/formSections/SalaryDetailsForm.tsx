@@ -307,7 +307,7 @@ const SalaryInfoForm: React.FC<SalaryInfoFormProps> = ({
               '&:hover': { backgroundColor: '#14113d' },
             }}
           >
-            Continue
+            {mode === 'edit' ? 'Save' : 'Continue'}
           </Button>
         )}
       </Box>
