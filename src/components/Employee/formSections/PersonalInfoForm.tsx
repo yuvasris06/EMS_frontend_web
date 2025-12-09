@@ -1,4 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, {
+  useEffect,
+  useState,
+  useCallback,
+  useMemo,
+  useRef,
+} from 'react';
 import {
   Box,
   TextField,
@@ -38,35 +44,83 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({
 }) => {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
-  const [errors, setErrors] = useState<Partial<Record<keyof typeof initialPersonalInfo, string>>>({});
+  const [errors, setErrors] = useState<
+    Partial<Record<keyof typeof initialPersonalInfo, string>>
+  >({});
+
+  // Debug: Log values when they change
+  useEffect(() => {
+    console.log('📋 PersonalInfoForm received values:', { mode, values });
+  }, [values, mode]);
 
   const { genders, fetchGenders, isLoading } = useGenderStore();
+
+  // Use refs to store latest values and callbacks to avoid dependencies in callbacks
+  const valuesRef = useRef(values);
+  const onChangeRef = useRef(onChange);
+  
+  // Update refs when props change
+  useEffect(() => {
+    valuesRef.current = values;
+    onChangeRef.current = onChange;
+    console.log('📋 PersonalInfoForm values updated:', { mode, values });
+  }, [values, onChange, mode]);
 
   // ---------- Field Validation ----------
   const personalSchema = employeeSchema.shape.personal;
 
-  const validateField = (field: keyof typeof initialPersonalInfo, value: string) => {
-    const result = personalSchema.safeParse({ ...values, [field]: value });
-    if (!result.success) {
-      const err = result.error.issues.find((e: ZodIssue) => e.path[0] === field);
-      setErrors(prev => ({ ...prev, [field]: err?.message || '' }));
-    } else {
-      setErrors(prev => ({ ...prev, [field]: '' }));
-    }
-  };
+  const validateField = useCallback(
+    (field: keyof typeof initialPersonalInfo, value: string) => {
+      const currentValues = valuesRef.current;
+      const result = personalSchema.safeParse({
+        ...currentValues,
+        [field]: value,
+      });
+      if (!result.success) {
+        const err = result.error.issues.find(
+          (e: ZodIssue) => e.path[0] === field
+        );
+        setErrors(prev => ({ ...prev, [field]: err?.message || '' }));
+      } else {
+        setErrors(prev => ({ ...prev, [field]: '' }));
+      }
+    },
+    []
+  );
+
+  const validateFieldRef = useRef(validateField);
+  
+  // Initialize refs immediately (synchronously) to avoid conditional updates
+  onChangeRef.current = onChange;
+  validateFieldRef.current = validateField;
+  
+  // Update refs when values or callbacks change
+  useEffect(() => {
+    valuesRef.current = values;
+    onChangeRef.current = onChange;
+    validateFieldRef.current = validateField;
+  }, [values, onChange, validateField]);
 
   // ---------- Handlers ----------
-  const handleChange = (field: keyof typeof initialPersonalInfo) => (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value;
-    onChange({ ...values, [field]: value });
-    validateField(field, value);
-  };
-
-  const handleGenderChange = (e: SelectChangeEvent<string>) => {
-    const value = e.target.value;
-    onChange({ ...values, gender: value });
-    validateField('gender', value);
-  };
+  const handleGenderChange = useCallback(
+    (e: SelectChangeEvent<string>) => {
+      const value = e.target.value;
+      const currentValues = valuesRef.current;
+      const currentOnChange = onChangeRef.current;
+      const currentValidateField = validateFieldRef.current;
+      
+      // Only update if value actually changed
+      if (currentValues.gender === value) {
+        return;
+      }
+      
+      if (currentOnChange && currentValidateField) {
+        currentOnChange({ ...currentValues, gender: value });
+        currentValidateField('gender', value);
+      }
+    },
+    [] // Empty deps - use refs instead
+  );
 
   const handleGenderOpen = async () => {
     if (!isLoading && genders.length === 0) {
@@ -76,9 +130,22 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({
 
   // Do not auto-fetch genders in view mode; we display the name from response
 
-  const handleAvatarUpload = (url: string) => {
-    onChange({ ...values, profilePic: url });
-  };
+  const handleAvatarUpload = useCallback(
+    (url: string) => {
+      const currentValues = valuesRef.current;
+      const currentOnChange = onChangeRef.current;
+      
+      // Only update if value actually changed
+      if (currentValues.profilePic === url) {
+        return;
+      }
+      
+      if (currentOnChange) {
+        currentOnChange({ ...currentValues, profilePic: url });
+      }
+    },
+    [] // Empty deps - use refs instead
+  );
 
   const handleCancelClick = () => {
     if (onCancel) onCancel();
@@ -94,7 +161,9 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({
       setErrors({});
       onContinue();
     } else {
-      const fieldErrors: Partial<Record<keyof typeof initialPersonalInfo, string>> = {};
+      const fieldErrors: Partial<
+        Record<keyof typeof initialPersonalInfo, string>
+      > = {};
       result.error.issues.forEach(err => {
         const key = err.path[0] as keyof typeof initialPersonalInfo;
         fieldErrors[key] = err.message;
@@ -105,43 +174,107 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({
 
   const isFormValid = personalSchema.safeParse(values).success;
 
-  // ---------- Render helpers ----------
-  const renderTextField = (field: keyof typeof initialPersonalInfo, label: string, type: string = 'text') => (
-    <TextField
-      label={label}
-      placeholder={`Enter ${label}`}
-      fullWidth
-      type={type}
-      value={values[field] || ''}
-      onChange={handleChange(field)}
-      error={!!errors[field]}
-      helperText={errors[field]}
-      sx={fieldStyle}
-      disabled={mode === 'view'}
-      InputLabelProps={type === 'date' ? { shrink: true } : undefined}
-    />
-  );
+  // Create stable field-specific handlers that never change
+  // Using refs ensures handlers are stable even if onChange/validateField change
+  const fieldHandlers = useMemo(() => {
+    const handlers: Record<string, (e: React.ChangeEvent<HTMLInputElement>) => void> = {};
+    // Include all possible fields from initialPersonalInfo
+    const fields: (keyof typeof initialPersonalInfo)[] = [
+      'employeeId', 'name', 'email', 'mobile', 'emergency', 'dob', 'nationality', 
+      'bloodGroup', 'maritalStatus', 'religion', 'permanentAddress', 
+      'currentAddress', 'pincode', 'bankName', 'branchName', 'accountNo', 'ifsc'
+    ];
+    fields.forEach(field => {
+      handlers[field] = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const value = e.target.value;
+        const currentValues = valuesRef.current;
+        const currentOnChange = onChangeRef.current;
+        const currentValidateField = validateFieldRef.current;
+        
+        // Only update if value actually changed
+        if (currentValues[field] === value) {
+          return;
+        }
+        
+        // Use refs to get latest callbacks without depending on them
+        if (currentOnChange && currentValidateField) {
+          const newValues = { ...currentValues, [field]: value };
+          currentOnChange(newValues);
+          currentValidateField(field, value);
+        }
+      };
+    });
+    return handlers;
+    // Empty deps - handlers are created once and never change
+    // They use refs to access latest callbacks
+  }, []);
 
-  const renderSelectField = (field: keyof typeof initialPersonalInfo, label: string, options: string[]) => (
-    <TextField
-      label={label}
-      select
-      fullWidth
-      value={values[field] || ''}
-      onChange={handleChange(field)}
-      error={!!errors[field]}
-      helperText={errors[field]}
-      sx={fieldStyle}
-      disabled={mode === 'view'}
-    >
-      <MenuItem value=''>Select {label}</MenuItem>
-      {options.map(opt => (
-        <MenuItem key={opt} value={opt}>
-          {opt}
-        </MenuItem>
-      ))}
-    </TextField>
-  );
+  // ---------- Render helpers ----------
+  // Render function - handlers are stable, so onChange won't cause re-renders
+  const renderTextField = (
+    field: keyof typeof initialPersonalInfo,
+    label: string,
+    type: string = 'text'
+  ) => {
+    const handler = fieldHandlers[field];
+    const fieldValue = values[field] || '';
+    // Debug log for specific fields - log every render to see if values are updating
+    if (field === 'name' || field === 'employeeId' || field === 'mobile') {
+      console.log(`🔍 renderTextField ${field}:`, { 
+        fieldValue, 
+        hasValue: !!fieldValue,
+        type: typeof fieldValue,
+        valuesObject: values,
+        mode
+      });
+    }
+    return (
+      <TextField
+        key={`${field}-${fieldValue || 'empty'}-${mode}`}
+        label={label}
+        placeholder={`Enter ${label}`}
+        fullWidth
+        type={type}
+        value={String(fieldValue)}
+        onChange={handler}
+        error={!!errors[field]}
+        helperText={errors[field]}
+        sx={fieldStyle}
+        disabled={mode === 'view'}
+        InputLabelProps={type === 'date' ? { shrink: true } : undefined}
+      />
+    );
+  };
+
+  // Render function - handlers are stable, so onChange won't cause re-renders
+  const renderSelectField = (
+    field: keyof typeof initialPersonalInfo,
+    label: string,
+    options: string[]
+  ) => {
+    const handler = fieldHandlers[field];
+    return (
+      <TextField
+        key={field}
+        label={label}
+        select
+        fullWidth
+        value={values[field] || ''}
+        onChange={handler}
+        error={!!errors[field]}
+        helperText={errors[field]}
+        sx={fieldStyle}
+        disabled={mode === 'view'}
+      >
+        <MenuItem value=''>Select {label}</MenuItem>
+        {options.map(opt => (
+          <MenuItem key={opt} value={opt}>
+            {opt}
+          </MenuItem>
+        ))}
+      </TextField>
+    );
+  };
 
   const renderGenderField = () => {
     if (mode === 'view') {
@@ -158,7 +291,9 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({
     }
     return (
       <FormControl fullWidth sx={fieldStyle}>
-        <InputLabel id='gender-label' sx={{ fontSize: '0.85rem', top: '-2px' }}>Gender</InputLabel>
+        <InputLabel id='gender-label' sx={{ fontSize: '0.85rem', top: '-2px' }}>
+          Gender
+        </InputLabel>
         <Select
           labelId='gender-label'
           value={values.gender || ''}
@@ -168,9 +303,15 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({
           sx={{
             height: 44,
             fontSize: '0.85rem',
-            '& .MuiSelect-select': { display: 'flex', alignItems: 'center', paddingX: 1.2 },
+            '& .MuiSelect-select': {
+              display: 'flex',
+              alignItems: 'center',
+              paddingX: 1.2,
+            },
             '& .MuiOutlinedInput-notchedOutline': { borderColor: '#e0e0e0' },
-            '&.Mui-focused .MuiOutlinedInput-notchedOutline': { borderColor: '#1e1a55' },
+            '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+              borderColor: '#1e1a55',
+            },
           }}
         >
           <MenuItem value=''>Select Gender</MenuItem>
@@ -180,21 +321,46 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({
             </MenuItem>
           ) : (
             genders.map(g => (
-              <MenuItem key={g.id} value={String(g.id)}>{g.name}</MenuItem>
+              <MenuItem key={g.id} value={String(g.id)}>
+                {g.name}
+              </MenuItem>
             ))
           )}
         </Select>
-        {errors.gender && <Typography variant='caption' color='error' sx={{ mt: 0.5 }}>{errors.gender}</Typography>}
+        {errors.gender && (
+          <Typography variant='caption' color='error' sx={{ mt: 0.5 }}>
+            {errors.gender}
+          </Typography>
+        )}
       </FormControl>
     );
   };
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', maxWidth: 1200, margin: '0 auto', paddingBottom: 2 }}>
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        maxWidth: 1200,
+        margin: '0 auto',
+        paddingBottom: 2,
+      }}
+    >
       {/* Profile Avatar */}
-      <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 3, mb: 4, flexWrap: isMobile ? 'wrap' : 'nowrap' }}>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'flex-start',
+          gap: 3,
+          mb: 4,
+          flexWrap: isMobile ? 'wrap' : 'nowrap',
+        }}
+      >
         <Box sx={{ width: 120, height: 120 }}>
-          <AvatarUploader onUpload={handleAvatarUpload} initialUrl={values.profilePic} />
+          <AvatarUploader
+            onUpload={handleAvatarUpload}
+            initialUrl={values.profilePic}
+          />
         </Box>
       </Box>
 
@@ -206,8 +372,17 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({
           {renderGenderField()}
           {renderTextField('dob', 'Date of Birth', 'date')}
           {renderSelectField('nationality', 'Nationality', ['Indian', 'Other'])}
-          {renderSelectField('bloodGroup', 'Blood Group', ['O+', 'A+', 'B+', 'AB+', 'O-'])}
-          {renderSelectField('maritalStatus', 'Marital Status', ['Single', 'Married'])}
+          {renderSelectField('bloodGroup', 'Blood Group', [
+            'O+',
+            'A+',
+            'B+',
+            'AB+',
+            'O-',
+          ])}
+          {renderSelectField('maritalStatus', 'Marital Status', [
+            'Single',
+            'Married',
+          ])}
           {renderTextField('religion', 'Religion')}
         </ResponsiveGrid>
       </Section>
@@ -235,7 +410,15 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({
       </Section>
 
       {/* Action Buttons */}
-      <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2, mt: 5, flexWrap: isMobile ? 'wrap' : 'nowrap' }}>
+      <Box
+        sx={{
+          display: 'flex',
+          justifyContent: 'flex-end',
+          gap: 2,
+          mt: 5,
+          flexWrap: isMobile ? 'wrap' : 'nowrap',
+        }}
+      >
         {mode !== 'view' && (
           <>
             <Button
@@ -275,19 +458,33 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({
 export default PersonalInfoForm;
 
 // ---------- Helper Components ----------
-const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
+const Section = ({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) => (
   <Box sx={{ mt: 4 }}>
-    <Typography variant='subtitle1' fontWeight={700} mb={2}>{title}</Typography>
+    <Typography variant='subtitle1' fontWeight={700} mb={2}>
+      {title}
+    </Typography>
     {children}
   </Box>
 );
 
 const ResponsiveGrid = ({ children }: { children: React.ReactNode }) => (
-  <Box sx={{
-    display: 'grid',
-    gap: 2.5,
-    gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' },
-  }}>
+  <Box
+    sx={{
+      display: 'grid',
+      gap: 2.5,
+      gridTemplateColumns: {
+        xs: '1fr',
+        sm: 'repeat(2, 1fr)',
+        md: 'repeat(3, 1fr)',
+      },
+    }}
+  >
     {children}
   </Box>
 );
@@ -295,9 +492,18 @@ const ResponsiveGrid = ({ children }: { children: React.ReactNode }) => (
 // ---------- Field Styles ----------
 const fieldStyle = {
   borderRadius: 1,
-  '& .MuiInputBase-root': { backgroundColor: '#f5f5f5', height: 44, paddingX: 1.2, fontSize: '0.85rem' },
+  '& .MuiInputBase-root': {
+    backgroundColor: '#f5f5f5',
+    height: 44,
+    paddingX: 1.2,
+    fontSize: '0.85rem',
+  },
   '& .MuiOutlinedInput-notchedOutline': { borderColor: '#e0e0e0' },
   '& .Mui-focused .MuiOutlinedInput-notchedOutline': { borderColor: '#1e1a55' },
   '& .MuiInputLabel-root': { fontSize: '0.85rem', color: '#7c7c7cff' },
-  '& .MuiFormHelperText-root': { fontSize: '0.75rem', color: '#d32f2f', marginTop: '4px' },
+  '& .MuiFormHelperText-root': {
+    fontSize: '0.75rem',
+    color: '#d32f2f',
+    marginTop: '4px',
+  },
 };
