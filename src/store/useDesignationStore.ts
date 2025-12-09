@@ -1,7 +1,6 @@
 // src/store/designationStore.ts
 import { toast } from 'react-toastify';
 import { create } from 'zustand';
-import { persist, createJSONStorage } from 'zustand/middleware';
 
 import { API_ENDPOINTS } from '../constants/api';
 import { apiService } from '../services/api';
@@ -26,9 +25,7 @@ interface DesignationState {
   ) => Promise<boolean>;
 }
 
-export const useDesignationStore = create<DesignationState>()(
-  persist(
-    set => ({
+export const useDesignationStore = create<DesignationState>(set => ({
       designations: [],
       isLoading: false,
 
@@ -139,10 +136,5 @@ export const useDesignationStore = create<DesignationState>()(
           set({ isLoading: false });
         }
       },
-    }),
-    {
-      name: 'designation-storage',
-      storage: createJSONStorage(() => localStorage),
-    }
-  )
+    })
 );

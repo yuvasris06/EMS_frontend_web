@@ -1,0 +1,91 @@
+.orgchart {
+  padding-inline-start: 0;
+  margin: 0;
+  display: flex;
+  justify-content: center;
+
+  --line-height: 32px;
+  --line-width: 2px;
+  --line-color: #6b7280;
+  --line-border-radius: 6px;
+  --line-style: solid;
+  --node-padding: 10px;
+
+  --tree-line-height: var(--line-height);
+  --tree-line-width: var(--line-width);
+  --tree-line-color: var(--line-color);
+  --tree-line-border-radius: var(--line-border-radius);
+  --tree-node-line-style: var(--line-style);
+  --tree-node-padding: var(--node-padding);
+  font-family: 'Inter', sans-serif;
+}
+
+.orgchart ul {
+  padding-inline-start: 0;
+  margin: 0;
+  display: flex;
+  justify-content: center;
+  padding-top: var(--tree-line-height);
+  position: relative;
+}
+
+.orgchart li {
+  list-style-type: none;
+  text-align: center;
+  position: relative;
+  padding: var(--tree-line-height) var(--tree-node-padding) 0 var(--tree-node-padding);
+  display: inline-block;
+  vertical-align: top;
+}
+
+.orgchart li::before,
+.orgchart li::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: var(--tree-line-height);
+  border-top: var(--tree-line-width) var(--tree-node-line-style) var(--tree-line-color);
+}
+
+.orgchart li::before {
+  right: 50%;
+}
+
+.orgchart li::after {
+  left: 50%;
+  border-left: var(--tree-line-width) var(--tree-node-line-style) var(--tree-line-color);
+}
+
+.orgchart li:only-of-type::before,
+.orgchart li:only-of-type::after {
+  display: none;
+}
+
+.orgchart li:only-of-type {
+  padding-top: 0;
+}
+
+.orgchart li:first-of-type::before {
+  border: none;
+}
+
+.orgchart li:last-of-type::after {
+  border: none;
+}
+
+.orgchart li > ul::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: var(--tree-line-height);
+  border-left: var(--tree-line-width) var(--tree-node-line-style) var(--tree-line-color);
+}
+
+.orgchart-container {
+  display: flex;
+  justify-content: center;
+  padding: 24px 0;
+}
+

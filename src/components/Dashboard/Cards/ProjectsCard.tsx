@@ -13,7 +13,7 @@ import {
   Stack,
 } from '@mui/material';
 
-import { projects } from '../../../constants/mockProjects';
+import { projects, Project } from '../../../constants/mockProjects';
 import useResponsiveFont from '../../../hooks/useResponsiveFont';
 
 const ProjectsCard = () => {
@@ -164,7 +164,7 @@ const ProjectsCard = () => {
                         fontWeight: 600,
                         fontFamily: 'Noto Sans',
                         color:
-                          project.status === 'Done' ? '#009a34' : '#d60000',
+                          project.status === 'Completed' ? '#009a34' : '#d60000',
                       }}
                     >
                       {project.status}
