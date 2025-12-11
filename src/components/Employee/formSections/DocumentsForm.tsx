@@ -12,7 +12,7 @@ interface DocumentFormProps {
   mode?: 'create' | 'edit' | 'view';
 }
 
-const DocumentForm: React.FC<DocumentFormProps> = ({ values, onChange, onBack, onContinue, mode = 'create' }) => {
+const DocumentForm: React.FC<DocumentFormProps> = React.memo(({ values, onChange, onBack, onContinue, mode = 'create' }) => {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -108,6 +108,8 @@ const DocumentForm: React.FC<DocumentFormProps> = ({ values, onChange, onBack, o
       </Box>
     </Box>
   );
-};
+});
+
+DocumentForm.displayName = 'DocumentForm';
 
 export default DocumentForm;

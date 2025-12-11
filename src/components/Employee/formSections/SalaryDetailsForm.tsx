@@ -34,7 +34,7 @@ interface SalaryInfoFormProps {
   mode?: 'create' | 'edit' | 'view';
 }
 
-const SalaryInfoForm: React.FC<SalaryInfoFormProps> = ({
+const SalaryInfoForm: React.FC<SalaryInfoFormProps> = React.memo(({
   values = initialSalaryInfo, // ✅ ensures default initialization
   onChange,
   onContinue,
@@ -65,7 +65,7 @@ const SalaryInfoForm: React.FC<SalaryInfoFormProps> = ({
   useEffect(() => {
     if (!hasInitializedRef.current) {
       hasInitializedRef.current = true;
-      onChange({ ...initialSalaryInfo, ...values });
+    onChange({ ...initialSalaryInfo, ...values });
     }
   }, []); // Empty deps - only run once
 
@@ -666,7 +666,7 @@ const SalaryInfoForm: React.FC<SalaryInfoFormProps> = ({
       </Dialog>
     </Box>
   );
-};
+});
 
 const fieldStyle = {
   borderRadius: 1,
@@ -690,5 +690,7 @@ const fieldStyle = {
     color: '#d32f2f',
   },
 };
+
+SalaryInfoForm.displayName = 'SalaryInfoForm';
 
 export default SalaryInfoForm;

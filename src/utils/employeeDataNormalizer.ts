@@ -78,116 +78,133 @@ export type NormalizedEmployeeData = {
  * Normalize employee data from backend to frontend format
  */
 export function normalizeEmployeeData(
-  data: BackendEmployeeResponse,
+  data: BackendEmployeeResponse | any,
   mode: 'create' | 'edit' | 'view'
 ): NormalizedEmployeeData {
-  console.log('🔄 Normalizing employee data...', { mode, data });
-  const hasNewShape = !!(data.workInfo || data.addressInfo || data.bankDetails || data.salaryInfo);
-  console.log('📊 Has new shape:', hasNewShape);
+  // Handle case where API might wrap data in a nested structure
+  let employeeData: BackendEmployeeResponse = data;
+  if (data && typeof data === 'object') {
+    // Check if data is wrapped in a 'data' property
+    if ('data' in data && data.data && typeof data.data === 'object') {
+      employeeData = data.data;
+    }
+    // Check if it's an API response with nested structure
+    else if ('result' in data && data.result && typeof data.result === 'object') {
+      employeeData = data.result;
+    }
+    // Check if employee data is nested under employee property
+    else if ('employee' in data && data.employee && typeof data.employee === 'object') {
+      employeeData = data.employee;
+    }
+  }
+  
+  const hasNewShape = !!(employeeData.workInfo || employeeData.addressInfo || employeeData.bankDetails || employeeData.salaryInfo);
 
   // Normalize personal info
   const personalSrc = hasNewShape
     ? {
-        employeeId: data.employeeCode || data.id || '',
-        fullName: data.name || '',
-        name: data.name || '',
-        email: data.email || data.workInfo?.workEmail || '',
+        employeeId: employeeData.employeeCode ?? employeeData.id ?? '',
+        fullName: employeeData.name ?? '',
+        name: employeeData.name ?? '',
+        email: employeeData.email ?? employeeData.workInfo?.workEmail ?? '',
         gender:
-          typeof data.gender === 'object'
+          employeeData.gender !== null && typeof employeeData.gender === 'object' && 'name' in employeeData.gender
             ? mode === 'view'
-              ? data.gender?.name || ''
-              : data.gender?.id != null
-                ? String(data.gender.id)
+              ? employeeData.gender.name ?? ''
+              : employeeData.gender.id != null
+                ? String(employeeData.gender.id)
                 : ''
-            : data.gender != null
-              ? String(data.gender)
+            : employeeData.gender != null
+              ? String(employeeData.gender)
               : '',
-        dob: data.dateOfBirth || data.dob || '',
-        nationality: data.nationality || '',
-        bloodGroup: data.bloodGroup || '',
-        maritalStatus: data.maritalStatus || '',
-        religion: data.religion || '',
-        mobile: data.mobileNumber || data.mobile || '',
-        emergency: data.emergencyNumber || data.emergency || '',
-        permanentAddress: data.addressInfo?.permanent_address || '',
-        currentAddress: data.addressInfo?.current_address || '',
-        pincode: data.addressInfo?.pincode ? String(data.addressInfo.pincode) : '',
-        bankName: data.bankDetails?.bank_name || '',
-        branchName: data.bankDetails?.branch_name || '',
-        accountNo: data.bankDetails?.account_no || '',
-        ifsc: data.bankDetails?.ifsc_code || '',
-        profilePic: data.profilePic || data.profile_pic || '',
+        dob: employeeData.dateOfBirth ?? employeeData.dob ?? '',
+        nationality: employeeData.nationality ?? '',
+        bloodGroup: employeeData.bloodGroup ?? '',
+        maritalStatus: employeeData.maritalStatus ?? '',
+        religion: employeeData.religion ?? '',
+        mobile: employeeData.mobileNumber ?? employeeData.mobile ?? '',
+        emergency: employeeData.emergencyNumber ?? employeeData.emergency ?? '',
+        permanentAddress: employeeData.addressInfo?.permanent_address ?? '',
+        currentAddress: employeeData.addressInfo?.current_address ?? '',
+        pincode: employeeData.addressInfo?.pincode ? String(employeeData.addressInfo.pincode) : '',
+        bankName: employeeData.bankDetails?.bank_name ?? '',
+        branchName: employeeData.bankDetails?.branch_name ?? '',
+        accountNo: employeeData.bankDetails?.account_no ?? '',
+        ifsc: employeeData.bankDetails?.ifsc_code ?? '',
+        profilePic: employeeData.profilePic ?? employeeData.profile_pic ?? '',
       }
-    : (data.personal ?? ({} as PersonalInfo));
+    : (employeeData.personal ?? ({} as PersonalInfo));
+  
+  // Verify critical fields were extracted
+  if (hasNewShape && mode === 'view') {
+    if (!personalSrc.employeeId && employeeData.employeeCode) {
+      personalSrc.employeeId = employeeData.employeeCode;
+    }
+    if (!personalSrc.name && employeeData.name) {
+      personalSrc.name = employeeData.name;
+      personalSrc.fullName = employeeData.name;
+    }
+  }
 
   // Normalize work info
   const workSrc = hasNewShape
     ? {
         department:
-          data.workInfo?.department && typeof data.workInfo.department === 'object' && data.workInfo.department !== null
-            ? String(data.workInfo.department.id)
-            : typeof data.workInfo?.department === 'number'
-              ? String(data.workInfo.department)
-              : String(data.workInfo?.department || ''),
+          employeeData.workInfo?.department && typeof employeeData.workInfo.department === 'object' && employeeData.workInfo.department !== null
+            ? String(employeeData.workInfo.department.id)
+            : typeof employeeData.workInfo?.department === 'number'
+              ? String(employeeData.workInfo.department)
+              : String(employeeData.workInfo?.department || ''),
         designation:
-          data.workInfo?.designation && typeof data.workInfo.designation === 'object' && data.workInfo.designation !== null
-            ? String(data.workInfo.designation.id)
-            : typeof data.workInfo?.designation === 'number'
-              ? String(data.workInfo.designation)
-              : String(data.workInfo?.designation || ''),
+          employeeData.workInfo?.designation && typeof employeeData.workInfo.designation === 'object' && employeeData.workInfo.designation !== null
+            ? String(employeeData.workInfo.designation.id)
+            : typeof employeeData.workInfo?.designation === 'number'
+              ? String(employeeData.workInfo.designation)
+              : String(employeeData.workInfo?.designation || ''),
         role:
-          data.workInfo?.role && typeof data.workInfo.role === 'object' && data.workInfo.role !== null
-            ? String(data.workInfo.role.id)
-            : typeof data.workInfo?.role === 'number'
-              ? String(data.workInfo.role)
-              : String(data.workInfo?.role || ''),
+          employeeData.workInfo?.role && typeof employeeData.workInfo.role === 'object' && employeeData.workInfo.role !== null
+            ? String(employeeData.workInfo.role.id)
+            : typeof employeeData.workInfo?.role === 'number'
+              ? String(employeeData.workInfo.role)
+              : String(employeeData.workInfo?.role || ''),
         workLocation:
-          data.workInfo?.work_location ||
-          data.workInfo?.workLocation ||
-          data.workInfo?.work_type ||
+          employeeData.workInfo?.work_location ||
+          employeeData.workInfo?.workLocation ||
           '',
         shift:
-          data.workInfo?.shift && typeof data.workInfo.shift === 'object' && data.workInfo.shift !== null
-            ? String(data.workInfo.shift.id)
-            : String(data.workInfo?.shift || ''),
-        joiningDate: data.workInfo?.joining_date || data.workInfo?.joiningDate || '',
-        workType: data.workInfo?.work_type || '',
+          employeeData.workInfo?.shift && typeof employeeData.workInfo.shift === 'object' && employeeData.workInfo.shift !== null
+            ? String(employeeData.workInfo.shift.id)
+            : String(employeeData.workInfo?.shift || ''),
+        joiningDate: employeeData.workInfo?.joining_date || employeeData.workInfo?.joiningDate || '',
+        workType: employeeData.workInfo?.work_type || '',
       }
-    : (data.work ?? ({} as WorkInfo));
+    : (employeeData.work ?? ({} as WorkInfo));
   
   // Debug logging for work info normalization
-  console.log('🔧 Work info normalization:', {
-    rawDepartment: data.workInfo?.department,
-    rawDesignation: data.workInfo?.designation,
-    rawRole: data.workInfo?.role,
-    normalizedDepartment: workSrc.department,
-    normalizedDesignation: workSrc.designation,
-    normalizedRole: workSrc.role,
-  });
 
   // Normalize salary info
   const salarySrc = hasNewShape
     ? {
-        paymentCycle: data.salaryInfo?.payment_cycle || '',
-        basicSalary: data.salaryInfo?.basic_salary ? String(data.salaryInfo.basic_salary) : '',
+        paymentCycle: employeeData.salaryInfo?.payment_cycle || '',
+        basicSalary: employeeData.salaryInfo?.basic_salary ? String(employeeData.salaryInfo.basic_salary) : '',
         probationStart: '',
-        probationEnd: data.salaryInfo?.probation_period || '',
-        hra: data.salaryInfo?.hra ? String(data.salaryInfo.hra) : '',
-        allowances: (data.allowances || []).map(a => ({
+        probationEnd: employeeData.salaryInfo?.probation_period || '',
+        hra: employeeData.salaryInfo?.hra ? String(employeeData.salaryInfo.hra) : '',
+        allowances: (employeeData.allowances || []).map(a => ({
           name: a.allowance_name || '',
           amount: String(a.allowance_amount ?? ''),
           description: a.allowance_description ?? '',
         })),
       }
-    : (data.salary ?? ({} as SalaryInfo));
+    : (employeeData.salary ?? ({} as SalaryInfo));
 
   // Normalize documents
   const documentsSrc = hasNewShape
-    ? Array.isArray(data.documents)
-      ? data.documents
+    ? Array.isArray(employeeData.documents)
+      ? employeeData.documents
       : []
-    : Array.isArray(data.documents)
-      ? data.documents
+    : Array.isArray(employeeData.documents)
+      ? employeeData.documents
       : [];
 
   const normalizedDocuments: DocumentInfo[] = documentsSrc.map(doc => ({
@@ -197,26 +214,26 @@ export function normalizeEmployeeData(
 
   const normalized = {
     personal: {
-      employeeId: personalSrc.employeeId || data.id || '',
-      fullName: personalSrc.fullName || personalSrc.name || data.name || '',
-      name: personalSrc.name || personalSrc.fullName || data.name || '',
-      email: personalSrc.email || data.email || data.workEmail || '',
-      gender: personalSrc.gender || '',
-      dob: personalSrc.dob || '',
-      nationality: personalSrc.nationality || '',
-      bloodGroup: personalSrc.bloodGroup || '',
-      maritalStatus: personalSrc.maritalStatus || '',
-      religion: personalSrc.religion || '',
-      mobile: personalSrc.mobile || data.mobileNumber || data.mobile || '',
-      emergency: personalSrc.emergency || '',
-      permanentAddress: personalSrc.permanentAddress || '',
-      currentAddress: personalSrc.currentAddress || '',
-      pincode: personalSrc.pincode || '',
-      bankName: personalSrc.bankName || '',
-      branchName: personalSrc.branchName || '',
-      accountNo: personalSrc.accountNo || '',
-      ifsc: personalSrc.ifsc || '',
-      profilePic: personalSrc.profilePic || data.profile_pic || '',
+      employeeId: personalSrc.employeeId ?? employeeData.employeeCode ?? employeeData.id ?? '',
+      fullName: personalSrc.fullName ?? personalSrc.name ?? employeeData.name ?? '',
+      name: personalSrc.name ?? personalSrc.fullName ?? employeeData.name ?? '',
+      email: personalSrc.email ?? employeeData.email ?? employeeData.workEmail ?? '',
+      gender: personalSrc.gender ?? '',
+      dob: personalSrc.dob ?? '',
+      nationality: personalSrc.nationality ?? '',
+      bloodGroup: personalSrc.bloodGroup ?? '',
+      maritalStatus: personalSrc.maritalStatus ?? '',
+      religion: personalSrc.religion ?? '',
+      mobile: personalSrc.mobile ?? employeeData.mobileNumber ?? employeeData.mobile ?? '',
+      emergency: personalSrc.emergency ?? employeeData.emergencyNumber ?? '',
+      permanentAddress: personalSrc.permanentAddress ?? '',
+      currentAddress: personalSrc.currentAddress ?? '',
+      pincode: personalSrc.pincode ?? '',
+      bankName: personalSrc.bankName ?? '',
+      branchName: personalSrc.branchName ?? '',
+      accountNo: personalSrc.accountNo ?? '',
+      ifsc: personalSrc.ifsc ?? '',
+      profilePic: personalSrc.profilePic ?? employeeData.profile_pic ?? '',
     },
     work: {
       department: String(workSrc.department || ''),
@@ -243,27 +260,6 @@ export function normalizeEmployeeData(
     documents: normalizedDocuments,
   };
   
-  console.log('✅ Normalized employee data - DETAILED:', {
-    personal: {
-      employeeId: normalized.personal.employeeId,
-      name: normalized.personal.name,
-      fullName: normalized.personal.fullName,
-      email: normalized.personal.email,
-      mobile: normalized.personal.mobile,
-      gender: normalized.personal.gender,
-      dob: normalized.personal.dob,
-      nationality: normalized.personal.nationality,
-      bloodGroup: normalized.personal.bloodGroup,
-      maritalStatus: normalized.personal.maritalStatus,
-      religion: normalized.personal.religion,
-    },
-    work: {
-      department: normalized.work.department,
-      designation: normalized.work.designation,
-      role: normalized.work.role,
-    },
-    documentsCount: normalized.documents.length,
-  });
   
   return normalized;
 }

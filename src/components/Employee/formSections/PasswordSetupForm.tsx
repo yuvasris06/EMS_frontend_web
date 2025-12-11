@@ -29,7 +29,7 @@ interface PasswordSetupProps {
   mode?: 'create' | 'edit' | 'view';
 }
 
-const PasswordSetup: React.FC<PasswordSetupProps> = ({
+const PasswordSetup: React.FC<PasswordSetupProps> = React.memo(({
   values,
   onChange,
   onBack,
@@ -464,6 +464,8 @@ const PasswordSetup: React.FC<PasswordSetupProps> = ({
       </Box>
     </Box>
   );
-};
+});
+
+PasswordSetup.displayName = 'PasswordSetup';
 
 export default PasswordSetup;

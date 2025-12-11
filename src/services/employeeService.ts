@@ -118,7 +118,7 @@ export type CreateEmployeePayload = {
     updatedBy?: string;
   }[];
   documents: {
-    metaData: any;
+    metaData: Record<string, unknown>;
     documentUrl: string;
     updatedBy?: string;
   }[];
@@ -265,7 +265,7 @@ export interface BackendEmployeeResponse {
   salary?: SalaryInfo;
 }
 
-export async function getEmployeeById(id: string): Promise<BackendEmployeeResponse> {
+export async function getEmployeeById(id: string, signal?: AbortSignal): Promise<BackendEmployeeResponse> {
   const token = localStorage.getItem(AUTH_CONFIG.TOKEN_KEY);
   const workspaceId = localStorage.getItem('workspaceId') ?? '';
   const headers = {
@@ -275,22 +275,20 @@ export async function getEmployeeById(id: string): Promise<BackendEmployeeRespon
 
   try {
     const url = API_ENDPOINTS.EMPLOYEES.VIEW(id);
-    console.log('🔄 Calling view employee API...', { url, id, hasToken: !!headers.Authorization, workspaceId: headers['x-workspace-id'] });
     
-    const { data, success, message } = await apiService.get<BackendEmployeeResponse>(url, { headers });
-    
-    console.log('✅ View employee API response:', { success, message, hasData: !!data });
+    const { data, success, message } = await apiService.get<BackendEmployeeResponse>(url, { headers, signal });
     
     if (!success || !data) {
       const errorMsg = message || 'Failed to fetch employee';
-      console.error('❌ View employee API failed:', errorMsg);
       throw new Error(errorMsg);
     }
     
-    console.log('✅ Employee data retrieved successfully');
     return data;
   } catch (err) {
-    console.error('❌ Failed to fetch employee:', err);
+    // Don't log or throw error if request was aborted (intentional cancellation)
+    if (err instanceof Error && err.name === 'AbortError') {
+      throw err; // Re-throw so caller can handle it
+    }
     if (err instanceof Error) {
       throw err;
     }
@@ -319,10 +317,9 @@ export async function fetchGenders(): Promise<Gender[]> {
       }
     );
 
-    console.log('✅ Raw Genders API response:', response.data);
     return response?.data?.masterGenders || [];
-  } catch (error: any) {
-    console.error('❌ Failed to fetch genders:', error?.response || error);
+  } catch (error) {
+    // Silently return empty array on error
     return [];
   }
 }
@@ -336,7 +333,6 @@ export async function fetchDepartments(): Promise<Department[]> {
     );
     return data.departments ?? [];
   } catch (error) {
-    console.error("❌ Department error:", error);
     return [];
   }
 }
@@ -349,7 +345,6 @@ export async function fetchDesignations(): Promise<Designation[]> {
     );
     return data.designations ?? [];
   } catch (error) {
-    console.error("❌ Designation error:", error);
     return [];
   }
 }
@@ -370,15 +365,14 @@ export const fetchShifts = async (): Promise<Shift[]> => {
       }
     );
 
-    console.log("Raw Shift API response:", response.data);
 
     if (response.success && response.data?.workspaceShifts) {
       return response.data.workspaceShifts;
     }
 
     return [];
-  } catch (error: any) {
-    console.error(" Failed to fetch shifts:", error?.response || error);
+  } catch (error) {
+    // Silently return empty array on error
     return [];
   }
 };
@@ -405,11 +399,8 @@ export async function uploadFile(file: File): Promise<UploadResponse> {
       }
     );
 
-    console.log("UPLOAD RESPONSE:", response.data);
-
     return response.data; // return full object
   } catch (error) {
-    console.error("❌ File upload failed:", error);
     throw error;
   }
 }
@@ -430,11 +421,9 @@ export async function fetchRoles(): Promise<Role[]> {
       }
     );
 
-    console.log("ROLE API RESPONSE:", response.data);
-
     return response.data.masterUserRoles ?? [];
-  } catch (error: any) {
-    console.error("❌ Failed to fetch roles:", error?.response || error);
+  } catch (error) {
+    // Silently return empty array on error
     return [];
   }
 }
@@ -458,18 +447,24 @@ interface CreateEmployeeResponse {
   id?: string;
 }
 
+interface PartialUpdateEmployeeResponse {
+  success: boolean;
+  message?: string;
+  data?: {
+    employeeId?: string;
+    id?: string;
+  };
+  meta?: {
+    message?: string;
+  };
+}
+
 export async function createEmployee(
   data: CreateEmployeePayload
 ): Promise<{ success: boolean; message?: string; employeeId?: string }> {
   try {
     const token = localStorage.getItem(AUTH_CONFIG.TOKEN_KEY);
     const workspaceId = localStorage.getItem('workspaceId') ?? '';
-
-    console.log('🔄 Calling create employee API...', { 
-      endpoint: API_ENDPOINTS.EMPLOYEES.CREATE,
-      workspaceId,
-      hasToken: !!token 
-    });
 
     const { success, message, data: respData } = await apiService.post<CreateEmployeeResponse>(
       API_ENDPOINTS.EMPLOYEES.CREATE,
@@ -482,31 +477,54 @@ export async function createEmployee(
       }
     );
 
-    console.log('✅ Create employee API response:', { success, message, respData });
-
+    // Check if backend returned an error response (even with 200 status)
+    interface ErrorResponse {
+      isError?: boolean;
+      message?: string;
+      error?: { message?: string };
+      meta?: { message?: string };
+    }
+    const errorResp = respData as CreateEmployeeResponse & ErrorResponse;
+    const isError = errorResp?.isError === true;
     const serverMessage =
       message ||
       respData?.message ||
-      respData?.meta?.message;
+      respData?.meta?.message ||
+      errorResp?.error?.message ||
+      errorResp?.message;
     const createdId =
       respData?.employeeId ||
       respData?.id ||
       respData?.data?.id ||
       respData?.data?.employeeId;
     
-    if (!success) {
-      console.error('❌ Create employee failed:', serverMessage);
-    } else {
-      console.log('✅ Employee created successfully with ID:', createdId);
+    // If backend returned an error or API call failed
+    if (!success || isError) {
+      // Provide more helpful error messages for common database errors
+      let userFriendlyMessage = serverMessage || 'Failed to create employee';
+      if (userFriendlyMessage.includes('transaction is aborted')) {
+        userFriendlyMessage = 'Database error: A database transaction failed. Please check that all required fields are filled correctly and all selected options (department, designation, role, etc.) are valid, then try again.';
+      } else if (userFriendlyMessage.includes('violates foreign key constraint')) {
+        userFriendlyMessage = 'Invalid reference: Please ensure all selected options (department, designation, role, shift, etc.) are valid and exist in the system.';
+      } else if (userFriendlyMessage.includes('duplicate key value') || userFriendlyMessage.includes('unique constraint')) {
+        userFriendlyMessage = 'Duplicate entry: An employee with this employee code or email already exists. Please use a different code or email.';
+      } else if (userFriendlyMessage.includes('not null constraint')) {
+        userFriendlyMessage = 'Missing required field: Please ensure all required fields are filled.';
+      }
+      
+      return { success: false, message: userFriendlyMessage, employeeId: undefined };
     }
     
     return { success, message: serverMessage, employeeId: createdId };
   } catch (error) {
-    console.error('❌ Error creating employee:', error);
     if (error instanceof Error) {
+      // Check for network errors
+      if (error.message.includes('Network Error') || error.message.includes('Failed to fetch')) {
+        return { success: false, message: 'Network error: Please check your internet connection and try again.' };
+      }
       return { success: false, message: error.message };
     }
-    return { success: false, message: 'Request failed' };
+    return { success: false, message: 'Request failed. Please try again.' };
   }
 }
 
@@ -523,7 +541,6 @@ export async function updateEmployee(
     );
     return success;
   } catch (error) {
-    console.error('Error updating employee:', error);
     return false;
   }
 }
@@ -575,7 +592,7 @@ export type PartialUpdateEmployeePayload = {
     allowanceDescription?: string;
   }[];
   documents?: {
-    metaData: any;
+    metaData: Record<string, unknown>;
     documentUrl: string;
   }[];
   password?: string;
@@ -588,6 +605,7 @@ export async function updateEmployeePartial(
   try {
     const token = localStorage.getItem(AUTH_CONFIG.TOKEN_KEY);
     const workspaceId = localStorage.getItem('workspaceId') ?? '';
+    
     const { success, message, data: resp } = await apiService.put(
       API_ENDPOINTS.EMPLOYEES.UPDATE(id),
       data,
@@ -598,10 +616,60 @@ export async function updateEmployeePartial(
         },
       }
     );
-    return { success, message: message || (resp as any)?.message };
+    
+    // Check if backend returned an error response (even with 200 status)
+    interface ErrorResponse {
+      isError?: boolean;
+      message?: string;
+      error?: { message?: string };
+      meta?: { message?: string };
+    }
+    const errorResp = resp as PartialUpdateEmployeeResponse & ErrorResponse;
+    const isError = errorResp?.isError === true;
+    const serverMessage =
+      message ||
+      errorResp?.message ||
+      errorResp?.meta?.message ||
+      errorResp?.error?.message;
+    
+    // If backend returned an error or API call failed
+    if (!success || isError) {
+      // Log the full error for debugging
+      console.error('Update employee error:', {
+        success,
+        isError,
+        serverMessage,
+        response: resp,
+        payload: data,
+      });
+      
+      // Provide more helpful error messages for common database errors
+      let userFriendlyMessage = serverMessage || 'Failed to update employee';
+      if (userFriendlyMessage.includes('transaction is aborted')) {
+        userFriendlyMessage = 'Database error: A database transaction failed. Please check that all required fields are filled correctly and all selected options (department, designation, role, etc.) are valid, then try again.';
+      } else if (userFriendlyMessage.includes('violates foreign key constraint')) {
+        userFriendlyMessage = 'Invalid reference: Please ensure all selected options (department, designation, role, shift, etc.) are valid and exist in the system.';
+      } else if (userFriendlyMessage.includes('duplicate key value') || userFriendlyMessage.includes('unique constraint')) {
+        userFriendlyMessage = 'Duplicate entry: An employee with this employee code or email already exists. Please use a different code or email.';
+      } else if (userFriendlyMessage.includes('not null constraint')) {
+        userFriendlyMessage = 'Missing required field: Please ensure all required fields are filled.';
+      } else if (userFriendlyMessage.includes('Employee update failed')) {
+        userFriendlyMessage = 'Update failed: Please check that all fields are valid and try again. If the problem persists, check the browser console for details.';
+      }
+      
+      return { success: false, message: userFriendlyMessage };
+    }
+    
+    return { success: true, message: serverMessage };
   } catch (error) {
-    console.error('Error updating employee (partial):', error);
-    return { success: false, message: 'Request failed' };
+    if (error instanceof Error) {
+      // Check for network errors
+      if (error.message.includes('Network Error') || error.message.includes('Failed to fetch')) {
+        return { success: false, message: 'Network error: Please check your internet connection and try again.' };
+      }
+      return { success: false, message: error.message };
+    }
+    return { success: false, message: 'Request failed. Please try again.' };
   }
 }
 export async function deleteEmployee(id: string): Promise<boolean> {
@@ -621,7 +689,6 @@ export async function deleteEmployee(id: string): Promise<boolean> {
     );
     return success || false;
   } catch (error) {
-    console.error('Error deleting employee:', error);
     return false;
   }
 }
@@ -667,17 +734,14 @@ export async function fetchEmployees(
     // Check if the API call was successful
     if (!response.success) {
       const errorMessage = response.message || 'Failed to fetch employees';
-      console.error('API error:', errorMessage);
       throw new Error(errorMessage);
     }
     
     return response.data ?? [];
-  } catch (error: any) {
-    if (error.name === 'AbortError' || error.code === 'ERR_CANCELED') {
-      console.log('Employee list request was cancelled');
+  } catch (error) {
+    if (error instanceof Error && (error.name === 'AbortError' || (error as { code?: string }).code === 'ERR_CANCELED')) {
       throw error; // Re-throw abort errors so caller knows it was cancelled
     }
-    console.error('Error fetching employees:', error);
     throw error; // Re-throw to allow proper error handling in component
   }
 }

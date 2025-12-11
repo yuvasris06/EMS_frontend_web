@@ -29,7 +29,7 @@ interface WorkInfoFormProps {
   mode?: 'create' | 'edit' | 'view';
 }
 
-const WorkInfoForm: React.FC<WorkInfoFormProps> = ({
+const WorkInfoFormComponent: React.FC<WorkInfoFormProps> = ({
   values,
   onChange,
   onBack,
@@ -48,58 +48,167 @@ const WorkInfoForm: React.FC<WorkInfoFormProps> = ({
   const {
     departments,
     designations,
+    masterDepartments,
+    masterDesignations,
     isLoadingDepartments: loadingDepartments,
     isLoadingDesignations: loadingDesignations,
     fetchWorkspaceDepartments,
     fetchWorkspaceDesignations,
+    fetchMasterDepartments,
+    fetchMasterDesignations,
+    getAllDepartments,
+    getAllDesignations,
   } = useWorkspaceMasterStore();
+  
+  // Memoize merged options to prevent unnecessary recalculations
+  // Include both workspace and master data in dependencies
+  const allDepartments = React.useMemo(
+    () => getAllDepartments(),
+    [departments.length, masterDepartments.length, getAllDepartments]
+  );
+  const allDesignations = React.useMemo(
+    () => getAllDesignations(),
+    [designations.length, masterDesignations.length, getAllDesignations]
+  );
 
   // Use ref to store latest values to avoid dependency on values in callbacks
   const valuesRef = useRef(values);
   useEffect(() => {
     valuesRef.current = values;
-    // Debug logging for work info values
-    console.log('📋 WorkInfoForm received values:', {
-      mode,
-      department: values.department,
-      designation: values.designation,
-      role: values.role,
-      workLocation: values.workLocation,
-      joiningDate: values.joiningDate,
-      workType: values.workType,
-    });
-  }, [values, mode]);
+  }, [values]);
+
+  // Refs to track fetch attempts and prevent infinite loops
+  const fetchAttemptsRef = useRef({ department: false, designation: false });
+  const lastDepartmentValueRef = useRef<string>('');
+  const lastDesignationValueRef = useRef<string>('');
+  const lastAllDepartmentsLengthRef = useRef<number>(0);
+  const lastAllDesignationsLengthRef = useRef<number>(0);
 
   // Fetch departments and designations on mount, especially in view mode
   // This ensures the dropdowns have options to match against the values
   useEffect(() => {
     if (mode === 'view' || mode === 'edit') {
-      // In view/edit mode, always fetch options if we have values but options are empty
-      // This ensures the dropdowns can display the correct names
+      // Reset fetch attempts when values change
+      if (values.department !== lastDepartmentValueRef.current) {
+        fetchAttemptsRef.current.department = false;
+        lastDepartmentValueRef.current = values.department || '';
+      }
+      if (values.designation !== lastDesignationValueRef.current) {
+        fetchAttemptsRef.current.designation = false;
+        lastDesignationValueRef.current = values.designation || '';
+      }
+
+      // Fetch departments if value exists but not in merged options
       if (values.department) {
-        const hasDepartment = departments.some(d => String(d.id) === String(values.department));
-        if (!hasDepartment && !loadingDepartments) {
-          console.log('🔄 Fetching departments for view/edit mode (value exists but not in options)...', {
-            departmentValue: values.department,
-            departmentsCount: departments.length,
-            departmentIds: departments.map(d => d.id)
-          });
-          fetchWorkspaceDepartments({ force: true });
+        // Get latest merged data (not memoized value, which might be stale)
+        const currentAllDepartments = getAllDepartments();
+        // Check in merged data (workspace + master)
+        const hasDepartment = currentAllDepartments.some(d => String(d.id) === String(values.department));
+        // Only fetch if:
+        // 1. Value not found in merged data
+        // 2. Not currently loading
+        // 3. Haven't already attempted to fetch for this value
+        // 4. The merged data length hasn't changed (to prevent re-triggering after fetch)
+        const lengthChanged = currentAllDepartments.length !== lastAllDepartmentsLengthRef.current;
+        const shouldFetch = !hasDepartment && !loadingDepartments && !fetchAttemptsRef.current.department && !lengthChanged;
+        
+        if (shouldFetch) {
+          lastAllDepartmentsLengthRef.current = currentAllDepartments.length;
+          fetchAttemptsRef.current.department = true;
+          
+          // Fetch from workspace first, then check if value is found
+          fetchWorkspaceDepartments({ force: true })
+            .then(async () => {
+              // Update length ref after fetch
+              const updatedAllDepartments = getAllDepartments();
+              lastAllDepartmentsLengthRef.current = updatedAllDepartments.length;
+              
+              // Check again after fetch using merged data
+              const foundAfterFetch = updatedAllDepartments.some(d => String(d.id) === String(values.department));
+              if (!foundAfterFetch) {
+                // Fetch from master data and merge
+                try {
+                  await fetchMasterDepartments();
+                  const finalAllDepartments = getAllDepartments();
+                  lastAllDepartmentsLengthRef.current = finalAllDepartments.length;
+                } catch (err) {
+                  // Silently handle error - will retry on next render if needed
+                }
+              }
+            })
+            .catch(() => {
+              fetchAttemptsRef.current.department = false; // Reset on error to allow retry
+            });
         }
       }
+
+      // Fetch designations if value exists but not in merged options
       if (values.designation) {
-        const hasDesignation = designations.some(d => String(d.id) === String(values.designation));
-        if (!hasDesignation && !loadingDesignations) {
-          console.log('🔄 Fetching designations for view/edit mode (value exists but not in options)...', {
-            designationValue: values.designation,
-            designationsCount: designations.length,
-            designationIds: designations.map(d => d.id)
-          });
-          fetchWorkspaceDesignations({ force: true });
+        // Get latest merged data (not memoized value, which might be stale)
+        const currentAllDesignations = getAllDesignations();
+        // Check in merged data (workspace + master)
+        const hasDesignation = currentAllDesignations.some(d => String(d.id) === String(values.designation));
+        // Only fetch if:
+        // 1. Value not found in merged data
+        // 2. Not currently loading
+        // 3. Haven't already attempted to fetch for this value
+        // 4. The merged data length hasn't changed (to prevent re-triggering after fetch)
+        const lengthChanged = currentAllDesignations.length !== lastAllDesignationsLengthRef.current;
+        const shouldFetch = !hasDesignation && !loadingDesignations && !fetchAttemptsRef.current.designation && !lengthChanged;
+        
+        if (shouldFetch) {
+          lastAllDesignationsLengthRef.current = currentAllDesignations.length;
+          fetchAttemptsRef.current.designation = true;
+          
+          // Fetch from workspace first, then check if value is found
+          fetchWorkspaceDesignations({ force: true })
+            .then(async () => {
+              // Update length ref after fetch
+              const updatedAllDesignations = getAllDesignations();
+              lastAllDesignationsLengthRef.current = updatedAllDesignations.length;
+              
+              // Check again after fetch using merged data
+              const foundAfterFetch = updatedAllDesignations.some(d => String(d.id) === String(values.designation));
+              if (!foundAfterFetch) {
+                // Fetch from master data and merge
+                try {
+                  await fetchMasterDesignations();
+                  const finalAllDesignations = getAllDesignations();
+                  lastAllDesignationsLengthRef.current = finalAllDesignations.length;
+                } catch (err) {
+                  // Silently handle error - will retry on next render if needed
+                }
+              }
+            })
+            .catch(() => {
+              fetchAttemptsRef.current.designation = false; // Reset on error to allow retry
+            });
         }
       }
+    } else {
+      // Reset fetch attempts when switching to create mode
+      fetchAttemptsRef.current = { department: false, designation: false };
+      lastDepartmentValueRef.current = '';
+      lastDesignationValueRef.current = '';
+      lastAllDepartmentsLengthRef.current = 0;
+      lastAllDesignationsLengthRef.current = 0;
     }
-  }, [mode, values.department, values.designation, departments, designations, loadingDepartments, loadingDesignations, fetchWorkspaceDepartments, fetchWorkspaceDesignations]);
+  }, [
+    mode,
+    values.department,
+    values.designation,
+    // Only include stable dependencies
+    // Don't include allDepartments/allDesignations as they change after fetch
+    // The refs track length changes to prevent duplicate fetches
+    loadingDepartments,
+    loadingDesignations,
+    fetchWorkspaceDepartments,
+    fetchWorkspaceDesignations,
+    fetchMasterDepartments,
+    fetchMasterDesignations,
+    getAllDepartments,
+    getAllDesignations,
+  ]);
 
   // ---------- Field validation ----------
   const validateField = useCallback(
@@ -136,7 +245,7 @@ const WorkInfoForm: React.FC<WorkInfoFormProps> = ({
     [onChange, validateField]
   );
 
-  const handleContinueClick = () => {
+  const handleContinueClick = useCallback(() => {
     const result = workInfoSchema.safeParse(values);
     if (result.success) {
       setErrors({});
@@ -149,7 +258,7 @@ const WorkInfoForm: React.FC<WorkInfoFormProps> = ({
       });
       setErrors(fieldErrors);
     }
-  };
+  }, [values, onContinue]);
 
   const isFormValid = workInfoSchema.safeParse(values).success;
 
@@ -185,28 +294,11 @@ const WorkInfoForm: React.FC<WorkInfoFormProps> = ({
     // Check if value exists in options
     const valueInOptions = options.some(o => String(o.id) === String(value));
     
-    // Debug logging for department and designation
-    if (label === 'Department' || label === 'Designation') {
-      console.log(`🔍 renderSelectField ${label}:`, {
-        value,
-        valueType: typeof value,
-        hasValue: !!value,
-        optionsCount: options.length,
-        optionIds: options.map(o => o.id).slice(0, 5), // First 5 IDs
-        valueInOptions,
-        matchingOption: options.find(o => String(o.id) === String(value)),
-        matchingOptionName: options.find(o => String(o.id) === String(value))?.name,
-      });
-      
-      if (value && !valueInOptions && options.length > 0) {
-        console.warn(`⚠️ ${label} value "${value}" not found in options! Available IDs:`, options.map(o => o.id));
-      }
-    }
-    
-    // In view mode, if value exists but not in options yet, show the value anyway
+    // In view mode, if value exists but not in options yet, add a temporary option
     // Material-UI Select requires value to be in options, so we add it if missing
+    // This allows the Select to display the value even if options haven't loaded yet
     const displayOptions = value && !valueInOptions && mode === 'view' && !loading
-      ? [...options, { id: value, name: `ID: ${value}` }] // Temporary option to display the value
+      ? [...options, { id: value, name: `Loading... (ID: ${value})` }] // Temporary option
       : options;
     
     // Use the value if it matches an option, or if in view mode (we'll add a temp option)
@@ -273,9 +365,12 @@ const WorkInfoForm: React.FC<WorkInfoFormProps> = ({
           'Department',
           values.department || '',
           handleChange('department'),
-          departments.map(d => ({ id: d.id.toString(), name: d.name })),
+          allDepartments.map(d => ({ id: String(d.id), name: d.name })),
           async () => {
-            await fetchWorkspaceDepartments({ force: true });
+            // Only fetch if not already loading and if data is empty or we need fresh data
+            if (!loadingDepartments && (allDepartments.length === 0 || mode === 'create')) {
+              await fetchWorkspaceDepartments({ force: mode === 'create' });
+            }
           },
           loadingDepartments
         )}
@@ -284,9 +379,12 @@ const WorkInfoForm: React.FC<WorkInfoFormProps> = ({
           'Designation',
           values.designation || '',
           handleChange('designation'),
-          designations.map(d => ({ id: d.id.toString(), name: d.name })),
+          allDesignations.map(d => ({ id: String(d.id), name: d.name })),
           async () => {
-            await fetchWorkspaceDesignations({ force: true });
+            // Only fetch if not already loading and if data is empty or we need fresh data
+            if (!loadingDesignations && (allDesignations.length === 0 || mode === 'create')) {
+              await fetchWorkspaceDesignations({ force: mode === 'create' });
+            }
           },
           loadingDesignations
         )}
@@ -296,7 +394,12 @@ const WorkInfoForm: React.FC<WorkInfoFormProps> = ({
           values.role || '',
           handleChange('role'),
           roles.map(r => ({ id: r.id.toString(), name: r.name })),
-          fetchRoles,
+          async () => {
+            // Only fetch if not already loading and if roles list is empty
+            if (!loadingRoles && roles.length === 0) {
+              await fetchRoles();
+            }
+          },
           loadingRoles
         )}
 
@@ -308,7 +411,12 @@ const WorkInfoForm: React.FC<WorkInfoFormProps> = ({
             id: s.id.toString(),
             name: `${s.name} (${s.start_time} - ${s.end_time})`,
           })),
-          fetchShifts,
+          async () => {
+            // Only fetch if not already loading and if shifts list is empty
+            if (!loadingShifts && shifts.length === 0) {
+              await fetchShifts();
+            }
+          },
           loadingShifts
         )}
         {renderTextField('workLocation', 'Work Location')}
@@ -359,6 +467,9 @@ const WorkInfoForm: React.FC<WorkInfoFormProps> = ({
     </Box>
   );
 };
+
+const WorkInfoForm = React.memo(WorkInfoFormComponent);
+WorkInfoForm.displayName = 'WorkInfoForm';
 
 /* ---------------- Uniform Field Style ---------------- */
 const uniformFieldStyle = {

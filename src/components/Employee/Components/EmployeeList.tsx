@@ -119,7 +119,7 @@ const handleDelete = useCallback(async (id: string) => {
   } finally {
     setDeletingId(null);
   }
-}, [deletingId]);
+}, []);
 
 
    const activeEmployees = employees.filter((emp) => !emp.isDeleted);
@@ -136,7 +136,6 @@ const handleDelete = useCallback(async (id: string) => {
     const load = async () => {
       // Skip if already loading the same request (prevents duplicate calls)
       if (isLoadingRef.current && lastRequestKeyRef.current === currentRequestKey) {
-        console.log('⏭️ Skipping duplicate request (already in progress):', currentRequestKey);
         return;
       }
       
@@ -145,13 +144,6 @@ const handleDelete = useCallback(async (id: string) => {
       isLoadingRef.current = true;
       setLoading(true);
       setError(null);
-      
-      console.log('🔄 Fetching employees...', { 
-        page, 
-        rowsPerPage, 
-        requestKey: currentRequestKey,
-        filters: { fDepartments, fDesignations, fRoles, fSearch, fSort } 
-      });
       try {
         // helper to map rows
         const mapRows = (list: unknown[], baseIndex = 0): Employee[] =>
@@ -225,16 +217,13 @@ const handleDelete = useCallback(async (id: string) => {
           (Array.isArray(list) ? list.length : 0);
         const mapped = mapRows(list);
         if (!cancelled) {
-          console.log('✅ Employees loaded:', { count: mapped.length, total: count });
           setEmployees(mapped);
           setTotal(count);
         }
       } catch (err: any) {
         if (cancelled || err?.name === 'AbortError' || err?.code === 'ERR_CANCELED') {
-          console.log('⏹️ Request cancelled');
           return; // Request was cancelled, don't update state
         }
-        console.error('❌ Error loading employees:', err);
         const errorMessage = err instanceof Error 
           ? err.message 
           : err?.response?.data?.message 
@@ -256,16 +245,8 @@ const handleDelete = useCallback(async (id: string) => {
       // For StrictMode re-runs with same key, the new effect will see isLoadingRef and skip
       if (lastRequestKeyRef.current !== currentRequestKey) {
         cancelled = true;
-        console.log('🛑 Cancelling request (dependencies changed):', { 
-          current: currentRequestKey, 
-          last: lastRequestKeyRef.current 
-        });
         abortController.abort();
         isLoadingRef.current = false;
-      } else {
-        // Same request key - this is likely a StrictMode re-run
-        // Don't cancel, let the request complete. The new effect will skip due to isLoadingRef check
-        console.log('ℹ️ Same request key detected (StrictMode?), keeping request alive');
       }
     };
   }, [page, rowsPerPage, refreshKey, filterKey, fSearch, fSort]);
