@@ -1,7 +1,7 @@
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import HomeIcon from '@mui/icons-material/Home';
 import { Avatar, Box, Breadcrumbs, Link, Paper, TablePagination, Typography } from '@mui/material';
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useCallback } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import CommonTable, { Column } from '../../Common/Table';
 
@@ -255,19 +255,19 @@ const ViewPayrollPage: React.FC = () => {
     [page]
   );
 
-  const handleChangePage = (_event: unknown, newPage: number) => {
+  const handleChangePage = useCallback((_event: unknown, newPage: number) => {
     setPage(newPage);
-  };
+  }, []);
 
-  const formatCurrency = (amount: number) => {
+  const formatCurrency = useCallback((amount: number) => {
     return amount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  };
+  }, []);
 
-  const formatValue = (value: number | null) => {
+  const formatValue = useCallback((value: number | null) => {
     return value !== null ? value.toLocaleString('en-IN') : '—';
-  };
+  }, []);
 
-  const columns: Column<EmployeePayrollRecord>[] = [
+  const columns: Column<EmployeePayrollRecord>[] = useMemo(() => [
     {
       header: 'S.No',
       accessor: 'id',
@@ -339,7 +339,7 @@ const ViewPayrollPage: React.FC = () => {
       minWidth: 150,
       render: (value) => value.toLocaleString('en-IN'),
     },
-  ];
+  ], [formatValue]);
 
   return (
     <Box

@@ -5,7 +5,7 @@ import StarIcon from '@mui/icons-material/Star';
 import StarBorderIcon from '@mui/icons-material/StarBorder';
 import StarHalfIcon from '@mui/icons-material/StarHalf';
 import { Avatar, Box, Breadcrumbs, Button, InputAdornment, Paper, TextField, Typography, Popover } from '@mui/material';
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import CommonTable, { Column } from '../../Common/Table';
 import ExportDropdown from '../../Employee/Components/ExportDropdown';
 
@@ -106,27 +106,27 @@ const PerformanceReportPage: React.FC = () => {
   const [selectedDate, setSelectedDate] = useState('2025-09-12');
   const [dateAnchorEl, setDateAnchorEl] = useState<HTMLElement | null>(null);
 
-  const handleExportPdf = () => {
-    console.info('Export performance report as PDF');
-  };
+  const handleExportPdf = useCallback(() => {
+    // TODO: Implement PDF export
+  }, []);
 
-  const handleExportExcel = () => {
-    console.info('Export performance report as Excel');
-  };
+  const handleExportExcel = useCallback(() => {
+    // TODO: Implement Excel export
+  }, []);
 
-  const handleGenerateReport = () => {
-    console.info('Generate performance report');
-  };
+  const handleGenerateReport = useCallback(() => {
+    // TODO: Implement report generation
+  }, []);
 
-  const handleOpenDate = (event: React.MouseEvent<HTMLButtonElement>) => {
+  const handleOpenDate = useCallback((event: React.MouseEvent<HTMLButtonElement>) => {
     setDateAnchorEl(event.currentTarget);
-  };
+  }, []);
 
-  const handleCloseDate = () => {
+  const handleCloseDate = useCallback(() => {
     setDateAnchorEl(null);
-  };
+  }, []);
 
-  const formatDateDisplay = () => {
+  const formatDateDisplay = useMemo(() => {
     if (!selectedDate) return 'Select date';
     const d = new Date(selectedDate);
     if (Number.isNaN(d.getTime())) return 'Select date';
@@ -134,7 +134,7 @@ const PerformanceReportPage: React.FC = () => {
     const mm = String(d.getMonth() + 1).padStart(2, '0');
     const yy = String(d.getFullYear()).slice(-2);
     return `${dd}/${mm}/${yy}`;
-  };
+  }, [selectedDate]);
 
   const filteredData = useMemo(() => {
     const q = searchTerm.trim().toLowerCase();
@@ -360,7 +360,7 @@ const PerformanceReportPage: React.FC = () => {
                 }}
                 onClick={handleOpenDate}
               >
-                {formatDateDisplay()}
+                {formatDateDisplay}
               </Button>
 
               <TextField

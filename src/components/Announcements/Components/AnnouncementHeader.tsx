@@ -44,7 +44,7 @@ const AnnouncementHeader: React.FC<AnnouncementHeaderProps> = ({
   };
 
   return (
-    <Stack spacing={3}>
+    <Stack spacing={{ xs: 2, md: 3 }}>
       <Breadcrumbs separator='›' aria-label='breadcrumb'>
         <Typography
           sx={{
@@ -52,12 +52,13 @@ const AnnouncementHeader: React.FC<AnnouncementHeaderProps> = ({
             alignItems: 'center',
             gap: 0.5,
             cursor: 'pointer',
+            fontSize: { xs: 12, md: 14 },
           }}
           onClick={() => navigate('/dashboard')}
         >
-          <HomeIcon fontSize='small' />
+          <HomeIcon sx={{ fontSize: { xs: 16, md: 20 } }} />
         </Typography>
-        <Typography color='text.primary' sx={{ fontSize: 14 }}>
+        <Typography color='text.primary' sx={{ fontSize: { xs: 12, md: 14 } }}>
           Announcement
         </Typography>
       </Breadcrumbs>
@@ -65,10 +66,10 @@ const AnnouncementHeader: React.FC<AnnouncementHeaderProps> = ({
       <Box
         sx={{
           display: 'flex',
-          justifyContent: 'flex-end',
-          alignItems: { xs: 'flex-start', md: 'center' },
-          flexWrap: 'wrap',
-          gap: 2,
+          flexDirection: { xs: 'column', sm: 'row' },
+          justifyContent: { xs: 'flex-start', sm: 'flex-end' },
+          alignItems: { xs: 'stretch', sm: 'center' },
+          gap: { xs: 1.5, sm: 2 },
         }}
       >
         <TextField
@@ -78,15 +79,16 @@ const AnnouncementHeader: React.FC<AnnouncementHeaderProps> = ({
           InputProps={{
             startAdornment: (
               <InputAdornment position='start'>
-                <SearchIcon fontSize='small' sx={{ color: '#8C8AA0' }} />
+                <SearchIcon sx={{ fontSize: { xs: 16, md: 20 }, color: '#8C8AA0' }} />
               </InputAdornment>
             ),
           }}
           sx={{
-            width: { xs: 200, sm: 240 },
+            width: { xs: '100%', sm: 240 },
             '& .MuiOutlinedInput-root': {
-              height: 40,
+              height: { xs: 36, md: 40 },
               borderRadius: 1,
+              fontSize: { xs: 13, md: 14 },
             },
           }}
           onChange={event => handleSearchInput(event.target.value)}
@@ -100,17 +102,18 @@ const AnnouncementHeader: React.FC<AnnouncementHeaderProps> = ({
 
         <Button
           variant='contained'
-          startIcon={<AddIcon fontSize='small' />}
+          startIcon={<AddIcon sx={{ fontSize: { xs: 16, md: 20 } }} />}
           onClick={onAddAnnouncement}
           sx={{
-            height: 40,
+            height: { xs: 36, md: 40 },
             textTransform: 'none',
             borderRadius: 1,
-            px: 2.5,
+            px: { xs: 2, md: 2.5 },
             backgroundColor: '#1E1B4B',
             color: '#fff',
             fontWeight: 500,
-            fontSize: 13,
+            fontSize: { xs: 12, md: 13 },
+            width: { xs: '100%', sm: 'auto' },
             '&:hover': {
               backgroundColor: '#2D2A5B',
             },

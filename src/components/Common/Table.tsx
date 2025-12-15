@@ -95,7 +95,7 @@ function CommonTable<T extends { id: React.Key }>({
 
               return (
                 <th
-                  key={String(col.accessor)}
+                  key={colIndex}
                   style={baseHeaderCellStyle}
                   onClick={col.onHeaderClick}
                 >
@@ -151,7 +151,7 @@ function CommonTable<T extends { id: React.Key }>({
               };
 
               return (
-                <td key={String(col.accessor)} style={baseCellStyle}>
+                <td key={colIndex} style={baseCellStyle}>
                   {col.render
                     ? col.render(row[col.accessor], row, rowIndex)
                     : (row[col.accessor] as any as React.ReactNode)}

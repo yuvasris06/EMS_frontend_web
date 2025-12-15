@@ -228,7 +228,7 @@ const LeaveManagementPage: React.FC = () => {
     },
     {
       header: 'Delete',
-      accessor: 'status',
+      accessor: 'id',
       minWidth: 80,
       render: (_value, row) => (
         <IconButton

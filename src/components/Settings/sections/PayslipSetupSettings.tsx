@@ -18,6 +18,8 @@ import {
   TableCell,
   TableHead,
   TableRow,
+  useMediaQuery,
+  useTheme,
 } from '@mui/material';
 import Swal from 'sweetalert2';
 import { useNavigate } from 'react-router-dom';
@@ -73,6 +75,8 @@ const PayslipSetupSettings: React.FC<PayslipSetupSettingsProps> = ({
   onBack,
 }) => {
   const navigate = useNavigate();
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   const {
     
     templates,
@@ -130,6 +134,9 @@ const PayslipSetupSettings: React.FC<PayslipSetupSettingsProps> = ({
     model,
     isPreview = false,
   }) => {
+    const theme = useTheme();
+    const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+    const isTablet = useMediaQuery(theme.breakpoints.down('md'));
     const scale = isPreview ? 0.35 : 1;
     const fontSize = (size: number) => size * scale;
     const padding = (size: number) => size * scale;
@@ -138,29 +145,37 @@ const PayslipSetupSettings: React.FC<PayslipSetupSettingsProps> = ({
     return (
       <Box
         sx={{
-          width: isPreview ? 280 : 800,
+          width: isPreview 
+            ? 280 
+            : { xs: '100%', sm: '100%', md: 800 },
+          maxWidth: { xs: '100%', md: 800 },
           backgroundColor: '#fff',
-          p: padding(2.5),
+          p: isPreview 
+            ? padding(2.5) 
+            : { xs: padding(1.5), sm: padding(2), md: padding(2.5) },
           fontSize: fontSize(12),
           border: '1px solid #D1D5DB',
           borderRadius: 1,
+          overflowX: 'auto',
         }}
       >
         {/* Company Header */}
         <Box
           sx={{
             display: 'flex',
+            flexDirection: { xs: 'column', sm: 'row' },
             justifyContent: 'space-between',
-            alignItems: 'flex-start',
+            alignItems: { xs: 'flex-start', sm: 'flex-start' },
             mb: padding(1.5),
             pb: padding(1.5),
             borderBottom: design === 'dark' ? `1px solid #6F7CF9` : design === 'geometric' ? '1px solid #E5E7EB' : '2px solid #E5E7EB',
+            gap: { xs: padding(1), sm: 0 },
           }}
         >
           <Box sx={{ flex: 1 }}>
             <Typography
               sx={{
-                fontSize: fontSize(16),
+                fontSize: { xs: fontSize(14), sm: fontSize(15), md: fontSize(16) },
                 fontWeight: 700,
                 mb: padding(0.5),
                 color: '#000',
@@ -170,7 +185,7 @@ const PayslipSetupSettings: React.FC<PayslipSetupSettingsProps> = ({
             </Typography>
             <Typography
               sx={{
-                fontSize: fontSize(10),
+                fontSize: { xs: fontSize(9), sm: fontSize(9.5), md: fontSize(10) },
                 color: '#6B7280',
                 lineHeight: 1.4,
               }}
@@ -178,18 +193,23 @@ const PayslipSetupSettings: React.FC<PayslipSetupSettingsProps> = ({
               4/356, Eastern Portion Vijayapuram Sithalapakkam, Chennai-61006
             </Typography>
           </Box>
-          <Box sx={{ ml: padding(2) }}>
-            <SquareLogo size={fontSize(50)} borderColor="#000" textColor="#000" bgColor="#fff" />
+          <Box sx={{ ml: { xs: 0, sm: padding(2) }, mt: { xs: padding(1), sm: 0 } }}>
+            <SquareLogo 
+              size={isMobile ? fontSize(40) : fontSize(50)} 
+              borderColor="#000" 
+              textColor="#000" 
+              bgColor="#fff" 
+            />
           </Box>
         </Box>
 
         {/* Payslip Title */}
         <Typography
           sx={{
-            fontSize: fontSize(15),
+            fontSize: { xs: fontSize(13), sm: fontSize(14), md: fontSize(15) },
             fontWeight: 600,
             mb: padding(2),
-            textAlign: design === 'dark' ? 'left' : 'center',
+            textAlign: design === 'dark' ? 'left' : { xs: 'left', sm: 'center' },
             color: '#000',
           }}
         >
@@ -216,25 +236,30 @@ const PayslipSetupSettings: React.FC<PayslipSetupSettingsProps> = ({
             >
               EMPLOYEE PAY SUMMARY
             </Typography>
-            <Box sx={{ display: 'flex', gap: padding(2), alignItems: 'flex-start' }}>
+            <Box sx={{ 
+              display: 'flex', 
+              flexDirection: { xs: 'column', sm: 'row' },
+              gap: padding(2), 
+              alignItems: { xs: 'stretch', sm: 'flex-start' } 
+            }}>
               {/* Single Column for Employee Details */}
               <Box sx={{ display: 'flex', flexDirection: 'column', gap: padding(0.8), flex: 1 }}>
-                <Typography sx={{ fontSize: fontSize(10), color: '#6B7280' }}>
+                <Typography sx={{ fontSize: { xs: fontSize(9), sm: fontSize(9.5), md: fontSize(10) }, color: '#6B7280' }}>
                   Employee Name :XXXXXXX
                 </Typography>
-                <Typography sx={{ fontSize: fontSize(10), color: '#6B7280' }}>
+                <Typography sx={{ fontSize: { xs: fontSize(9), sm: fontSize(9.5), md: fontSize(10) }, color: '#6B7280' }}>
                   Date of joining :XX XX XXXX
                 </Typography>
-                <Typography sx={{ fontSize: fontSize(10), color: '#6B7280' }}>
+                <Typography sx={{ fontSize: { xs: fontSize(9), sm: fontSize(9.5), md: fontSize(10) }, color: '#6B7280' }}>
                   Pay Date :XX XX XXXX
                 </Typography>
-                <Typography sx={{ fontSize: fontSize(10), color: '#6B7280' }}>
+                <Typography sx={{ fontSize: { xs: fontSize(9), sm: fontSize(9.5), md: fontSize(10) }, color: '#6B7280' }}>
                   Designation :XXXXXXX
                 </Typography>
-                <Typography sx={{ fontSize: fontSize(10), color: '#6B7280' }}>
+                <Typography sx={{ fontSize: { xs: fontSize(9), sm: fontSize(9.5), md: fontSize(10) }, color: '#6B7280' }}>
                   A/C Number :XXXXXXXXX
                 </Typography>
-                <Typography sx={{ fontSize: fontSize(10), color: '#6B7280' }}>
+                <Typography sx={{ fontSize: { xs: fontSize(9), sm: fontSize(9.5), md: fontSize(10) }, color: '#6B7280' }}>
                   Pay Period :XX XX XX
                 </Typography>
               </Box>
@@ -245,13 +270,14 @@ const PayslipSetupSettings: React.FC<PayslipSetupSettingsProps> = ({
                   backgroundColor: '#fff',
                   borderRadius: 1,
                   border: '1px solid #E5E7EB',
-                  minWidth: padding(180),
+                  minWidth: { xs: '100%', sm: padding(180) },
+                  width: { xs: '100%', sm: 'auto' },
                   textAlign: 'center',
                 }}
               >
                 <Typography
                   sx={{
-                    fontSize: fontSize(10),
+                    fontSize: { xs: fontSize(9), sm: fontSize(9.5), md: fontSize(10) },
                     color: '#6B7280',
                     mb: padding(0.5),
                   }}
@@ -260,7 +286,7 @@ const PayslipSetupSettings: React.FC<PayslipSetupSettingsProps> = ({
                 </Typography>
                 <Typography
                   sx={{
-                    fontSize: fontSize(18),
+                    fontSize: { xs: fontSize(16), sm: fontSize(17), md: fontSize(18) },
                     fontWeight: 700,
                     color: '#10B981',
                     mb: padding(0.5),
@@ -268,7 +294,7 @@ const PayslipSetupSettings: React.FC<PayslipSetupSettingsProps> = ({
                 >
                   ₹ 45,150.00
                 </Typography>
-                <Typography sx={{ fontSize: fontSize(9), color: '#6B7280' }}>
+                <Typography sx={{ fontSize: { xs: fontSize(8), sm: fontSize(8.5), md: fontSize(9) }, color: '#6B7280' }}>
                   Paid Days : 28 | LOP : 3
                 </Typography>
               </Box>
@@ -373,14 +399,25 @@ const PayslipSetupSettings: React.FC<PayslipSetupSettingsProps> = ({
             >
               EMPLOYEE PAY SUMMARY
             </Typography>
-            <Box sx={{ display: 'flex', gap: padding(2), alignItems: 'flex-start', justifyContent: 'space-between' }}>
+            <Box sx={{ 
+              display: 'flex', 
+              flexDirection: { xs: 'column', sm: 'row' },
+              gap: padding(2), 
+              alignItems: { xs: 'stretch', sm: 'flex-start' }, 
+              justifyContent: 'space-between' 
+            }}>
               {/* Left Section - Employee Name and Details Grid */}
-              <Box sx={{ flex: 1 }}>
-                <Typography sx={{ fontSize: fontSize(10), color: '#000', fontWeight: 600, mb: padding(1) }}>
+              <Box sx={{ flex: 1, width: { xs: '100%', sm: 'auto' } }}>
+                <Typography sx={{ fontSize: { xs: fontSize(9), sm: fontSize(9.5), md: fontSize(10) }, color: '#000', fontWeight: 600, mb: padding(1) }}>
                   Employeename | EMPXXXX | Testing
                 </Typography>
                 {/* 2-row, 3-column Grid Layout */}
-                <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: padding(1), rowGap: padding(0.3) }}>
+                <Box sx={{ 
+                  display: 'grid', 
+                  gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', md: '1fr 1fr 1fr' }, 
+                  gap: padding(1), 
+                  rowGap: padding(0.3) 
+                }}>
                   {/* Date of joining */}
                   <Box>
                     <Typography sx={{ fontSize: fontSize(10), color: '#6B7280' }}>
@@ -417,7 +454,8 @@ const PayslipSetupSettings: React.FC<PayslipSetupSettingsProps> = ({
                   backgroundColor: '#fff',
                   borderRadius: 1,
                   border: '1px solid #E5E7EB',
-                  minWidth: padding(180),
+                  minWidth: { xs: '100%', sm: padding(180) },
+                  width: { xs: '100%', sm: 'auto' },
                   textAlign: 'center',
                 }}
               >
@@ -468,34 +506,38 @@ const PayslipSetupSettings: React.FC<PayslipSetupSettingsProps> = ({
             >
               EMPLOYEE PAY SUMMARY
             </Typography>
-            <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: padding(1.5) }}>
+            <Box sx={{ 
+              display: 'grid', 
+              gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, 
+              gap: padding(1.5) 
+            }}>
               {/* Left Column */}
               <Box sx={{ display: 'flex', flexDirection: 'column', gap: padding(0.8) }}>
-                <Typography sx={{ fontSize: fontSize(10), color: '#6B7280' }}>
+                <Typography sx={{ fontSize: { xs: fontSize(9), sm: fontSize(9.5), md: fontSize(10) }, color: '#6B7280' }}>
                   Employee Name :XXXXXXX
                 </Typography>
-                <Typography sx={{ fontSize: fontSize(10), color: '#6B7280' }}>
+                <Typography sx={{ fontSize: { xs: fontSize(9), sm: fontSize(9.5), md: fontSize(10) }, color: '#6B7280' }}>
                   Date of joining :XX XX XXXX
                 </Typography>
-                <Typography sx={{ fontSize: fontSize(10), color: '#6B7280' }}>
+                <Typography sx={{ fontSize: { xs: fontSize(9), sm: fontSize(9.5), md: fontSize(10) }, color: '#6B7280' }}>
                   Pay Date :XX XX XXXX
                 </Typography>
-                <Typography sx={{ fontSize: fontSize(10), color: '#6B7280' }}>
+                <Typography sx={{ fontSize: { xs: fontSize(9), sm: fontSize(9.5), md: fontSize(10) }, color: '#6B7280' }}>
                   Paid Days :XX
                 </Typography>
               </Box>
               {/* Right Column */}
               <Box sx={{ display: 'flex', flexDirection: 'column', gap: padding(0.8) }}>
-                <Typography sx={{ fontSize: fontSize(10), color: '#6B7280' }}>
+                <Typography sx={{ fontSize: { xs: fontSize(9), sm: fontSize(9.5), md: fontSize(10) }, color: '#6B7280' }}>
                   Designation :XXXXXXX
                 </Typography>
-                <Typography sx={{ fontSize: fontSize(10), color: '#6B7280' }}>
+                <Typography sx={{ fontSize: { xs: fontSize(9), sm: fontSize(9.5), md: fontSize(10) }, color: '#6B7280' }}>
                   Pay Period :XX XX XX
                 </Typography>
-                <Typography sx={{ fontSize: fontSize(10), color: '#6B7280' }}>
+                <Typography sx={{ fontSize: { xs: fontSize(9), sm: fontSize(9.5), md: fontSize(10) }, color: '#6B7280' }}>
                   A/C Number :XXXXXXXXX
                 </Typography>
-                <Typography sx={{ fontSize: fontSize(10), color: '#6B7280' }}>
+                <Typography sx={{ fontSize: { xs: fontSize(9), sm: fontSize(9.5), md: fontSize(10) }, color: '#6B7280' }}>
                   LOP :XX
                 </Typography>
               </Box>
@@ -509,19 +551,22 @@ const PayslipSetupSettings: React.FC<PayslipSetupSettingsProps> = ({
           <>
             {/* Template 3 - Stacked Layout: EARNINGS, then DEDUCTIONS, then EARNINGS (Reimbursements) */}
             {/* First EARNINGS Table */}
-            <Box sx={{ mb: padding(1.5) }}>
+            <Box sx={{ mb: padding(1.5), overflowX: 'auto' }}>
               <Box sx={{ borderTop: '1px solid #6F7CF9', mb: 0 }} />
               <Table 
                 size="small" 
                 sx={{ 
-                  fontSize: fontSize(10),
+                  fontSize: { xs: fontSize(9), sm: fontSize(9.5), md: fontSize(10) },
                   border: 'none',
                   width: '100%',
+                  minWidth: { xs: 400, sm: 'auto' },
                   '& .MuiTableCell-root': {
                     border: 'none',
                     borderBottom: '1px dotted #E5E7EB',
-                    py: padding(0.75),
-                    px: padding(1),
+                    py: { xs: padding(0.5), sm: padding(0.75) },
+                    px: { xs: padding(0.75), sm: padding(1) },
+                    fontSize: 'inherit',
+                    whiteSpace: { xs: 'nowrap', sm: 'normal' },
                   },
                   '& .MuiTableHead .MuiTableCell-root': {
                     borderBottom: '1px dotted #E5E7EB',
@@ -530,48 +575,48 @@ const PayslipSetupSettings: React.FC<PayslipSetupSettingsProps> = ({
               >
                 <TableHead>
                   <TableRow sx={{ backgroundColor: 'transparent' }}>
-                    <TableCell sx={{ fontSize: fontSize(11), fontWeight: 700, color: '#6F7CF9' }}>
+                    <TableCell sx={{ fontSize: 'inherit', fontWeight: 700, color: '#6F7CF9' }}>
                       EARNINGS
                     </TableCell>
-                    <TableCell sx={{ fontSize: fontSize(11), fontWeight: 700, color: '#6F7CF9', textAlign: 'right' }}>
+                    <TableCell sx={{ fontSize: 'inherit', fontWeight: 700, color: '#6F7CF9', textAlign: 'right' }}>
                       AMOUNT
                     </TableCell>
-                    <TableCell sx={{ fontSize: fontSize(11), fontWeight: 700, color: '#6F7CF9', textAlign: 'right' }}>
+                    <TableCell sx={{ fontSize: 'inherit', fontWeight: 700, color: '#6F7CF9', textAlign: 'right' }}>
                       YTD
                     </TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
                   <TableRow>
-                    <TableCell sx={{ fontSize: fontSize(10), color: '#000' }}>
+                    <TableCell sx={{ fontSize: 'inherit', color: '#000' }}>
                       Basic
                     </TableCell>
-                    <TableCell sx={{ fontSize: fontSize(10), color: '#000', textAlign: 'right' }}>
+                    <TableCell sx={{ fontSize: 'inherit', color: '#000', textAlign: 'right' }}>
                       ₹25,000.00
                     </TableCell>
-                    <TableCell sx={{ fontSize: fontSize(10), color: '#000', textAlign: 'right' }}>
+                    <TableCell sx={{ fontSize: 'inherit', color: '#000', textAlign: 'right' }}>
                       ₹75,000.00
                     </TableCell>
                   </TableRow>
                   <TableRow>
-                    <TableCell sx={{ fontSize: fontSize(10), color: '#000' }}>
+                    <TableCell sx={{ fontSize: 'inherit', color: '#000' }}>
                       House Rent Allowance
                     </TableCell>
-                    <TableCell sx={{ fontSize: fontSize(10), color: '#000', textAlign: 'right' }}>
+                    <TableCell sx={{ fontSize: 'inherit', color: '#000', textAlign: 'right' }}>
                       ₹12,500.00
                     </TableCell>
-                    <TableCell sx={{ fontSize: fontSize(10), color: '#000', textAlign: 'right' }}>
+                    <TableCell sx={{ fontSize: 'inherit', color: '#000', textAlign: 'right' }}>
                       ₹37,500.00
                     </TableCell>
                   </TableRow>
                   <TableRow>
-                    <TableCell sx={{ fontSize: fontSize(10), color: '#000' }}>
+                    <TableCell sx={{ fontSize: 'inherit', color: '#000' }}>
                       Other Allowance
                     </TableCell>
-                    <TableCell sx={{ fontSize: fontSize(10), color: '#000', textAlign: 'right' }}>
+                    <TableCell sx={{ fontSize: 'inherit', color: '#000', textAlign: 'right' }}>
                       ₹5,200.00
                     </TableCell>
-                    <TableCell sx={{ fontSize: fontSize(10), color: '#000', textAlign: 'right' }}>
+                    <TableCell sx={{ fontSize: 'inherit', color: '#000', textAlign: 'right' }}>
                       ₹15,600.00
                     </TableCell>
                   </TableRow>
@@ -598,19 +643,22 @@ const PayslipSetupSettings: React.FC<PayslipSetupSettingsProps> = ({
             </Box>
 
             {/* DEDUCTIONS Table */}
-            <Box sx={{ mb: padding(1.5) }}>
+            <Box sx={{ mb: padding(1.5), overflowX: 'auto' }}>
               <Box sx={{ borderTop: '1px solid #6F7CF9', mb: 0 }} />
               <Table 
                 size="small" 
                 sx={{ 
-                  fontSize: fontSize(10),
+                  fontSize: { xs: fontSize(9), sm: fontSize(9.5), md: fontSize(10) },
                   border: 'none',
                   width: '100%',
+                  minWidth: { xs: 400, sm: 'auto' },
                   '& .MuiTableCell-root': {
                     border: 'none',
                     borderBottom: '1px dotted #E5E7EB',
-                    py: padding(0.75),
-                    px: padding(1),
+                    py: { xs: padding(0.5), sm: padding(0.75) },
+                    px: { xs: padding(0.75), sm: padding(1) },
+                    fontSize: 'inherit',
+                    whiteSpace: { xs: 'nowrap', sm: 'normal' },
                   },
                   '& .MuiTableHead .MuiTableCell-root': {
                     borderBottom: '1px dotted #E5E7EB',
@@ -632,24 +680,24 @@ const PayslipSetupSettings: React.FC<PayslipSetupSettingsProps> = ({
                 </TableHead>
                 <TableBody>
                   <TableRow>
-                    <TableCell sx={{ fontSize: fontSize(10), color: '#000' }}>
+                    <TableCell sx={{ fontSize: 'inherit', color: '#000' }}>
                       EPF contribution
                     </TableCell>
-                    <TableCell sx={{ fontSize: fontSize(10), color: '#000', textAlign: 'right' }}>
+                    <TableCell sx={{ fontSize: 'inherit', color: '#000', textAlign: 'right' }}>
                       ₹3,000.00
                     </TableCell>
-                    <TableCell sx={{ fontSize: fontSize(10), color: '#000', textAlign: 'right' }}>
+                    <TableCell sx={{ fontSize: 'inherit', color: '#000', textAlign: 'right' }}>
                       ₹9,000.00
                     </TableCell>
                   </TableRow>
                   <TableRow>
-                    <TableCell sx={{ fontSize: fontSize(10), color: '#000' }}>
+                    <TableCell sx={{ fontSize: 'inherit', color: '#000' }}>
                       Income Tax
                     </TableCell>
-                    <TableCell sx={{ fontSize: fontSize(10), color: '#000', textAlign: 'right' }}>
+                    <TableCell sx={{ fontSize: 'inherit', color: '#000', textAlign: 'right' }}>
                       ₹850.00
                     </TableCell>
-                    <TableCell sx={{ fontSize: fontSize(10), color: '#000', textAlign: 'right' }}>
+                    <TableCell sx={{ fontSize: 'inherit', color: '#000', textAlign: 'right' }}>
                       ₹2,550.00
                     </TableCell>
                   </TableRow>
@@ -676,19 +724,22 @@ const PayslipSetupSettings: React.FC<PayslipSetupSettingsProps> = ({
             </Box>
 
             {/* Second EARNINGS Table (Reimbursements) */}
-            <Box sx={{ mb: padding(1.5) }}>
+            <Box sx={{ mb: padding(1.5), overflowX: 'auto' }}>
               <Box sx={{ borderTop: '1px solid #6F7CF9', mb: 0 }} />
               <Table 
                 size="small" 
                 sx={{ 
-                  fontSize: fontSize(10),
+                  fontSize: { xs: fontSize(9), sm: fontSize(9.5), md: fontSize(10) },
                   border: 'none',
                   width: '100%',
+                  minWidth: { xs: 400, sm: 'auto' },
                   '& .MuiTableCell-root': {
                     border: 'none',
                     borderBottom: '1px dotted #E5E7EB',
-                    py: padding(0.75),
-                    px: padding(1),
+                    py: { xs: padding(0.5), sm: padding(0.75) },
+                    px: { xs: padding(0.75), sm: padding(1) },
+                    fontSize: 'inherit',
+                    whiteSpace: { xs: 'nowrap', sm: 'normal' },
                   },
                   '& .MuiTableHead .MuiTableCell-root': {
                     borderBottom: '1px dotted #E5E7EB',
@@ -697,37 +748,37 @@ const PayslipSetupSettings: React.FC<PayslipSetupSettingsProps> = ({
               >
                 <TableHead>
                   <TableRow sx={{ backgroundColor: 'transparent' }}>
-                    <TableCell sx={{ fontSize: fontSize(11), fontWeight: 700, color: '#6F7CF9' }}>
+                    <TableCell sx={{ fontSize: 'inherit', fontWeight: 700, color: '#6F7CF9' }}>
                       EARNINGS
                     </TableCell>
-                    <TableCell sx={{ fontSize: fontSize(11), fontWeight: 700, color: '#6F7CF9', textAlign: 'right' }}>
+                    <TableCell sx={{ fontSize: 'inherit', fontWeight: 700, color: '#6F7CF9', textAlign: 'right' }}>
                       AMOUNT
                     </TableCell>
-                    <TableCell sx={{ fontSize: fontSize(11), fontWeight: 700, color: '#6F7CF9', textAlign: 'right' }}>
+                    <TableCell sx={{ fontSize: 'inherit', fontWeight: 700, color: '#6F7CF9', textAlign: 'right' }}>
                       YTD
                     </TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
                   <TableRow>
-                    <TableCell sx={{ fontSize: fontSize(10), color: '#000' }}>
+                    <TableCell sx={{ fontSize: 'inherit', color: '#000' }}>
                       Fuel Reimbursement
                     </TableCell>
-                    <TableCell sx={{ fontSize: fontSize(10), color: '#000', textAlign: 'right' }}>
+                    <TableCell sx={{ fontSize: 'inherit', color: '#000', textAlign: 'right' }}>
                       ₹500.00
                     </TableCell>
-                    <TableCell sx={{ fontSize: fontSize(10), color: '#000', textAlign: 'right' }}>
+                    <TableCell sx={{ fontSize: 'inherit', color: '#000', textAlign: 'right' }}>
                       ₹1,500.00
                     </TableCell>
                   </TableRow>
                   <TableRow>
-                    <TableCell sx={{ fontSize: fontSize(10), color: '#000' }}>
+                    <TableCell sx={{ fontSize: 'inherit', color: '#000' }}>
                       Driver Reimbursement
                     </TableCell>
-                    <TableCell sx={{ fontSize: fontSize(10), color: '#000', textAlign: 'right' }}>
+                    <TableCell sx={{ fontSize: 'inherit', color: '#000', textAlign: 'right' }}>
                       ₹2,000.00
                     </TableCell>
-                    <TableCell sx={{ fontSize: fontSize(10), color: '#000', textAlign: 'right' }}>
+                    <TableCell sx={{ fontSize: 'inherit', color: '#000', textAlign: 'right' }}>
                       ₹6,000.00
                     </TableCell>
                   </TableRow>
@@ -756,20 +807,29 @@ const PayslipSetupSettings: React.FC<PayslipSetupSettingsProps> = ({
         ) : design === 'geometric' ? (
           <>
             {/* Template 4 - Side by Side Earnings and Deductions */}
-            <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: padding(1.5), mb: padding(1.5), alignItems: 'start' }}>
+            <Box sx={{ 
+              display: 'grid', 
+              gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, 
+              gap: padding(1.5), 
+              mb: padding(1.5), 
+              alignItems: 'start' 
+            }}>
             {/* Earnings Table */}
-            <Box sx={{ width: '100%' }}>
+            <Box sx={{ width: '100%', overflowX: 'auto' }}>
               <Table 
                 size="small" 
                 sx={{ 
-                  fontSize: fontSize(10),
+                  fontSize: { xs: fontSize(9), sm: fontSize(9.5), md: fontSize(10) },
                   border: 'none',
                   width: '100%',
+                  minWidth: { xs: 400, sm: 'auto' },
                   '& .MuiTableCell-root': {
                     border: 'none',
                     borderBottom: '1px dotted #E5E7EB',
-                    py: padding(0.75),
-                    px: padding(1),
+                    py: { xs: padding(0.5), sm: padding(0.75) },
+                    px: { xs: padding(0.75), sm: padding(1) },
+                    fontSize: 'inherit',
+                    whiteSpace: { xs: 'nowrap', sm: 'normal' },
                   },
                   '& .MuiTableHead .MuiTableCell-root': {
                     borderBottom: '1px dotted #E5E7EB',
@@ -778,48 +838,48 @@ const PayslipSetupSettings: React.FC<PayslipSetupSettingsProps> = ({
               >
                 <TableHead>
                   <TableRow sx={{ backgroundColor: 'transparent' }}>
-                    <TableCell sx={{ fontSize: fontSize(11), fontWeight: 700, color: '#6F7CF9' }}>
+                    <TableCell sx={{ fontSize: 'inherit', fontWeight: 700, color: '#6F7CF9' }}>
                       EARNINGS
                     </TableCell>
-                    <TableCell sx={{ fontSize: fontSize(11), fontWeight: 700, color: '#6F7CF9', textAlign: 'right' }}>
+                    <TableCell sx={{ fontSize: 'inherit', fontWeight: 700, color: '#6F7CF9', textAlign: 'right' }}>
                       AMOUNT
                     </TableCell>
-                    <TableCell sx={{ fontSize: fontSize(11), fontWeight: 700, color: '#6F7CF9', textAlign: 'right' }}>
+                    <TableCell sx={{ fontSize: 'inherit', fontWeight: 700, color: '#6F7CF9', textAlign: 'right' }}>
                       YTD
                     </TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
                   <TableRow>
-                    <TableCell sx={{ fontSize: fontSize(10), color: '#000' }}>
+                    <TableCell sx={{ fontSize: 'inherit', color: '#000' }}>
                       Basic
                     </TableCell>
-                    <TableCell sx={{ fontSize: fontSize(10), color: '#000', textAlign: 'right' }}>
+                    <TableCell sx={{ fontSize: 'inherit', color: '#000', textAlign: 'right' }}>
                       ₹25,000.00
                     </TableCell>
-                    <TableCell sx={{ fontSize: fontSize(10), color: '#000', textAlign: 'right' }}>
+                    <TableCell sx={{ fontSize: 'inherit', color: '#000', textAlign: 'right' }}>
                       ₹75,000.00
                     </TableCell>
                   </TableRow>
                   <TableRow>
-                    <TableCell sx={{ fontSize: fontSize(10), color: '#000' }}>
+                    <TableCell sx={{ fontSize: 'inherit', color: '#000' }}>
                       House Rent Allowance
                     </TableCell>
-                    <TableCell sx={{ fontSize: fontSize(10), color: '#000', textAlign: 'right' }}>
+                    <TableCell sx={{ fontSize: 'inherit', color: '#000', textAlign: 'right' }}>
                       ₹12,500.00
                     </TableCell>
-                    <TableCell sx={{ fontSize: fontSize(10), color: '#000', textAlign: 'right' }}>
+                    <TableCell sx={{ fontSize: 'inherit', color: '#000', textAlign: 'right' }}>
                       ₹37,500.00
                     </TableCell>
                   </TableRow>
                   <TableRow>
-                    <TableCell sx={{ fontSize: fontSize(10), color: '#000' }}>
+                    <TableCell sx={{ fontSize: 'inherit', color: '#000' }}>
                       Other Allowance
                     </TableCell>
-                    <TableCell sx={{ fontSize: fontSize(10), color: '#000', textAlign: 'right' }}>
+                    <TableCell sx={{ fontSize: 'inherit', color: '#000', textAlign: 'right' }}>
                       ₹5,200.00
                     </TableCell>
-                    <TableCell sx={{ fontSize: fontSize(10), color: '#000', textAlign: 'right' }}>
+                    <TableCell sx={{ fontSize: 'inherit', color: '#000', textAlign: 'right' }}>
                       ₹15,600.00
                     </TableCell>
                   </TableRow>
@@ -846,18 +906,21 @@ const PayslipSetupSettings: React.FC<PayslipSetupSettingsProps> = ({
             </Box>
 
             {/* Deductions Table */}
-            <Box sx={{ width: '100%' }}>
+            <Box sx={{ width: '100%', overflowX: 'auto' }}>
               <Table 
                 size="small" 
                 sx={{ 
-                  fontSize: fontSize(10),
+                  fontSize: { xs: fontSize(9), sm: fontSize(9.5), md: fontSize(10) },
                   border: 'none',
                   width: '100%',
+                  minWidth: { xs: 400, sm: 'auto' },
                   '& .MuiTableCell-root': {
                     border: 'none',
                     borderBottom: '1px dotted #E5E7EB',
-                    py: padding(0.75),
-                    px: padding(1),
+                    py: { xs: padding(0.5), sm: padding(0.75) },
+                    px: { xs: padding(0.75), sm: padding(1) },
+                    fontSize: 'inherit',
+                    whiteSpace: { xs: 'nowrap', sm: 'normal' },
                   },
                   '& .MuiTableHead .MuiTableCell-root': {
                     borderBottom: '1px dotted #E5E7EB',
@@ -879,24 +942,24 @@ const PayslipSetupSettings: React.FC<PayslipSetupSettingsProps> = ({
                 </TableHead>
                 <TableBody>
                   <TableRow>
-                    <TableCell sx={{ fontSize: fontSize(10), color: '#000' }}>
+                    <TableCell sx={{ fontSize: 'inherit', color: '#000' }}>
                       EPF contribution
                     </TableCell>
-                    <TableCell sx={{ fontSize: fontSize(10), color: '#000', textAlign: 'right' }}>
+                    <TableCell sx={{ fontSize: 'inherit', color: '#000', textAlign: 'right' }}>
                       ₹3,000.00
                     </TableCell>
-                    <TableCell sx={{ fontSize: fontSize(10), color: '#000', textAlign: 'right' }}>
+                    <TableCell sx={{ fontSize: 'inherit', color: '#000', textAlign: 'right' }}>
                       ₹9,000.00
                     </TableCell>
                   </TableRow>
                   <TableRow>
-                    <TableCell sx={{ fontSize: fontSize(10), color: '#000' }}>
+                    <TableCell sx={{ fontSize: 'inherit', color: '#000' }}>
                       Income Tax
                     </TableCell>
-                    <TableCell sx={{ fontSize: fontSize(10), color: '#000', textAlign: 'right' }}>
+                    <TableCell sx={{ fontSize: 'inherit', color: '#000', textAlign: 'right' }}>
                       ₹850.00
                     </TableCell>
-                    <TableCell sx={{ fontSize: fontSize(10), color: '#000', textAlign: 'right' }}>
+                    <TableCell sx={{ fontSize: 'inherit', color: '#000', textAlign: 'right' }}>
                       ₹2,550.00
                     </TableCell>
                   </TableRow>
@@ -925,17 +988,20 @@ const PayslipSetupSettings: React.FC<PayslipSetupSettingsProps> = ({
 
             {/* Reimbursements Table for Template 4 - Outside the grid */}
             {design === 'geometric' && (
-            <Box sx={{ mb: padding(1.5) }}>
+            <Box sx={{ mb: padding(1.5), overflowX: 'auto' }}>
               <Table 
                 size="small" 
                 sx={{ 
-                  fontSize: fontSize(10),
+                  fontSize: { xs: fontSize(9), sm: fontSize(9.5), md: fontSize(10) },
                   border: 'none',
+                  minWidth: { xs: 400, sm: 'auto' },
                   '& .MuiTableCell-root': {
                     border: 'none',
                     borderBottom: '1px dotted #E5E7EB',
-                    py: padding(0.75),
-                    px: padding(1),
+                    py: { xs: padding(0.5), sm: padding(0.75) },
+                    px: { xs: padding(0.75), sm: padding(1) },
+                    fontSize: 'inherit',
+                    whiteSpace: { xs: 'nowrap', sm: 'normal' },
                   },
                   '& .MuiTableHead .MuiTableCell-root': {
                     borderBottom: '1px dotted #E5E7EB',
@@ -957,24 +1023,24 @@ const PayslipSetupSettings: React.FC<PayslipSetupSettingsProps> = ({
                   </TableHead>
                   <TableBody>
                     <TableRow>
-                      <TableCell sx={{ fontSize: fontSize(10), color: '#000' }}>
+                      <TableCell sx={{ fontSize: 'inherit', color: '#000' }}>
                         Fuel Reimbursement
                       </TableCell>
-                      <TableCell sx={{ fontSize: fontSize(10), color: '#000', textAlign: 'right' }}>
+                      <TableCell sx={{ fontSize: 'inherit', color: '#000', textAlign: 'right' }}>
                         ₹500.00
                       </TableCell>
-                      <TableCell sx={{ fontSize: fontSize(10), color: '#000', textAlign: 'right' }}>
+                      <TableCell sx={{ fontSize: 'inherit', color: '#000', textAlign: 'right' }}>
                         ₹1,500.00
                       </TableCell>
                     </TableRow>
                     <TableRow>
-                      <TableCell sx={{ fontSize: fontSize(10), color: '#000' }}>
+                      <TableCell sx={{ fontSize: 'inherit', color: '#000' }}>
                         Driver Reimbursement
                       </TableCell>
-                      <TableCell sx={{ fontSize: fontSize(10), color: '#000', textAlign: 'right' }}>
+                      <TableCell sx={{ fontSize: 'inherit', color: '#000', textAlign: 'right' }}>
                         ₹2,000.00
                       </TableCell>
-                      <TableCell sx={{ fontSize: fontSize(10), color: '#000', textAlign: 'right' }}>
+                      <TableCell sx={{ fontSize: 'inherit', color: '#000', textAlign: 'right' }}>
                         ₹6,000.00
                       </TableCell>
                     </TableRow>
@@ -1013,7 +1079,7 @@ const PayslipSetupSettings: React.FC<PayslipSetupSettingsProps> = ({
             >
               <Typography
                 sx={{
-                  fontSize: fontSize(13),
+                  fontSize: { xs: fontSize(11), sm: fontSize(12), md: fontSize(13) },
                   fontWeight: 700,
                   mb: padding(0.5),
                   color: '#000',
@@ -1023,7 +1089,7 @@ const PayslipSetupSettings: React.FC<PayslipSetupSettingsProps> = ({
               </Typography>
               <Typography
                 sx={{
-                  fontSize: fontSize(10),
+                  fontSize: { xs: fontSize(9), sm: fontSize(9.5), md: fontSize(10) },
                   color: '#000',
                   fontStyle: 'italic',
                   mb: padding(0.5),
@@ -1033,7 +1099,7 @@ const PayslipSetupSettings: React.FC<PayslipSetupSettingsProps> = ({
               </Typography>
               <Typography
                 sx={{
-                  fontSize: fontSize(9),
+                  fontSize: { xs: fontSize(8), sm: fontSize(8.5), md: fontSize(9) },
                   color: '#000',
                   mt: padding(0.5),
                 }}
@@ -1047,19 +1113,22 @@ const PayslipSetupSettings: React.FC<PayslipSetupSettingsProps> = ({
           // Templates 1 and 2 - Stacked Layout (Earnings, Deductions, Reimbursements all stacked)
           <>
             {/* Earnings Table */}
-            <Box sx={{ mb: padding(1.5) }}>
+            <Box sx={{ mb: padding(1.5), overflowX: 'auto' }}>
               <Table 
                 size="small" 
                 sx={{ 
-                  fontSize: fontSize(10),
+                  fontSize: { xs: fontSize(9), sm: fontSize(9.5), md: fontSize(10) },
                   border: 'none',
+                  minWidth: { xs: 400, sm: 'auto' },
                   '& .MuiTableCell-root': {
                     border: 'none',
                     borderLeft: 'none',
                     borderRight: 'none',
                     borderBottom: '1px solid #E5E7EB',
-                    py: padding(0.75),
-                    px: padding(1),
+                    py: { xs: padding(0.5), sm: padding(0.75) },
+                    px: { xs: padding(0.75), sm: padding(1) },
+                    fontSize: 'inherit',
+                    whiteSpace: { xs: 'nowrap', sm: 'normal' },
                   },
                   '& .MuiTableHead .MuiTableCell-root': {
                     borderBottom: design === 'modern' ? '2px solid #E5E7EB' : '1px solid #E5E7EB',
@@ -1081,35 +1150,35 @@ const PayslipSetupSettings: React.FC<PayslipSetupSettingsProps> = ({
                 </TableHead>
                 <TableBody>
                   <TableRow>
-                    <TableCell sx={{ fontSize: fontSize(10), color: '#000' }}>
+                    <TableCell sx={{ fontSize: 'inherit', color: '#000' }}>
                       Basic
                     </TableCell>
-                    <TableCell sx={{ fontSize: fontSize(10), color: '#000', textAlign: 'right' }}>
+                    <TableCell sx={{ fontSize: 'inherit', color: '#000', textAlign: 'right' }}>
                       ₹25,000.00
                     </TableCell>
-                    <TableCell sx={{ fontSize: fontSize(10), color: '#000', textAlign: 'right' }}>
+                    <TableCell sx={{ fontSize: 'inherit', color: '#000', textAlign: 'right' }}>
                       ₹75,000.00
                     </TableCell>
                   </TableRow>
                   <TableRow>
-                    <TableCell sx={{ fontSize: fontSize(10), color: '#000' }}>
+                    <TableCell sx={{ fontSize: 'inherit', color: '#000' }}>
                       House Rent Allowance
                     </TableCell>
-                    <TableCell sx={{ fontSize: fontSize(10), color: '#000', textAlign: 'right' }}>
+                    <TableCell sx={{ fontSize: 'inherit', color: '#000', textAlign: 'right' }}>
                       ₹12,500.00
                     </TableCell>
-                    <TableCell sx={{ fontSize: fontSize(10), color: '#000', textAlign: 'right' }}>
+                    <TableCell sx={{ fontSize: 'inherit', color: '#000', textAlign: 'right' }}>
                       ₹37,500.00
                     </TableCell>
                   </TableRow>
                   <TableRow>
-                    <TableCell sx={{ fontSize: fontSize(10), color: '#000' }}>
+                    <TableCell sx={{ fontSize: 'inherit', color: '#000' }}>
                       Other Allowance
                     </TableCell>
-                    <TableCell sx={{ fontSize: fontSize(10), color: '#000', textAlign: 'right' }}>
+                    <TableCell sx={{ fontSize: 'inherit', color: '#000', textAlign: 'right' }}>
                       ₹5,200.00
                     </TableCell>
-                    <TableCell sx={{ fontSize: fontSize(10), color: '#000', textAlign: 'right' }}>
+                    <TableCell sx={{ fontSize: 'inherit', color: '#000', textAlign: 'right' }}>
                       ₹15,600.00
                     </TableCell>
                   </TableRow>
@@ -1136,19 +1205,22 @@ const PayslipSetupSettings: React.FC<PayslipSetupSettingsProps> = ({
             </Box>
 
             {/* Deductions Table */}
-            <Box sx={{ mb: padding(1.5) }}>
+            <Box sx={{ mb: padding(1.5), overflowX: 'auto' }}>
               <Table 
                 size="small" 
                 sx={{ 
-                  fontSize: fontSize(10),
+                  fontSize: { xs: fontSize(9), sm: fontSize(9.5), md: fontSize(10) },
                   border: 'none',
+                  minWidth: { xs: 400, sm: 'auto' },
                   '& .MuiTableCell-root': {
                     border: 'none',
                     borderLeft: 'none',
                     borderRight: 'none',
                     borderBottom: '1px solid #E5E7EB',
-                    py: padding(0.75),
-                    px: padding(1),
+                    py: { xs: padding(0.5), sm: padding(0.75) },
+                    px: { xs: padding(0.75), sm: padding(1) },
+                    fontSize: 'inherit',
+                    whiteSpace: { xs: 'nowrap', sm: 'normal' },
                   },
                   '& .MuiTableHead .MuiTableCell-root': {
                     borderBottom: design === 'modern' ? '2px solid #E5E7EB' : '1px solid #E5E7EB',
@@ -1170,24 +1242,24 @@ const PayslipSetupSettings: React.FC<PayslipSetupSettingsProps> = ({
                 </TableHead>
                 <TableBody>
                   <TableRow>
-                    <TableCell sx={{ fontSize: fontSize(10), color: '#000' }}>
+                    <TableCell sx={{ fontSize: 'inherit', color: '#000' }}>
                       EPF contribution
                     </TableCell>
-                    <TableCell sx={{ fontSize: fontSize(10), color: '#000', textAlign: 'right' }}>
+                    <TableCell sx={{ fontSize: 'inherit', color: '#000', textAlign: 'right' }}>
                       ₹3,000.00
                     </TableCell>
-                    <TableCell sx={{ fontSize: fontSize(10), color: '#000', textAlign: 'right' }}>
+                    <TableCell sx={{ fontSize: 'inherit', color: '#000', textAlign: 'right' }}>
                       ₹9,000.00
                     </TableCell>
                   </TableRow>
                   <TableRow>
-                    <TableCell sx={{ fontSize: fontSize(10), color: '#000' }}>
+                    <TableCell sx={{ fontSize: 'inherit', color: '#000' }}>
                       Income Tax
                     </TableCell>
-                    <TableCell sx={{ fontSize: fontSize(10), color: '#000', textAlign: 'right' }}>
+                    <TableCell sx={{ fontSize: 'inherit', color: '#000', textAlign: 'right' }}>
                       ₹850.00
                     </TableCell>
-                    <TableCell sx={{ fontSize: fontSize(10), color: '#000', textAlign: 'right' }}>
+                    <TableCell sx={{ fontSize: 'inherit', color: '#000', textAlign: 'right' }}>
                       ₹2,550.00
                     </TableCell>
                   </TableRow>
@@ -1214,19 +1286,22 @@ const PayslipSetupSettings: React.FC<PayslipSetupSettingsProps> = ({
             </Box>
 
             {/* Reimbursements Table */}
-            <Box sx={{ mb: padding(1.5) }}>
+            <Box sx={{ mb: padding(1.5), overflowX: 'auto' }}>
               <Table 
                 size="small" 
                 sx={{ 
-                  fontSize: fontSize(10),
+                  fontSize: { xs: fontSize(9), sm: fontSize(9.5), md: fontSize(10) },
                   border: 'none',
+                  minWidth: { xs: 400, sm: 'auto' },
                   '& .MuiTableCell-root': {
                     border: 'none',
                     borderLeft: 'none',
                     borderRight: 'none',
                     borderBottom: '1px solid #E5E7EB',
-                    py: padding(0.75),
-                    px: padding(1),
+                    py: { xs: padding(0.5), sm: padding(0.75) },
+                    px: { xs: padding(0.75), sm: padding(1) },
+                    fontSize: 'inherit',
+                    whiteSpace: { xs: 'nowrap', sm: 'normal' },
                   },
                   '& .MuiTableHead .MuiTableCell-root': {
                     borderBottom: design === 'modern' ? '2px solid #E5E7EB' : '1px solid #E5E7EB',
@@ -1248,24 +1323,24 @@ const PayslipSetupSettings: React.FC<PayslipSetupSettingsProps> = ({
                 </TableHead>
                 <TableBody>
                   <TableRow>
-                    <TableCell sx={{ fontSize: fontSize(10), color: '#000' }}>
+                    <TableCell sx={{ fontSize: 'inherit', color: '#000' }}>
                       Fuel Reimbursement
                     </TableCell>
-                    <TableCell sx={{ fontSize: fontSize(10), color: '#000', textAlign: 'right' }}>
+                    <TableCell sx={{ fontSize: 'inherit', color: '#000', textAlign: 'right' }}>
                       ₹500.00
                     </TableCell>
-                    <TableCell sx={{ fontSize: fontSize(10), color: '#000', textAlign: 'right' }}>
+                    <TableCell sx={{ fontSize: 'inherit', color: '#000', textAlign: 'right' }}>
                       ₹1,500.00
                     </TableCell>
                   </TableRow>
                   <TableRow>
-                    <TableCell sx={{ fontSize: fontSize(10), color: '#000' }}>
+                    <TableCell sx={{ fontSize: 'inherit', color: '#000' }}>
                       Driver Reimbursement
                     </TableCell>
-                    <TableCell sx={{ fontSize: fontSize(10), color: '#000', textAlign: 'right' }}>
+                    <TableCell sx={{ fontSize: 'inherit', color: '#000', textAlign: 'right' }}>
                       ₹2,000.00
                     </TableCell>
-                    <TableCell sx={{ fontSize: fontSize(10), color: '#000', textAlign: 'right' }}>
+                    <TableCell sx={{ fontSize: 'inherit', color: '#000', textAlign: 'right' }}>
                       ₹6,000.00
                     </TableCell>
                   </TableRow>
@@ -1313,33 +1388,33 @@ const PayslipSetupSettings: React.FC<PayslipSetupSettingsProps> = ({
                 mb: padding(0.5),
               }}
             >
-              <Typography
-                sx={{
-                  fontSize: fontSize(10),
-                  color: '#000',
-                }}
-              >
-                NET PAY (Gross Earning - Total Deductions + Reimbursment)
-              </Typography>
-              <Typography
-                sx={{
-                  fontSize: fontSize(13),
-                  fontWeight: 700,
-                  color: '#000',
-                }}
-              >
-                ₹ 45,150.00
-              </Typography>
-            </Box>
-            {/* Second Line: Total Net Payable in words - left aligned */}
             <Typography
               sx={{
-                fontSize: fontSize(10),
+                fontSize: { xs: fontSize(9), sm: fontSize(9.5), md: fontSize(10) },
                 color: '#000',
               }}
             >
-              Total Net Payable ₹45,150.00 (Rupees forty five thousand one hundred & fifty only)
+              NET PAY (Gross Earning - Total Deductions + Reimbursment)
             </Typography>
+            <Typography
+              sx={{
+                fontSize: { xs: fontSize(11), sm: fontSize(12), md: fontSize(13) },
+                fontWeight: 700,
+                color: '#000',
+              }}
+            >
+              ₹ 45,150.00
+            </Typography>
+          </Box>
+          {/* Second Line: Total Net Payable in words - left aligned */}
+          <Typography
+            sx={{
+              fontSize: { xs: fontSize(9), sm: fontSize(9.5), md: fontSize(10) },
+              color: '#000',
+            }}
+          >
+            Total Net Payable ₹45,150.00 (Rupees forty five thousand one hundred & fifty only)
+          </Typography>
           </Box>
         ) : design !== 'geometric' ? (
           <Box
@@ -1353,7 +1428,7 @@ const PayslipSetupSettings: React.FC<PayslipSetupSettingsProps> = ({
           >
             <Typography
               sx={{
-                fontSize: fontSize(13),
+                fontSize: { xs: fontSize(11), sm: fontSize(12), md: fontSize(13) },
                 fontWeight: 700,
                 mb: padding(0.5),
                 color: '#000',
@@ -1363,7 +1438,7 @@ const PayslipSetupSettings: React.FC<PayslipSetupSettingsProps> = ({
             </Typography>
             <Typography
               sx={{
-                fontSize: fontSize(10),
+                fontSize: { xs: fontSize(9), sm: fontSize(9.5), md: fontSize(10) },
                 color: '#6B7280',
                 fontStyle: 'italic',
                 mb: padding(0.5),
@@ -1373,7 +1448,7 @@ const PayslipSetupSettings: React.FC<PayslipSetupSettingsProps> = ({
             </Typography>
             <Typography
               sx={{
-                fontSize: fontSize(9),
+                fontSize: { xs: fontSize(8), sm: fontSize(8.5), md: fontSize(9) },
                 color: '#6B7280',
                 mt: padding(0.5),
               }}
@@ -1442,7 +1517,7 @@ const PayslipSetupSettings: React.FC<PayslipSetupSettingsProps> = ({
       <Box
         sx={{
           display: 'flex',
-          gap: 3,
+          gap: { xs: 2, sm: 3 },
           pb: 2,
           overflowX: 'auto',
           overflowY: 'hidden',
@@ -1474,7 +1549,7 @@ const PayslipSetupSettings: React.FC<PayslipSetupSettingsProps> = ({
                   display: 'flex',
                   flexDirection: 'column',
                   alignItems: 'center',
-                  minWidth: 280,
+                  minWidth: { xs: 240, sm: 280 },
                   flexShrink: 0,
                 }}
               >
@@ -1576,7 +1651,13 @@ const PayslipSetupSettings: React.FC<PayslipSetupSettingsProps> = ({
       </Box>
 
       {/* Action Buttons */}
-      <Box sx={{ mt: 4, display: 'flex', justifyContent: 'flex-end', gap: 2 }}>
+      <Box sx={{ 
+        mt: 4, 
+        display: 'flex', 
+        flexDirection: { xs: 'column-reverse', sm: 'row' },
+        justifyContent: { xs: 'stretch', sm: 'flex-end' }, 
+        gap: 2 
+      }}>
         <Button
           variant='outlined'
           onClick={() => {
@@ -1629,11 +1710,10 @@ const PayslipSetupSettings: React.FC<PayslipSetupSettingsProps> = ({
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
+            fontWeight: 700,
           }}
         >
-          <Typography variant='h6' fontWeight={700}>
-            {templates.find(t => t.id === viewModel)?.name}
-          </Typography>
+          {templates.find(t => t.id === viewModel)?.name}
           <IconButton
             onClick={() => setViewModel(null)}
             sx={{ color: '#6B7280' }}
@@ -1641,9 +1721,29 @@ const PayslipSetupSettings: React.FC<PayslipSetupSettingsProps> = ({
             <CloseIcon />
           </IconButton>
         </DialogTitle>
-        <DialogContent>
+        <DialogContent
+          sx={{
+            p: { xs: 1, sm: 2 },
+            overflowX: 'auto',
+            '&::-webkit-scrollbar': {
+              width: 8,
+              height: 8,
+            },
+            '&::-webkit-scrollbar-track': {
+              backgroundColor: '#F3F4F6',
+              borderRadius: 4,
+            },
+            '&::-webkit-scrollbar-thumb': {
+              backgroundColor: '#9CA3AF',
+              borderRadius: 4,
+              '&:hover': {
+                backgroundColor: '#6B7280',
+              },
+            },
+          }}
+        >
           {viewModel && (
-            <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
+            <Box sx={{ display: 'flex', justifyContent: 'center', p: { xs: 1, sm: 2 } }}>
               <PayslipContent
                 model={templates.find(t => t.id === viewModel)!}
                 isPreview={false}

@@ -5,7 +5,7 @@ interface DepartmentCardProps {
   name: string;
 }
 
-const DepartmentCard: React.FC<DepartmentCardProps> = ({ name }) => {
+const DepartmentCard: React.FC<DepartmentCardProps> = React.memo(({ name }) => {
   return (
     <Box
       sx={{
@@ -32,7 +32,9 @@ const DepartmentCard: React.FC<DepartmentCardProps> = ({ name }) => {
       </Typography>
     </Box>
   );
-};
+});
+
+DepartmentCard.displayName = 'DepartmentCard';
 
 export default DepartmentCard;
 

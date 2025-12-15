@@ -10,12 +10,12 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 
 import ExportDropdown from '../../Employee/Components/ExportDropdown';
 import DeductionList from '../components/DeductionList';
 
-const DeductionPage: React.FC = () => {
+const DeductionPage: React.FC = React.memo(() => {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<'All' | 'Paid' | 'Pending'>(
     'All',
@@ -182,7 +182,9 @@ const DeductionPage: React.FC = () => {
       </Paper>
     </Box>
   );
-};
+});
+
+DeductionPage.displayName = 'DeductionPage';
 
 export default DeductionPage;
 

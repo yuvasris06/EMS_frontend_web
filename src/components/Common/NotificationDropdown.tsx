@@ -269,7 +269,7 @@ const NotificationDropdown: React.FC<NotificationDropdownProps> = ({
 
       {/* Footer - Mark all as read */}
       {notifications.length > 0 && unreadCount > 0 && (
-        <>
+        <Box>
           <Divider />
           <Box sx={{ p: 1, textAlign: 'center' }}>
             <Button
@@ -290,7 +290,7 @@ const NotificationDropdown: React.FC<NotificationDropdownProps> = ({
               Mark all as read
             </Button>
           </Box>
-        </>
+        </Box>
       )}
     </Menu>
   );

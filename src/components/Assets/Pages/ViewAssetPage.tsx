@@ -15,7 +15,7 @@ import {
   TableRow,
   Typography,
 } from '@mui/material';
-import React, { useMemo } from 'react';
+import React, { useMemo, useCallback } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 
 import { MOCK_ASSETS } from '../../../constants/mockAssets';
@@ -57,10 +57,10 @@ const ViewAssetPage: React.FC = () => {
     asset.assignedEmail ||
     (asset.assignedTo ? `${asset.assignedTo.toLowerCase().replace(/\s+/g, '.')}@company.com` : '—');
 
-  const formatCurrency = (val?: number) =>
-    typeof val === 'number' ? `₹ ${val.toLocaleString('en-IN')}` : '—';
+  const formatCurrency = useCallback((val?: number) =>
+    typeof val === 'number' ? `₹ ${val.toLocaleString('en-IN')}` : '—', []);
 
-  const assetDetailItems = [
+  const assetDetailItems = useMemo(() => [
     { label: 'Asset Name', value: asset.name },
     { label: 'Model Name', value: asset.modelName ?? asset.name },
     { label: 'Category', value: asset.category },
@@ -74,7 +74,7 @@ const ViewAssetPage: React.FC = () => {
     { label: 'Maintained By', value: asset.maintainedBy ?? '—' },
     { label: 'Assigned By', value: asset.assignedBy ?? '—' },
     { label: 'Remark', value: asset.remarks ?? '—', fullRow: true },
-  ];
+  ], [asset, formatCurrency]);
 
   return (
     <Box
@@ -275,7 +275,7 @@ const ViewAssetPage: React.FC = () => {
   );
 };
 
-const SectionCard = ({
+const SectionCard = React.memo(({
   title,
   children,
 }: {
@@ -303,9 +303,11 @@ const SectionCard = ({
     </Box>
     <Box sx={{ p: { xs: 2, md: 3 } }}>{children}</Box>
   </Paper>
-);
+));
 
-const DetailCard = ({ label, value }: { label: string; value: React.ReactNode }) => (
+SectionCard.displayName = 'SectionCard';
+
+const DetailCard = React.memo(({ label, value }: { label: string; value: React.ReactNode }) => (
   <Box
     sx={{
       border: '1px solid #ECEFF3',
@@ -322,16 +324,20 @@ const DetailCard = ({ label, value }: { label: string; value: React.ReactNode })
       {value}
     </Typography>
   </Box>
-);
+));
 
-const DetailRow = ({ label, value }: { label: string; value: React.ReactNode }) => (
+DetailCard.displayName = 'DetailCard';
+
+const DetailRow = React.memo(({ label, value }: { label: string; value: React.ReactNode }) => (
   <Box>
     <Typography variant='caption' color='text.secondary'>
       {label}
     </Typography>
     <Typography fontWeight={600}>{value}</Typography>
   </Box>
-);
+));
+
+DetailRow.displayName = 'DetailRow';
 
 export default ViewAssetPage;
 

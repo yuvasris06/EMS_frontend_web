@@ -1,6 +1,6 @@
 import HomeIcon from '@mui/icons-material/Home';
 import { Box, Breadcrumbs, Paper, Typography } from '@mui/material';
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 
@@ -23,11 +23,11 @@ const INITIAL_FORM_STATE: AssetDetailsFormState = {
   images: [],
 };
 
-const CreateAssetPage: React.FC = () => {
+const CreateAssetPage: React.FC = React.memo(() => {
   const navigate = useNavigate();
   const [formData, setFormData] = useState<AssetDetailsFormState>(INITIAL_FORM_STATE);
 
-  const handleCancel = () => {
+  const handleCancel = useCallback(() => {
     Swal.fire({
       title: 'Discard asset draft?',
       text: 'Your unsaved changes will be lost.',
@@ -42,9 +42,9 @@ const CreateAssetPage: React.FC = () => {
         navigate('/assets');
       }
     });
-  };
+  }, [formData.images, navigate]);
 
-  const handleSubmit = () => {
+  const handleSubmit = useCallback(() => {
     formData.images.forEach(image => URL.revokeObjectURL(image.preview));
     Swal.fire({
       icon: 'success',
@@ -52,7 +52,7 @@ const CreateAssetPage: React.FC = () => {
       text: 'The asset has been added to the inventory.',
       confirmButtonText: 'Go to assets',
     }).then(() => navigate('/assets'));
-  };
+  }, [formData.images, navigate]);
 
   return (
     <Paper
@@ -122,7 +122,9 @@ const CreateAssetPage: React.FC = () => {
       </Box>
     </Paper>
   );
-};
+});
+
+CreateAssetPage.displayName = 'CreateAssetPage';
 
 export default CreateAssetPage;
 

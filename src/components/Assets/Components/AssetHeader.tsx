@@ -11,7 +11,7 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ExportDropdown from '../../Employee/Components/ExportDropdown';
 
@@ -23,7 +23,7 @@ interface AssetHeaderProps {
   onAddAsset: () => void;
 }
 
-const AssetHeader: React.FC<AssetHeaderProps> = ({
+const AssetHeader: React.FC<AssetHeaderProps> = React.memo(({
   search,
   onSearchChange,
   totalAssets,
@@ -32,25 +32,41 @@ const AssetHeader: React.FC<AssetHeaderProps> = ({
 }) => {
   const navigate = useNavigate();
   const [searchInput, setSearchInput] = useState(search);
-  const [debounceTimer, setDebounceTimer] = useState<number | undefined>(
-    undefined
-  );
+  const debounceTimerRef = useRef<number | undefined>(undefined);
 
   useEffect(() => {
     setSearchInput(search);
   }, [search]);
 
-  const handleSearchInput = (value: string) => {
+  useEffect(() => {
+    return () => {
+      if (debounceTimerRef.current) {
+        window.clearTimeout(debounceTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleSearchInput = useCallback((value: string) => {
     setSearchInput(value);
-    if (debounceTimer) window.clearTimeout(debounceTimer);
-    const timer = window.setTimeout(() => {
+    if (debounceTimerRef.current) {
+      window.clearTimeout(debounceTimerRef.current);
+    }
+    debounceTimerRef.current = window.setTimeout(() => {
       onSearchChange(value);
     }, 300);
-    setDebounceTimer(timer);
-  };
+  }, [onSearchChange]);
+
+  const handleKeyDown = useCallback((event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'Enter') {
+      if (debounceTimerRef.current) {
+        window.clearTimeout(debounceTimerRef.current);
+      }
+      onSearchChange(searchInput);
+    }
+  }, [searchInput, onSearchChange]);
 
   return (
-    <Stack spacing={3}>
+    <Stack spacing={{ xs: 2, md: 3 }}>
       <Breadcrumbs separator='›' aria-label='breadcrumb'>
         <Typography
           sx={{
@@ -58,12 +74,13 @@ const AssetHeader: React.FC<AssetHeaderProps> = ({
             alignItems: 'center',
             gap: 0.5,
             cursor: 'pointer',
+            fontSize: { xs: 12, md: 14 },
           }}
           onClick={() => navigate('/dashboard')}
         >
-          <HomeIcon fontSize='small' />
+          <HomeIcon sx={{ fontSize: { xs: 16, md: 20 } }} />
         </Typography>
-        <Typography color='text.primary' sx={{ fontSize: 14 }}>
+        <Typography color='text.primary' sx={{ fontSize: { xs: 12, md: 14 } }}>
           Assets
         </Typography>
       </Breadcrumbs>
@@ -71,19 +88,28 @@ const AssetHeader: React.FC<AssetHeaderProps> = ({
       <Box
         sx={{
           display: 'flex',
+          flexDirection: { xs: 'column', md: 'row' },
           justifyContent: 'space-between',
           alignItems: { xs: 'flex-start', md: 'center' },
-          flexWrap: 'wrap',
-          gap: 2,
+          gap: { xs: 2, md: 2 },
         }}
       >
-        <Stack direction='row' spacing={1} alignItems='center'>
-          <Inventory2OutlinedIcon sx={{ color: '#1A165B' }} />
+        <Stack direction='row' spacing={1} alignItems='center' sx={{ width: { xs: '100%', md: 'auto' } }}>
+          <Inventory2OutlinedIcon sx={{ color: '#1A165B', fontSize: { xs: 20, md: 24 } }} />
           <Box>
-            <Typography variant='h6' fontWeight={600} color='text.primary'>
+            <Typography 
+              variant='h6' 
+              fontWeight={600} 
+              color='text.primary'
+              sx={{ fontSize: { xs: 16, md: 20 } }}
+            >
               Asset Inventory
             </Typography>
-            <Typography variant='body2' color='text.secondary'>
+            <Typography 
+              variant='body2' 
+              color='text.secondary'
+              sx={{ fontSize: { xs: 11, md: 14 } }}
+            >
               {totalAssets} assets tracked
             </Typography>
           </Box>
@@ -91,8 +117,9 @@ const AssetHeader: React.FC<AssetHeaderProps> = ({
 
         <Stack
           direction={{ xs: 'column', sm: 'row' }}
-          spacing={1}
-          alignItems='center'
+          spacing={{ xs: 1.5, sm: 1 }}
+          alignItems={{ xs: 'stretch', sm: 'center' }}
+          sx={{ width: { xs: '100%', md: 'auto' } }}
         >
           <TextField
             placeholder='Search by Asset ID/name'
@@ -101,27 +128,24 @@ const AssetHeader: React.FC<AssetHeaderProps> = ({
             InputProps={{
               startAdornment: (
                 <InputAdornment position='start'>
-                  <SearchIcon fontSize='small' sx={{ color: '#8C8AA0' }} />
+                  <SearchIcon sx={{ fontSize: { xs: 16, md: 20 }, color: '#8C8AA0' }} />
                 </InputAdornment>
               ),
             }}
             sx={{
+              width: { xs: '100%', sm: 'auto' },
               minWidth: { xs: '100%', sm: 260 },
               '& .MuiOutlinedInput-root': {
-                height: 40,
+                height: { xs: 36, md: 40 },
                 borderRadius: 1,
+                fontSize: { xs: 13, md: 14 },
               },
             }}
             onChange={event => handleSearchInput(event.target.value)}
-            onKeyDown={event => {
-              if (event.key === 'Enter') {
-                if (debounceTimer) window.clearTimeout(debounceTimer);
-                onSearchChange(searchInput);
-              }
-            }}
+            onKeyDown={handleKeyDown}
           />
 
-          <Box sx={{ flexShrink: 0 }}>
+          <Box sx={{ flexShrink: 0, width: { xs: '100%', sm: 'auto' } }}>
             <ExportDropdown
               options={[
                 { label: 'Export as PDF', onClick: onExport },
@@ -132,16 +156,18 @@ const AssetHeader: React.FC<AssetHeaderProps> = ({
 
           <Button
             variant='contained'
-            startIcon={<AddCircleOutlineIcon fontSize='small' />}
+            startIcon={<AddCircleOutlineIcon sx={{ fontSize: { xs: 16, md: 20 } }} />}
             onClick={onAddAsset}
             sx={{
-              height: 40,
+              height: { xs: 36, md: 40 },
               textTransform: 'none',
               borderRadius: 1,
-              px: 2.5,
+              px: { xs: 2, md: 2.5 },
               backgroundColor: '#1A165B',
               color: '#fff',
               fontWeight: 600,
+              fontSize: { xs: 13, md: 14 },
+              width: { xs: '100%', sm: 'auto' },
             }}
           >
             Add asset
@@ -150,6 +176,8 @@ const AssetHeader: React.FC<AssetHeaderProps> = ({
       </Box>
     </Stack>
   );
-};
+});
+
+AssetHeader.displayName = 'AssetHeader';
 
 export default AssetHeader;

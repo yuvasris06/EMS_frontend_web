@@ -14,11 +14,11 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
-import React, { useState } from 'react';
+import React, { useState, useCallback, useMemo } from 'react';
 
 import RequestList from '../components/RequestList';
 
-const RequestPage: React.FC = () => {
+const RequestPage: React.FC = React.memo(() => {
   const [searchTerm, setSearchTerm] = useState('');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
@@ -39,31 +39,31 @@ const RequestPage: React.FC = () => {
     | 'HR & Admin Support'
   >('All');
 
-  const handleOpenDate = (event: React.MouseEvent<HTMLButtonElement>) => {
+  const handleOpenDate = useCallback((event: React.MouseEvent<HTMLButtonElement>) => {
     setDateAnchorEl(event.currentTarget);
-  };
+  }, []);
 
-  const handleCloseDate = () => {
+  const handleCloseDate = useCallback(() => {
     setDateAnchorEl(null);
-  };
+  }, []);
 
-  const handleOpenStatusMenu = (event: React.MouseEvent<HTMLButtonElement>) => {
+  const handleOpenStatusMenu = useCallback((event: React.MouseEvent<HTMLButtonElement>) => {
     setStatusAnchorEl(event.currentTarget);
-  };
+  }, []);
 
-  const handleCloseStatusMenu = () => {
+  const handleCloseStatusMenu = useCallback(() => {
     setStatusAnchorEl(null);
-  };
+  }, []);
 
-  const handleOpenTypeMenu = (event: React.MouseEvent<HTMLButtonElement>) => {
+  const handleOpenTypeMenu = useCallback((event: React.MouseEvent<HTMLButtonElement>) => {
     setTypeAnchorEl(event.currentTarget);
-  };
+  }, []);
 
-  const handleCloseTypeMenu = () => {
+  const handleCloseTypeMenu = useCallback(() => {
     setTypeAnchorEl(null);
-  };
+  }, []);
 
-  const formatDateLabel = () => {
+  const formatDateLabel = useMemo(() => {
     if (!dateFrom || !dateTo) return 'Select date range';
     const format = (value: string) => {
       const d = new Date(value);
@@ -74,7 +74,7 @@ const RequestPage: React.FC = () => {
       return `${dd}/${mm}/${yy}`;
     };
     return `${format(dateFrom)} to ${format(dateTo)}`;
-  };
+  }, [dateFrom, dateTo]);
 
   return (
     <Box
@@ -204,7 +204,7 @@ const RequestPage: React.FC = () => {
                 }}
                 onClick={handleOpenDate}
               >
-                {formatDateLabel()}
+                {formatDateLabel}
               </Button>
 
               <Button
@@ -384,7 +384,9 @@ const RequestPage: React.FC = () => {
       </Paper>
     </Box>
   );
-};
+});
+
+RequestPage.displayName = 'RequestPage';
 
 export default RequestPage;
 

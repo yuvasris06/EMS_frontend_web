@@ -11,7 +11,7 @@ import {
   Paper,
   Typography,
 } from '@mui/material';
-import React, { useMemo } from 'react';
+import React, { useMemo, useCallback } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { projects, Project } from '../../../constants/mockProjects';
 import NotesAndTasksPanel from '../Components/NotesAndTasksPanel';
@@ -61,7 +61,7 @@ const ViewProjectPage: React.FC = () => {
       'A brief elaboration on the headline, highlighting key benefits or unique selling points.',
   };
 
-  const getStatusColor = (status: string) => {
+  const getStatusColor = useCallback((status: string) => {
     switch (status) {
       case 'On-Going':
         return { bg: '#DBEAFE', color: '#1E40AF' };
@@ -74,7 +74,7 @@ const ViewProjectPage: React.FC = () => {
       default:
         return { bg: '#E5E7EB', color: '#374151' };
     }
-  };
+  }, []);
 
   const statusColors = getStatusColor(projectDetails.status);
   const completionPercentage = Math.round(

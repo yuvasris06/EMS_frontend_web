@@ -2,7 +2,7 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import AddIcon from '@mui/icons-material/Add';
 import HomeIcon from '@mui/icons-material/Home';
 import { Avatar, Box, Breadcrumbs, Button, IconButton, Link, Paper, TablePagination, Typography } from '@mui/material';
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import CommonTable, { Column } from '../../Common/Table';
 import AddDeductionModal from '../Components/AddDeductionModal';
@@ -105,33 +105,33 @@ const RunPayrollPage: React.FC = () => {
     [employees, page]
   );
 
-  const handleChangePage = (_event: unknown, newPage: number) => {
+  const handleChangePage = useCallback((_event: unknown, newPage: number) => {
     setPage(newPage);
-  };
+  }, []);
 
   const totalNetSalary = 207094.24;
   const totalDeductions = 10000;
   const totalEmployees = employees.length;
 
-  const formatCurrency = (amount: number) => {
+  const formatCurrency = useCallback((amount: number) => {
     return amount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  };
+  }, []);
 
-  const formatValue = (value: number | null) => {
+  const formatValue = useCallback((value: number | null) => {
     return value !== null ? value.toLocaleString('en-IN') : '—';
-  };
+  }, []);
 
-  const handleAddDeduction = (employee: EmployeePayrollRecord) => {
+  const handleAddDeduction = useCallback((employee: EmployeePayrollRecord) => {
     setSelectedEmployee(employee);
     setIsDeductionModalOpen(true);
-  };
+  }, []);
 
-  const handleAddAllowance = (employee: EmployeePayrollRecord) => {
+  const handleAddAllowance = useCallback((employee: EmployeePayrollRecord) => {
     setSelectedEmployee(employee);
     setIsAllowanceModalOpen(true);
-  };
+  }, []);
 
-  const columns: Column<EmployeePayrollRecord>[] = [
+  const columns: Column<EmployeePayrollRecord>[] = useMemo(() => [
     {
       header: 'name',
       accessor: 'employeeName',
@@ -235,7 +235,7 @@ const RunPayrollPage: React.FC = () => {
       minWidth: 150,
       render: (value) => value.toLocaleString('en-IN'),
     },
-  ];
+  ], [formatValue, handleAddAllowance, handleAddDeduction]);
 
   return (
     <>

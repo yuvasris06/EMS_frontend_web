@@ -21,7 +21,7 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material';
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import CommonTable, { Column } from '../../Common/Table';
 import ExportDropdown from '../../Employee/Components/ExportDropdown';
@@ -29,7 +29,7 @@ import { projects, Project } from '../../../constants/mockProjects';
 import KanbanView from '../Components/KanbanView';
 import ProjectFilterPanel from '../Components/ProjectFilterPanel';
 
-const ProjectsPage: React.FC = () => {
+const ProjectsPage: React.FC = React.memo(() => {
   const navigate = useNavigate();
   const [page, setPage] = useState(0);
   const rowsPerPage = 10;
@@ -67,23 +67,23 @@ const ProjectsPage: React.FC = () => {
     [filteredProjects, page]
   );
 
-  const handleChangePage = (_event: unknown, newPage: number) => {
+  const handleChangePage = useCallback((_event: unknown, newPage: number) => {
     setPage(newPage);
-  };
+  }, []);
 
-  const handleExportPdf = () => {
-    console.log('Export projects as PDF');
-  };
+  const handleExportPdf = useCallback(() => {
+    // TODO: Implement PDF export
+  }, []);
 
-  const handleExportExcel = () => {
-    console.log('Export projects as Excel');
-  };
+  const handleExportExcel = useCallback(() => {
+    // TODO: Implement Excel export
+  }, []);
 
-  const handleAddProject = () => {
+  const handleAddProject = useCallback(() => {
     navigate('/projects/add');
-  };
+  }, [navigate]);
 
-  const getPriorityColor = (priority: string) => {
+  const getPriorityColor = useCallback((priority: string) => {
     switch (priority) {
       case 'High':
         return { bg: '#FEE2E2', color: '#991B1B', border: '#991B1B' };
@@ -94,9 +94,9 @@ const ProjectsPage: React.FC = () => {
       default:
         return { bg: '#E5E7EB', color: '#374151', border: '#374151' };
     }
-  };
+  }, []);
 
-  const getStatusColor = (status: string) => {
+  const getStatusColor = useCallback((status: string) => {
     switch (status) {
       case 'On-Going':
         return { bg: '#DBEAFE', color: '#1E40AF' };
@@ -109,9 +109,9 @@ const ProjectsPage: React.FC = () => {
       default:
         return { bg: '#E5E7EB', color: '#374151' };
     }
-  };
+  }, []);
 
-  const columns: Column<Project>[] = [
+  const columns: Column<Project>[] = useMemo(() => [
     {
       header: 'S.No',
       accessor: 'id',
@@ -278,8 +278,7 @@ const ProjectsPage: React.FC = () => {
               '&:hover': { backgroundColor: '#FEE2E2' },
             }}
             onClick={() => {
-              // Handle delete
-              console.log('Delete project:', row.id);
+              // TODO: Implement delete action
             }}
           >
             <DeleteIcon sx={{ fontSize: 18 }} />
@@ -287,7 +286,7 @@ const ProjectsPage: React.FC = () => {
         </Box>
       ),
     },
-  ];
+  ], [page, rowsPerPage, navigate, getPriorityColor, getStatusColor]);
 
   return (
     <Box
@@ -688,7 +687,9 @@ const ProjectsPage: React.FC = () => {
       </Paper>
     </Box>
   );
-};
+});
+
+ProjectsPage.displayName = 'ProjectsPage';
 
 export default ProjectsPage;
 

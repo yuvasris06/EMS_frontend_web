@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useCallback } from 'react';
 import { IconButton, Typography } from '@mui/material';
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
@@ -17,7 +17,7 @@ interface SimpleMasterPageProps {
   readonly data: readonly SimpleMasterRecord[];
 }
 
-const SimpleMasterPage: React.FC<SimpleMasterPageProps> = ({ title, data }) => {
+const SimpleMasterPage: React.FC<SimpleMasterPageProps> = React.memo(({ title, data }) => {
   const ROWS_PER_PAGE = 10;
   const [page, setPage] = useState(1);
   const [searchTerm, setSearchTerm] = useState('');
@@ -42,9 +42,9 @@ const SimpleMasterPage: React.FC<SimpleMasterPageProps> = ({ title, data }) => {
   const totalCount = data.length;
   const totalPages = Math.max(1, Math.ceil(totalCount / ROWS_PER_PAGE));
 
-  const handlePageChange = (_event: React.ChangeEvent<unknown>, value: number) => {
+  const handlePageChange = useCallback((_event: React.ChangeEvent<unknown>, value: number) => {
     setPage(value);
-  };
+  }, []);
 
   const displayedFrom =
     filteredData.length === 0 ? 0 : (page - 1) * ROWS_PER_PAGE + 1;
@@ -91,7 +91,7 @@ const SimpleMasterPage: React.FC<SimpleMasterPageProps> = ({ title, data }) => {
           sx={{ color: '#4B4B7C' }}
           onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
             event.stopPropagation();
-            console.info('View', title, row.id);
+            // TODO: Implement view action
           }}
         >
           <VisibilityOutlinedIcon fontSize="small" />
@@ -108,7 +108,7 @@ const SimpleMasterPage: React.FC<SimpleMasterPageProps> = ({ title, data }) => {
           sx={{ color: '#4B4B7C' }}
           onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
             event.stopPropagation();
-            console.info('Edit', title, row.id);
+            // TODO: Implement edit action
           }}
         >
           <EditOutlinedIcon fontSize="small" />
@@ -117,7 +117,7 @@ const SimpleMasterPage: React.FC<SimpleMasterPageProps> = ({ title, data }) => {
     },
     {
       header: 'Delete',
-      accessor: 'status',
+      accessor: 'id',
       minWidth: 80,
       render: (_value, row) => (
         <IconButton
@@ -125,7 +125,7 @@ const SimpleMasterPage: React.FC<SimpleMasterPageProps> = ({ title, data }) => {
           sx={{ color: '#DC2626' }}
           onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
             event.stopPropagation();
-            console.info('Delete', title, row.id);
+            // TODO: Implement delete action
           }}
         >
           <DeleteOutlineOutlinedIcon fontSize="small" />
@@ -151,7 +151,9 @@ const SimpleMasterPage: React.FC<SimpleMasterPageProps> = ({ title, data }) => {
       totalCount={totalCount}
     />
   );
-};
+});
+
+SimpleMasterPage.displayName = 'SimpleMasterPage';
 
 export default SimpleMasterPage;
 

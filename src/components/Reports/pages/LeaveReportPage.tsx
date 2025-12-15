@@ -2,7 +2,7 @@ import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 import CalendarMonthOutlinedIcon from '@mui/icons-material/CalendarMonthOutlined';
 import HomeIcon from '@mui/icons-material/Home';
 import { Avatar, Box, Breadcrumbs, Button, InputAdornment, Paper, TextField, Typography, Popover } from '@mui/material';
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import CommonTable, { Column } from '../../Common/Table';
 import ExportDropdown from '../../Employee/Components/ExportDropdown';
 
@@ -90,28 +90,28 @@ const MOCK_LEAVE_DATA: LeaveReportRecord[] = [
   },
 ];
 
-const LeaveReportPage: React.FC = () => {
+const LeaveReportPage: React.FC = React.memo(() => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedDate, setSelectedDate] = useState('2025-09-12');
   const [dateAnchorEl, setDateAnchorEl] = useState<HTMLElement | null>(null);
 
-  const handleExportPdf = () => {
-    console.info('Export leave report as PDF');
-  };
+  const handleExportPdf = useCallback(() => {
+    // TODO: Implement PDF export
+  }, []);
 
-  const handleExportExcel = () => {
-    console.info('Export leave report as Excel');
-  };
+  const handleExportExcel = useCallback(() => {
+    // TODO: Implement Excel export
+  }, []);
 
-  const handleOpenDate = (event: React.MouseEvent<HTMLButtonElement>) => {
+  const handleOpenDate = useCallback((event: React.MouseEvent<HTMLButtonElement>) => {
     setDateAnchorEl(event.currentTarget);
-  };
+  }, []);
 
-  const handleCloseDate = () => {
+  const handleCloseDate = useCallback(() => {
     setDateAnchorEl(null);
-  };
+  }, []);
 
-  const formatDateDisplay = () => {
+  const formatDateDisplay = useMemo(() => {
     if (!selectedDate) return 'Select date';
     const d = new Date(selectedDate);
     if (Number.isNaN(d.getTime())) return 'Select date';
@@ -119,7 +119,7 @@ const LeaveReportPage: React.FC = () => {
     const mm = String(d.getMonth() + 1).padStart(2, '0');
     const yy = String(d.getFullYear()).slice(-2);
     return `${dd}/${mm}/${yy}`;
-  };
+  }, [selectedDate]);
 
   const filteredData = useMemo(() => {
     const q = searchTerm.trim().toLowerCase();
@@ -132,7 +132,7 @@ const LeaveReportPage: React.FC = () => {
     });
   }, [searchTerm]);
 
-  const columns: Column<LeaveReportRecord>[] = [
+  const columns: Column<LeaveReportRecord>[] = useMemo(() => [
     {
       header: 'S.No',
       accessor: 'id',
@@ -197,7 +197,7 @@ const LeaveReportPage: React.FC = () => {
       minWidth: 120,
       align: 'center',
     },
-  ];
+  ], []);
 
   return (
     <Box
@@ -302,7 +302,7 @@ const LeaveReportPage: React.FC = () => {
                 }}
                 onClick={handleOpenDate}
               >
-                {formatDateDisplay()}
+                {formatDateDisplay}
               </Button>
 
               <TextField
@@ -398,7 +398,9 @@ const LeaveReportPage: React.FC = () => {
       </Popover>
     </Box>
   );
-};
+});
+
+LeaveReportPage.displayName = 'LeaveReportPage';
 
 export default LeaveReportPage;
 

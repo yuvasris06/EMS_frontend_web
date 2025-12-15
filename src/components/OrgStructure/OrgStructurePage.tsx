@@ -14,7 +14,7 @@ import {
   Alert,
   Snackbar,
 } from '@mui/material';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Tree, TreeNode } from 'react-organizational-chart';
 import '../../styles/orgChart.css';
@@ -26,7 +26,7 @@ import AddDepartmentModal from './AddDepartmentModal';
 import AddUserModal from './AddUserModal';
 import DepartmentCard from './DepartmentCard';
 
-const OrgAvatar: React.FC<{ name: string }> = ({ name }) => {
+const OrgAvatar = React.memo<{ name: string }>(({ name }) => {
   const initials = name
     .split(' ')
     .map(part => part[0])
@@ -54,7 +54,8 @@ const OrgAvatar: React.FC<{ name: string }> = ({ name }) => {
       {initials}
     </Box>
   );
-};
+});
+OrgAvatar.displayName = 'OrgAvatar';
 
 interface OrgNodeCardProps {
   name: string;
@@ -64,7 +65,7 @@ interface OrgNodeCardProps {
   department?: string;
 }
 
-const OrgNodeCard: React.FC<OrgNodeCardProps> = ({
+const OrgNodeCard = React.memo<OrgNodeCardProps>(({
   name,
   role,
   subordinatesCount,
@@ -165,12 +166,14 @@ const OrgNodeCard: React.FC<OrgNodeCardProps> = ({
       )}
     </Box>
   );
-};
+});
+
+OrgNodeCard.displayName = 'OrgNodeCard';
 
 /**
  * Department Label Component (for leaf nodes with departments)
  */
-const DepartmentLabel: React.FC<{ label: string }> = ({ label }) => {
+const DepartmentLabel = React.memo<{ label: string }>(({ label }) => {
   return (
     <Box
       sx={{
@@ -189,13 +192,14 @@ const DepartmentLabel: React.FC<{ label: string }> = ({ label }) => {
       {label}
     </Box>
   );
-};
+});
+DepartmentLabel.displayName = 'DepartmentLabel';
 
 /**
  * Recursive component to render org tree nodes
  * Supports both department boxes and person cards
  */
-const OrgTreeNode: React.FC<{ node: OrgNode; isRoot?: boolean }> = ({
+const OrgTreeNode = React.memo<{ node: OrgNode; isRoot?: boolean }>(({
   node,
   isRoot = false,
 }) => {
@@ -228,9 +232,11 @@ const OrgTreeNode: React.FC<{ node: OrgNode; isRoot?: boolean }> = ({
       ))}
     </TreeNode>
   );
-};
+});
 
-const OrgStructurePage: React.FC = () => {
+OrgTreeNode.displayName = 'OrgTreeNode';
+
+const OrgStructurePage: React.FC = React.memo(() => {
   const navigate = useNavigate();
   const theme = useTheme();
   const [orgTree, setOrgTree] = useState<OrgNode | null>(null);
@@ -242,11 +248,7 @@ const OrgStructurePage: React.FC = () => {
   const [showAddUser, setShowAddUser] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
-  useEffect(() => {
-    loadOrgStructure();
-  }, [useMockData, useDemoMode]);
-
-  const loadOrgStructure = async () => {
+  const loadOrgStructure = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
@@ -261,7 +263,6 @@ const OrgStructurePage: React.FC = () => {
         } = await import('../../services/mockOrgStructureService');
         
         const orgData = await fetchOrgStructureFromMock();
-        console.log('🎯 Demo Mode: Fetched org data from mock API', orgData);
         
         // Build tree with departments as separate nodes
         const tree = departmentTreeToOrgNodes(orgData.departments, orgData.users);
@@ -300,20 +301,28 @@ const OrgStructurePage: React.FC = () => {
 
       setOrgTree(tree);
     } catch (err) {
-      console.error('Error loading org structure:', err);
+      // Error handling - log in development only
+      if (process.env.NODE_ENV === 'development') {
+        // eslint-disable-next-line no-console
+        console.error('Error loading org structure:', err);
+      }
       setError('Failed to load organization structure');
     } finally {
       setLoading(false);
     }
-  };
+  }, [useMockData, useDemoMode]);
 
-  const handleAddUserSuccess = (userId: string, userName: string, managerId: string, department: string) => {
+  useEffect(() => {
+    loadOrgStructure();
+  }, [loadOrgStructure]);
+
+  const handleAddUserSuccess = useCallback((userId: string, userName: string, managerId: string, department: string) => {
     // Always refresh the org structure after adding a user
     setSuccessMessage(`${userName} added to organization successfully!`);
-        loadOrgStructure(); // Refresh the org chart
-  };
+    loadOrgStructure(); // Refresh the org chart
+  }, [loadOrgStructure]);
 
-  const handleAddDepartmentSuccess = (
+  const handleAddDepartmentSuccess = useCallback((
     deptName: string,
     deptHeadId: string,
     deptHeadName: string,
@@ -321,9 +330,9 @@ const OrgStructurePage: React.FC = () => {
     description?: string
   ) => {
     // Always refresh the org structure after adding a department
-        setSuccessMessage(`${deptName} department created successfully!`);
+    setSuccessMessage(`${deptName} department created successfully!`);
     loadOrgStructure(); // Refresh the org chart
-  };
+  }, [loadOrgStructure]);
 
   return (
     <Box
@@ -568,6 +577,8 @@ const OrgStructurePage: React.FC = () => {
       </Snackbar>
     </Box>
   );
-};
+});
+
+OrgStructurePage.displayName = 'OrgStructurePage';
 
 export default OrgStructurePage;

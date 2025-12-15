@@ -14,7 +14,7 @@ import {
   Theme,
 } from '@mui/material';
 import dayjs, { Dayjs } from 'dayjs';
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 
@@ -103,9 +103,9 @@ const AddProjectPage: React.FC = () => {
   const teamHeadInputRef = useRef<HTMLInputElement>(null);
   const projectManagerInputRef = useRef<HTMLInputElement>(null);
 
-  const handleInputChange = (field: keyof ProjectFormData, value: any) => {
+  const handleInputChange = useCallback((field: keyof ProjectFormData, value: any) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
-  };
+  }, []);
 
   const handleAddTeamMember = () => {
     if (newTeamMember.trim() && !formData.teamMembers.includes(newTeamMember.trim())) {
@@ -161,7 +161,7 @@ const AddProjectPage: React.FC = () => {
     );
   };
 
-  const handleCancel = () => {
+  const handleCancel = useCallback(() => {
     Swal.fire({
       title: 'Discard project draft?',
       text: 'Your unsaved changes will be lost.',
@@ -172,19 +172,19 @@ const AddProjectPage: React.FC = () => {
     }).then(result => {
       if (result.isConfirmed) {
         setFormData(INITIAL_FORM_STATE);
-    navigate('/projects');
+        navigate('/projects');
       }
     });
-  };
+  }, [navigate]);
 
-  const handleSubmit = () => {
+  const handleSubmit = useCallback(() => {
     Swal.fire({
       icon: 'success',
       title: 'Project created!',
       text: 'The project has been added successfully.',
       confirmButtonText: 'Go to projects',
     }).then(() => navigate('/projects'));
-  };
+  }, [navigate]);
 
   const fieldStyle = {
     borderRadius: 1,

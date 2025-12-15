@@ -11,7 +11,7 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
-import React from 'react';
+import React, { useCallback } from 'react';
 import CommonTable, { Column } from '../Common/Table';
 
 export interface MasterTableCardProps<T> {
@@ -60,14 +60,12 @@ function MasterTableCard<T extends { id: React.Key }>({
     onSearchChange(event.target.value);
   };
 
-  const handleAddClick = () => {
+  const handleAddClick = useCallback(() => {
     if (onAddClick) {
       onAddClick();
-    } else {
-      // eslint-disable-next-line no-console
-      console.info('Add clicked for', title);
     }
-  };
+    // If onAddClick is not provided, button should not be rendered
+  }, [onAddClick]);
 
   return (
     <Box

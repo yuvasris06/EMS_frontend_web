@@ -146,6 +146,10 @@ const AnnouncementList: React.FC<AnnouncementListProps> = ({
             onClick={() => handleView(row)}
             sx={{
               color: '#616161',
+              padding: { xs: 0.5, md: 1 },
+              '& .MuiSvgIcon-root': {
+                fontSize: { xs: 16, md: 20 },
+              },
               '&:hover': {
                 color: '#1E1B4B',
                 backgroundColor: '#F3F4F6',
@@ -159,6 +163,10 @@ const AnnouncementList: React.FC<AnnouncementListProps> = ({
             onClick={() => handleDelete(row)}
             sx={{
               color: '#DC2626',
+              padding: { xs: 0.5, md: 1 },
+              '& .MuiSvgIcon-root': {
+                fontSize: { xs: 16, md: 20 },
+              },
               '&:hover': {
                 color: '#B91C1C',
                 backgroundColor: '#FEE2E2',

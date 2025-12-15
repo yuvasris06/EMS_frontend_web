@@ -11,36 +11,34 @@ import {
   Typography,
   Popover,
 } from '@mui/material';
-import React, { useState } from 'react';
+import React, { useState, useCallback, useMemo } from 'react';
 
 import AttendanceList from '../components/AttendanceList';
 import ExportDropdown from '../../Employee/Components/ExportDropdown';
 
-const AttendancePage: React.FC = () => {
+const AttendancePage: React.FC = React.memo(() => {
   const [searchTerm, setSearchTerm] = useState('');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
   const [dateAnchorEl, setDateAnchorEl] = useState<HTMLElement | null>(null);
 
-  const handleExportPdf = () => {
-    // eslint-disable-next-line no-console
-    console.info('Export attendance as PDF');
-  };
+  const handleExportPdf = useCallback(() => {
+    // TODO: Implement PDF export
+  }, []);
 
-  const handleExportExcel = () => {
-    // eslint-disable-next-line no-console
-    console.info('Export attendance as Excel');
-  };
+  const handleExportExcel = useCallback(() => {
+    // TODO: Implement Excel export
+  }, []);
 
-  const handleOpenDate = (event: React.MouseEvent<HTMLButtonElement>) => {
+  const handleOpenDate = useCallback((event: React.MouseEvent<HTMLButtonElement>) => {
     setDateAnchorEl(event.currentTarget);
-  };
+  }, []);
 
-  const handleCloseDate = () => {
+  const handleCloseDate = useCallback(() => {
     setDateAnchorEl(null);
-  };
+  }, []);
 
-  const formatDateLabel = () => {
+  const formatDateLabel = useMemo(() => {
     if (!dateFrom || !dateTo) return 'Select date range';
     const format = (value: string) => {
       const d = new Date(value);
@@ -51,7 +49,7 @@ const AttendancePage: React.FC = () => {
       return `${dd}/${mm}/${yy}`;
     };
     return `${format(dateFrom)} to ${format(dateTo)}`;
-  };
+  }, [dateFrom, dateTo]);
 
   return (
     <Box
@@ -187,7 +185,7 @@ const AttendancePage: React.FC = () => {
                 }}
                 onClick={handleOpenDate}
               >
-                {formatDateLabel()}
+                {formatDateLabel}
               </Button>
 
               <Box sx={{ flexShrink: 0 }}>
@@ -284,7 +282,9 @@ const AttendancePage: React.FC = () => {
       </Paper>
     </Box>
   );
-};
+});
+
+AttendancePage.displayName = 'AttendancePage';
 
 export default AttendancePage;
 

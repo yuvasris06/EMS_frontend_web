@@ -1,6 +1,6 @@
 import HomeIcon from '@mui/icons-material/Home';
-import { Avatar, Box, Breadcrumbs, Button, Link, Paper, TablePagination, Typography } from '@mui/material';
-import React, { useMemo, useState } from 'react';
+import { Avatar, Box, Breadcrumbs, Button, Link, Paper, TablePagination, Typography, useMediaQuery, useTheme } from '@mui/material';
+import React, { useMemo, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import CommonTable, { Column } from '../../Common/Table';
 
@@ -178,8 +178,10 @@ const MOCK_PAYROLL_DATA: PayrollRecord[] = [
 
 const TOTAL_AMOUNT = 207094.24;
 
-const PayrollListPage: React.FC = () => {
+const PayrollListPage: React.FC = React.memo(() => {
   const navigate = useNavigate();
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const [payrolls] = useState<PayrollRecord[]>(MOCK_PAYROLL_DATA);
   const [page, setPage] = useState(0);
   const rowsPerPage = 10;
@@ -193,15 +195,15 @@ const PayrollListPage: React.FC = () => {
     [payrolls, page]
   );
 
-  const handleChangePage = (_event: unknown, newPage: number) => {
+  const handleChangePage = useCallback((_event: unknown, newPage: number) => {
     setPage(newPage);
-  };
+  }, []);
 
-  const formatCurrency = (amount: number) => {
+  const formatCurrency = useCallback((amount: number) => {
     return amount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  };
+  }, []);
 
-  const columns: Column<PayrollRecord>[] = [
+  const columns: Column<PayrollRecord>[] = useMemo(() => [
     {
       header: 'No',
       accessor: 'id',
@@ -278,7 +280,7 @@ const PayrollListPage: React.FC = () => {
         </Link>
       ),
     },
-  ];
+  ], [page, rowsPerPage, navigate, formatCurrency]);
 
   return (
     <Box
@@ -381,19 +383,21 @@ const PayrollListPage: React.FC = () => {
           sx={{
             flex: 1,
             display: 'flex',
+            flexDirection: { xs: 'column', md: 'row' },
             overflow: 'hidden',
-            gap: 3,
-            p: 3,
+            gap: { xs: 2, md: 3 },
+            p: { xs: 2, md: 3 },
           }}
         >
-          {/* Left Sidebar - Summary Cards */}
+          {/* Summary Cards */}
           <Box
             sx={{
-              width: 240,
+              width: { xs: '100%', md: 240 },
               display: 'flex',
               flexDirection: 'column',
-              gap: 1.5,
+              gap: { xs: 1.5, md: 1.5 },
               flexShrink: 0,
+              mb: { xs: 0, md: 0 },
             }}
           >
             {/* Total Amount Card */}
@@ -405,7 +409,8 @@ const PayrollListPage: React.FC = () => {
                 boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
                 display: 'flex',
                 flexDirection: 'column',
-                minHeight: 180,
+                minHeight: { xs: 140, sm: 150, md: 180 },
+                width: { xs: '100%', md: 'auto' },
               }}
             >
               {/* Header */}
@@ -430,22 +435,22 @@ const PayrollListPage: React.FC = () => {
                 </Typography>
               </Box>
               {/* Content */}
-              <Box sx={{ p: 3, pt: 3, pb: 3, display: 'flex', flexDirection: 'column', alignItems: 'center', flex: 1, justifyContent: 'center' }}>
+              <Box sx={{ p: { xs: 2, md: 3 }, pt: { xs: 2, md: 3 }, pb: { xs: 2, md: 3 }, display: 'flex', flexDirection: 'column', alignItems: 'center', flex: 1, justifyContent: 'center' }}>
                 <Box
                   sx={{
-                    width: 48,
-                    height: 48,
+                    width: { xs: 40, md: 48 },
+                    height: { xs: 40, md: 48 },
                     borderRadius: '50%',
                     bgcolor: '#F97316',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    mb: 2.5,
+                    mb: { xs: 1.5, md: 2.5 },
                   }}
                 >
                   <Typography
                     sx={{
-                      fontSize: 24,
+                      fontSize: { xs: 20, md: 24 },
                       fontWeight: 700,
                       color: '#fff',
                     }}
@@ -455,7 +460,7 @@ const PayrollListPage: React.FC = () => {
                 </Box>
                 <Typography
                   sx={{
-                    fontSize: 18,
+                    fontSize: { xs: 16, md: 18 },
                     fontWeight: 700,
                     color: '#111827',
                   }}
@@ -474,7 +479,8 @@ const PayrollListPage: React.FC = () => {
                 boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
                 display: 'flex',
                 flexDirection: 'column',
-                minHeight: 180,
+                minHeight: { xs: 140, sm: 150, md: 180 },
+                width: { xs: '100%', md: 'auto' },
               }}
             >
               {/* Header */}
@@ -499,22 +505,22 @@ const PayrollListPage: React.FC = () => {
                 </Typography>
               </Box>
               {/* Content */}
-              <Box sx={{ p: 3, pt: 3, pb: 3, display: 'flex', flexDirection: 'column', alignItems: 'center', flex: 1, justifyContent: 'center' }}>
+              <Box sx={{ p: { xs: 2, md: 3 }, pt: { xs: 2, md: 3 }, pb: { xs: 2, md: 3 }, display: 'flex', flexDirection: 'column', alignItems: 'center', flex: 1, justifyContent: 'center' }}>
                 <Box
                   sx={{
-                    width: 48,
-                    height: 48,
+                    width: { xs: 40, md: 48 },
+                    height: { xs: 40, md: 48 },
                     borderRadius: '50%',
                     bgcolor: '#7C2D12',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    mb: 2.5,
+                    mb: { xs: 1.5, md: 2.5 },
                   }}
                 >
                   <Typography
                     sx={{
-                      fontSize: 20,
+                      fontSize: { xs: 18, md: 20 },
                       color: '#fff',
                     }}
                   >
@@ -523,7 +529,7 @@ const PayrollListPage: React.FC = () => {
                 </Box>
                 <Typography
                   sx={{
-                    fontSize: 18,
+                    fontSize: { xs: 16, md: 18 },
                     fontWeight: 700,
                     color: '#111827',
                   }}
@@ -542,7 +548,8 @@ const PayrollListPage: React.FC = () => {
                 boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
                 display: 'flex',
                 flexDirection: 'column',
-                minHeight: 180,
+                minHeight: { xs: 140, sm: 150, md: 180 },
+                width: { xs: '100%', md: 'auto' },
               }}
             >
               {/* Header */}
@@ -567,22 +574,22 @@ const PayrollListPage: React.FC = () => {
                 </Typography>
               </Box>
               {/* Content */}
-              <Box sx={{ p: 3, pt: 3, pb: 3, display: 'flex', flexDirection: 'column', alignItems: 'center', flex: 1, justifyContent: 'center' }}>
+              <Box sx={{ p: { xs: 2, md: 3 }, pt: { xs: 2, md: 3 }, pb: { xs: 2, md: 3 }, display: 'flex', flexDirection: 'column', alignItems: 'center', flex: 1, justifyContent: 'center' }}>
                 <Box
                   sx={{
-                    width: 48,
-                    height: 48,
+                    width: { xs: 40, md: 48 },
+                    height: { xs: 40, md: 48 },
                     borderRadius: '50%',
                     bgcolor: '#1A165B',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    mb: 2.5,
+                    mb: { xs: 1.5, md: 2.5 },
                   }}
                 >
                   <Typography
                     sx={{
-                      fontSize: 20,
+                      fontSize: { xs: 18, md: 20 },
                       color: '#fff',
                     }}
                   >
@@ -591,7 +598,7 @@ const PayrollListPage: React.FC = () => {
                 </Box>
                 <Typography
                   sx={{
-                    fontSize: 18,
+                    fontSize: { xs: 16, md: 18 },
                     fontWeight: 700,
                     color: '#111827',
                   }}
@@ -602,7 +609,7 @@ const PayrollListPage: React.FC = () => {
             </Box>
           </Box>
 
-          {/* Right Side - Table */}
+          {/* Table */}
           <Box
             sx={{
               flex: 1,
@@ -610,6 +617,7 @@ const PayrollListPage: React.FC = () => {
               flexDirection: 'column',
               minWidth: 0,
               overflow: 'hidden',
+              width: { xs: '100%', md: 'auto' },
             }}
           >
             <Box
@@ -679,7 +687,9 @@ const PayrollListPage: React.FC = () => {
       </Paper>
     </Box>
   );
-};
+});
+
+PayrollListPage.displayName = 'PayrollListPage';
 
 export default PayrollListPage;
 

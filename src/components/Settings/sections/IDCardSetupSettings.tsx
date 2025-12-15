@@ -1821,11 +1821,10 @@ const IdCardSetupSettings: React.FC<IdCardSetupSettingsProps> = ({
             justifyContent: 'space-between',
             alignItems: 'center',
             py: 2,
+            fontWeight: 600,
           }}
         >
-          <Typography variant='h6' fontWeight={600}>
-            {selectedViewModel?.name} - Front & Back Preview
-          </Typography>
+          {selectedViewModel?.name} - Front & Back Preview
           <IconButton
             onClick={() => setViewModel(null)}
             sx={{

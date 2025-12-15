@@ -8,7 +8,7 @@ import {
   TablePagination,
   Typography,
 } from '@mui/material';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState, useCallback } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import Swal from 'sweetalert2';
 
@@ -26,7 +26,7 @@ const statusStyles: Record<
   Inactive: { bg: '#FDEAEA', color: '#C5221F' },
 };
 
-const AssetStatusBadge: React.FC<{ status: AssetStatus }> = ({ status }) => (
+const AssetStatusBadge: React.FC<{ status: AssetStatus }> = React.memo(({ status }) => (
   <Box
     sx={{
       px: 1.5,
@@ -44,7 +44,9 @@ const AssetStatusBadge: React.FC<{ status: AssetStatus }> = ({ status }) => (
   >
     {status}
   </Box>
-);
+));
+
+AssetStatusBadge.displayName = 'AssetStatusBadge';
 
 const formatDisplayDate = (value?: string) => {
   if (!value) return '—';
@@ -75,7 +77,7 @@ interface AssetListProps {
   assets: AssetRecord[];
 }
 
-const AssetList: React.FC<AssetListProps> = ({ assets }) => {
+const AssetList: React.FC<AssetListProps> = React.memo(({ assets }) => {
   const [page, setPage] = useState(0);
   const rowsPerPage = 10;
 
@@ -88,20 +90,20 @@ const AssetList: React.FC<AssetListProps> = ({ assets }) => {
     [assets, page]
   );
 
-  const handleChangePage = (_event: unknown, newPage: number) => {
+  const handleChangePage = useCallback((_event: unknown, newPage: number) => {
     setPage(newPage);
-  };
+  }, []);
 
-  const handleDeleteAsset = (asset: AssetRecord) => {
+  const handleDeleteAsset = useCallback((asset: AssetRecord) => {
     void Swal.fire({
       icon: 'info',
       title: 'Action coming soon',
       text: `Delete flow for ${asset.assetTag} will be available later.`,
       confirmButtonText: 'Okay',
     });
-  };
+  }, []);
 
-  const columns: Column<AssetRecord>[] = [
+  const columns: Column<AssetRecord>[] = useMemo(() => [
     {
       header: 'S.No',
       accessor: 'id',
@@ -111,28 +113,22 @@ const AssetList: React.FC<AssetListProps> = ({ assets }) => {
       header: 'Assigned To',
       accessor: 'assignedTo',
       render: (_val, row) => (
-        <Stack direction='row' spacing={1.5} alignItems='center'>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
           <Avatar
             sx={{
-              width: 36,
-              height: 36,
-              backgroundColor: getAvatarColor(row.assignedTo),
-              fontSize: '0.85rem',
-              fontWeight: 600,
-              color: '#1A165B',
+              width: 28,
+              height: 28,
+              fontSize: 13,
+              bgcolor: '#E5E7EB',
+              color: '#111827',
             }}
           >
             {getInitials(row.assignedTo)}
           </Avatar>
-          <Box>
-            <Typography fontSize='0.95rem' fontWeight={600} color='text.primary'>
-              {row.assignedTo && row.assignedTo !== '—' ? row.assignedTo : 'Unassigned'}
-            </Typography>
-            <Typography variant='caption' color='text.secondary'>
-              {row.department || '—'}
-            </Typography>
-          </Box>
-        </Stack>
+          <Typography sx={{ fontSize: 13, fontWeight: 500, color: '#111827' }}>
+            {row.assignedTo && row.assignedTo !== '—' ? row.assignedTo : 'Unassigned'}
+          </Typography>
+        </Box>
       ),
     },
     { header: 'Asset Name', accessor: 'name' },
@@ -163,7 +159,7 @@ const AssetList: React.FC<AssetListProps> = ({ assets }) => {
       header: '',
       accessor: 'id',
       render: (_val, row) => (
-        <Box sx={{ display: 'flex', gap: 2 }}>
+        <Box sx={{ display: 'flex', gap: 2, alignItems: 'center' }}>
           <Link
             component={RouterLink}
             to={`/assets/view/${row.id}`}
@@ -176,25 +172,20 @@ const AssetList: React.FC<AssetListProps> = ({ assets }) => {
           >
             View Asset
           </Link>
-          <IconButton size='small' color='error' onClick={() => handleDeleteAsset(row)}>
+          <IconButton 
+            size='small' 
+            color='error' 
+            onClick={() => handleDeleteAsset(row)}
+          >
             <DeleteIcon fontSize='small' />
           </IconButton>
         </Box>
       ),
     },
-  ];
+  ], [page, handleDeleteAsset]);
 
   return (
-    <Box
-      sx={{
-        flex: 1,
-        overflow: 'auto',
-        padding: 0,
-        margin: 0,
-        scrollbarWidth: 'none',
-        '&::-webkit-scrollbar': { display: 'none' },
-      }}
-    >
+    <Box sx={{ flex: 1, overflow: 'auto', padding: 0, margin: 0 }}>
       <CommonTable
         columns={columns}
         data={paginatedAssets}
@@ -208,6 +199,7 @@ const AssetList: React.FC<AssetListProps> = ({ assets }) => {
           fontSize: 13,
         }}
       />
+
       {paginatedAssets.length === 0 && (
         <Box sx={{ py: 4, textAlign: 'center' }}>
           <Typography variant='body1' fontWeight={600} color='text.primary'>
@@ -218,6 +210,7 @@ const AssetList: React.FC<AssetListProps> = ({ assets }) => {
           </Typography>
         </Box>
       )}
+
       <TablePagination
         component='div'
         count={assets.length}
@@ -228,7 +221,9 @@ const AssetList: React.FC<AssetListProps> = ({ assets }) => {
       />
     </Box>
   );
-};
+});
+
+AssetList.displayName = 'AssetList';
 
 export default AssetList;
 

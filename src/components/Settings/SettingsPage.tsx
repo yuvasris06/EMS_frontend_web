@@ -1,6 +1,6 @@
 import HomeIcon from '@mui/icons-material/Home';
 import { Box, Breadcrumbs, Paper, Typography } from '@mui/material';
-import React, { useState } from 'react';
+import React, { useState, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import DepartmentSettings from './sections/DepartmentSettings';
 import DesignationSettings from './sections/DesignationSettings';
@@ -23,12 +23,20 @@ const SETTINGS_NAV_ITEMS: { id: SettingsSection; label: string }[] = [
   { id: 'payslip-setup', label: 'Payslip Setup' },
 ];
 
-const SettingsPage: React.FC = () => {
+const SettingsPage: React.FC = React.memo(() => {
   const navigate = useNavigate();
   const [activeSection, setActiveSection] =
     useState<SettingsSection>('department');
 
-  const renderSection = () => {
+  const handleSectionChange = useCallback((section: SettingsSection) => {
+    setActiveSection(section);
+  }, []);
+
+  const handleBackToDepartment = useCallback(() => {
+    setActiveSection('department');
+  }, []);
+
+  const renderSection = useMemo(() => {
     switch (activeSection) {
       case 'department':
         return <DepartmentSettings />;
@@ -37,13 +45,13 @@ const SettingsPage: React.FC = () => {
       case 'forgotpassword':
         return <ForgotPasswordSettings />;
       case 'id-card-setup':
-        return <IdCardSetupSettings onBack={() => setActiveSection('department')} />;
+        return <IdCardSetupSettings onBack={handleBackToDepartment} />;
       case 'payslip-setup':
-        return <PayslipSetupSettings onBack={() => setActiveSection('department')} />;
+        return <PayslipSetupSettings onBack={handleBackToDepartment} />;
       default:
         return null;
     }
-  };
+  }, [activeSection, handleBackToDepartment]);
 
   return (
     <Box
@@ -116,7 +124,7 @@ const SettingsPage: React.FC = () => {
           {activeSection !== 'id-card-setup' && activeSection !== 'payslip-setup' && (
             <SettingsSidebar
               activeSection={activeSection}
-              onChange={setActiveSection}
+              onChange={handleSectionChange}
             />
           )}
           <Box
@@ -132,15 +140,17 @@ const SettingsPage: React.FC = () => {
               overflow: 'hidden',
             }}
           >
-            {renderSection()}
+            {renderSection}
           </Box>
         </Box>
       </Paper>
     </Box>
   );
-};
+});
 
-const SettingsSidebar = ({
+SettingsPage.displayName = 'SettingsPage';
+
+const SettingsSidebar = React.memo(({
   activeSection,
   onChange,
 }: {
@@ -207,7 +217,9 @@ const SettingsSidebar = ({
       })}
     </Box>
   );
-};
+});
+
+SettingsSidebar.displayName = 'SettingsSidebar';
 
 export default SettingsPage;
 

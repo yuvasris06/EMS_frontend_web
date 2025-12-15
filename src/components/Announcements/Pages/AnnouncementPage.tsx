@@ -1,5 +1,5 @@
 import { Box, Paper } from '@mui/material';
-import React, { useMemo, useState, useEffect } from 'react';
+import React, { useMemo, useState, useEffect, useCallback } from 'react';
 
 import { Announcement } from '../../../types/announcement';
 import { useAnnouncementStore } from '../../../store/useAnnouncementStore';
@@ -8,7 +8,7 @@ import AnnouncementList from '../Components/AnnouncementList';
 import AddAnnouncementModal from '../Components/AddAnnouncementModal';
 import ViewAnnouncementModal from '../Components/ViewAnnouncementModal';
 
-const AnnouncementPage: React.FC = () => {
+const AnnouncementPage: React.FC = React.memo(() => {
   const [search, setSearch] = useState('');
   const [showAddModal, setShowAddModal] = useState(false);
   const [showViewModal, setShowViewModal] = useState(false);
@@ -27,16 +27,21 @@ const AnnouncementPage: React.FC = () => {
     });
   }, [announcements, search]);
 
-  const handleAddAnnouncement = () => {
+  const handleAddAnnouncement = useCallback(() => {
     setShowAddModal(true);
-  };
+  }, []);
 
-  const handleViewAnnouncement = (announcement: Announcement) => {
+  const handleViewAnnouncement = useCallback((announcement: Announcement) => {
     setSelectedAnnouncement(announcement);
     setShowViewModal(true);
-  };
+  }, []);
 
-  const handleSaveAnnouncement = async (data: {
+  const handleDeleteAnnouncement = useCallback(async (announcement: Announcement) => {
+    await deleteAnnouncement(announcement.id);
+    await fetchAnnouncements();
+  }, [deleteAnnouncement, fetchAnnouncements]);
+
+  const handleSaveAnnouncement = useCallback(async (data: {
     title: string;
     description: string;
     scheduledDate: string;
@@ -67,7 +72,7 @@ const AnnouncementPage: React.FC = () => {
 
     // Refresh the list
     await fetchAnnouncements();
-  };
+  }, [addAnnouncement, fetchAnnouncements]);
 
   return (
     <Box
@@ -106,7 +111,7 @@ const AnnouncementPage: React.FC = () => {
             top: 0,
             zIndex: 10,
             backgroundColor: '#fff',
-            padding: 3,
+            padding: { xs: 2, md: 3 },
           }}
         >
           <AnnouncementHeader
@@ -122,7 +127,7 @@ const AnnouncementPage: React.FC = () => {
             overflow: 'auto',
             borderRadius: 0,
             border: 'none',
-            padding: 2,
+            padding: { xs: 1, md: 2 },
             margin: 0,
             scrollbarWidth: 'none',
             '&::-webkit-scrollbar': { display: 'none' },
@@ -132,10 +137,7 @@ const AnnouncementPage: React.FC = () => {
           <AnnouncementList
             announcements={filteredAnnouncements}
             onView={handleViewAnnouncement}
-            onDelete={async (announcement) => {
-              await deleteAnnouncement(announcement.id);
-              await fetchAnnouncements();
-            }}
+            onDelete={handleDeleteAnnouncement}
           />
         </Box>
       </Paper>
@@ -156,7 +158,9 @@ const AnnouncementPage: React.FC = () => {
       />
     </Box>
   );
-};
+});
+
+AnnouncementPage.displayName = 'AnnouncementPage';
 
 export default AnnouncementPage;
 
