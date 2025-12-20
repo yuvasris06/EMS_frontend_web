@@ -1,5 +1,6 @@
+import axios from 'axios';
 import { apiService } from './api';
-import { API_ENDPOINTS, AUTH_CONFIG } from '../constants/api';
+import { API_ENDPOINTS, AUTH_CONFIG, API_CONFIG } from '../constants/api';
 
 // =====================
 // 🔹 Types
@@ -314,32 +315,55 @@ export const fetchShifts = async (): Promise<Shift[]> => {
 
 
 
-export async function uploadFile(file: File): Promise<UploadResponse> {
+export async function uploadFile(file: File, onProgress?: (progress: number) => void): Promise<UploadResponse> {
   const formData = new FormData();
   formData.append('file', file);
 
   const token = localStorage.getItem(AUTH_CONFIG.TOKEN_KEY);
   const workspaceId = localStorage.getItem("workspaceId") ?? "";
 
+  if (!token || !workspaceId) {
+    throw new Error('Authentication required');
+  }
+
   try {
-    const response = await apiService.post<UploadResponse>(
-      API_ENDPOINTS.UPLOAD.FILE_UPLOAD,
+    // Use axios directly to properly handle FormData with custom headers
+    // Don't set Content-Type - browser will set it automatically with boundary for multipart/form-data
+    const axiosResponse = await axios.post<{ data?: UploadResponse; success?: boolean; message?: string } | UploadResponse>(
+      `${API_CONFIG.BASE_URL}${API_ENDPOINTS.UPLOAD.FILE_UPLOAD}`,
       formData,
       {
         headers: {
           Authorization: `Bearer ${token}`,
           "x-workspace-id": workspaceId,
-          "Content-Type": "multipart/form-data",
+          // Don't set Content-Type - browser will set it automatically with boundary
+        },
+        onUploadProgress: (progressEvent) => {
+          if (onProgress && progressEvent.total) {
+            const progress = Math.round((progressEvent.loaded * 100) / progressEvent.total);
+            onProgress(progress);
+          }
         },
       }
     );
 
-    console.log("UPLOAD RESPONSE:", response.data);
+    console.log("✅ File upload response:", axiosResponse.data);
 
-    return response.data; // return full object
-  } catch (error) {
+    // Handle different response formats
+    const responseData = axiosResponse.data;
+    if (responseData && typeof responseData === 'object') {
+      if ('data' in responseData && responseData.data) {
+        return responseData.data as UploadResponse;
+      } else if ('fileURL' in responseData || 'filePath' in responseData) {
+        return responseData as UploadResponse;
+      }
+    }
+    
+    throw new Error('Unexpected upload response format');
+  } catch (error: any) {
     console.error("❌ File upload failed:", error);
-    throw error;
+    const errorMessage = error?.response?.data?.message || error?.response?.data?.error?.message || error?.message || 'File upload failed';
+    throw new Error(errorMessage);
   }
 }
 
@@ -603,5 +627,46 @@ export async function assignEmployeeToManager(
       success: false, 
       message: error?.response?.data?.message || 'Failed to assign employee' 
     };
+  }
+}
+
+/**
+ * Fetch all users from auth.users for "Assigned By" dropdown
+ * This is separate from employees because "Assigned By" uses user IDs from auth.users
+ * 
+ * The backend endpoint /api/v1/users/list returns users from auth.users table.
+ */
+export async function fetchUsers(
+  page = 1,
+  limit = 1000
+): Promise<any> {
+  try {
+    const token = localStorage.getItem(AUTH_CONFIG.TOKEN_KEY);
+    const workspaceId = localStorage.getItem('workspaceId') ?? '';
+    const offset = Math.max(0, (Number(page) - 1) * Number(limit));
+
+    const params = new URLSearchParams();
+    params.set('offset', String(offset));
+    params.set('limit', String(limit));
+
+    // Use apiService for consistency with other API calls
+    const { data } = await apiService.get(
+      `${API_ENDPOINTS.USER.LIST}?${params.toString()}`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'x-workspace-id': workspaceId,
+        },
+      }
+    );
+
+    // Backend response structure: { data: { page: [...], totalCount: ..., ... } }
+    // Return the data object which contains page, totalCount, etc.
+    return data ?? {};
+  } catch (error: any) {
+    console.error('Error fetching users:', error);
+    // Return empty object on error - the form will handle this gracefully
+    // The "Assigned By" dropdown will fall back to using employees if users API fails
+    return {};
   }
 }

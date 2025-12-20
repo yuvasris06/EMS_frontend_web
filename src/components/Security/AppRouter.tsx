@@ -2,6 +2,7 @@ import { Box, CircularProgress } from '@mui/material';
 import React, { lazy, Suspense, useMemo, useEffect } from 'react';
 import { Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 
+import { ErrorBoundary } from '../Common/ErrorBoundary';
 import { setNavigator } from '../../services/navigationService';
 import { useAuthStore } from '../../store/authStore';
 
@@ -21,6 +22,7 @@ const CreateEmployeePage = lazy(
 const AssetPage = lazy(() => import('../Assets/Pages/AssetPage'));
 const ViewAssetPage = lazy(() => import('../Assets/Pages/ViewAssetPage'));
 const CreateAssetPage = lazy(() => import('../Assets/Pages/CreateAssetPage'));
+const EditAssetPage = lazy(() => import('../Assets/Pages/EditAssetPage'));
 const MastersPage = lazy(() => import('../Masters/MastersPage'));
 const OrgStructurePage = lazy(
   () => import('../OrgStructure/OrgStructurePage')
@@ -180,7 +182,9 @@ const AppRouter = () => {
           element={
             <Suspense fallback={<RouteLoadingSpinner />}>
               <AppLayout title='Assets'>
-                <AssetPage />
+                <ErrorBoundary>
+                  <AssetPage />
+                </ErrorBoundary>
               </AppLayout>
             </Suspense>
           }
@@ -190,7 +194,21 @@ const AppRouter = () => {
           element={
             <Suspense fallback={<RouteLoadingSpinner />}>
               <AppLayout title='Add Asset'>
-                <CreateAssetPage />
+                <ErrorBoundary>
+                  <CreateAssetPage />
+                </ErrorBoundary>
+              </AppLayout>
+            </Suspense>
+          }
+        />
+        <Route
+          path='/assets/edit/:assetId'
+          element={
+            <Suspense fallback={<RouteLoadingSpinner />}>
+              <AppLayout title='Edit Asset'>
+                <ErrorBoundary>
+                  <EditAssetPage />
+                </ErrorBoundary>
               </AppLayout>
             </Suspense>
           }
@@ -204,7 +222,9 @@ const AppRouter = () => {
           element={
             <Suspense fallback={<RouteLoadingSpinner />}>
               <AppLayout title='Asset Details'>
-                <ViewAssetPage />
+                <ErrorBoundary>
+                  <ViewAssetPage />
+                </ErrorBoundary>
               </AppLayout>
             </Suspense>
           }

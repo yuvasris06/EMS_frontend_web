@@ -58,10 +58,18 @@ export const API_ENDPOINTS = {
     DELETE: (id: string | number): string => `/api/v1/employees/${id}`,
   },
 
+  ASSETS: {
+    LIST: '/api/v1/assets/list',
+    CREATE: '/api/v1/assets/create',
+    VIEW: (id: string | number): string => `/api/v1/assets/${id}`,
+    UPDATE: (id: string | number): string => `/api/v1/assets/${id}`,
+    DELETE: (id: string | number): string => `/api/v1/assets/${id}`,
+  },
 
   USER: {
     PROFILE: '/user/profile',
     UPDATE: '/user/update',
+    LIST: '/api/v1/users/list', // List all users from auth.users
   },
   
 };
