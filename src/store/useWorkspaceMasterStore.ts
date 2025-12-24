@@ -17,25 +17,23 @@ interface WorkspaceMasterState {
   isLoadingDepartments: boolean;
   isLoadingDesignations: boolean;
   fetchWorkspaceDepartments: (options?: FetchOptions) => Promise<Department[]>;
-  fetchWorkspaceDesignations: (options?: FetchOptions) => Promise<Designation[]>;
+  fetchWorkspaceDesignations: (
+    options?: FetchOptions
+  ) => Promise<Designation[]>;
   reset: () => void;
 }
 
 const normalizeDepartments = (items: Department[] = []): Department[] =>
-  items
-    .filter(Boolean)
-    .map(item => ({
-      ...item,
-      id: item.id.toString(),
-    }));
+  items.filter(Boolean).map(item => ({
+    ...item,
+    id: item.id.toString(),
+  }));
 
 const normalizeDesignations = (items: Designation[] = []): Designation[] =>
-  items
-    .filter(Boolean)
-    .map(item => ({
-      ...item,
-      id: item.id.toString(),
-    }));
+  items.filter(Boolean).map(item => ({
+    ...item,
+    id: item.id.toString(),
+  }));
 
 export const useWorkspaceMasterStore = create<WorkspaceMasterState>(
   (set, get) => ({
@@ -79,7 +77,11 @@ export const useWorkspaceMasterStore = create<WorkspaceMasterState>(
         });
       }
 
-      if (!options?.force && currentWorkspaceId === workspaceId && departments.length) {
+      if (
+        !options?.force &&
+        currentWorkspaceId === workspaceId &&
+        departments.length
+      ) {
         set({ isLoadingDepartments: false });
         return departments;
       }
@@ -130,7 +132,11 @@ export const useWorkspaceMasterStore = create<WorkspaceMasterState>(
         });
       }
 
-      if (!options?.force && currentWorkspaceId === workspaceId && designations.length) {
+      if (
+        !options?.force &&
+        currentWorkspaceId === workspaceId &&
+        designations.length
+      ) {
         set({ isLoadingDesignations: false });
         return designations;
       }
@@ -158,7 +164,10 @@ export const useWorkspaceMasterStore = create<WorkspaceMasterState>(
   })
 );
 
-function ensureWorkspaceContext(): { token: string; workspaceId: string } | null {
+function ensureWorkspaceContext(): {
+  token: string;
+  workspaceId: string;
+} | null {
   const token = localStorage.getItem(AUTH_CONFIG.TOKEN_KEY);
   const workspaceId = localStorage.getItem('workspaceId') ?? '';
 
@@ -169,7 +178,10 @@ function ensureWorkspaceContext(): { token: string; workspaceId: string } | null
   return { token, workspaceId };
 }
 
-async function fetchPrivateDepartments(token: string, workspaceId: string): Promise<Department[]> {
+async function fetchPrivateDepartments(
+  token: string,
+  workspaceId: string
+): Promise<Department[]> {
   const response = await apiService.get<{ departments?: Department[] }>(
     API_ENDPOINTS.WORKSPACE.DEPARTMENTS,
     {
@@ -181,7 +193,9 @@ async function fetchPrivateDepartments(token: string, workspaceId: string): Prom
   );
 
   if (!response.success) {
-    throw new Error(response.message ?? 'Failed to fetch workspace departments');
+    throw new Error(
+      response.message ?? 'Failed to fetch workspace departments'
+    );
   }
 
   const payload =
@@ -191,7 +205,10 @@ async function fetchPrivateDepartments(token: string, workspaceId: string): Prom
   return normalizeDepartments(payload as Department[]);
 }
 
-async function fetchPrivateDesignations(token: string, workspaceId: string): Promise<Designation[]> {
+async function fetchPrivateDesignations(
+  token: string,
+  workspaceId: string
+): Promise<Designation[]> {
   const response = await apiService.get<{ designations?: Designation[] }>(
     API_ENDPOINTS.WORKSPACE.DESIGNATIONS,
     {
@@ -203,7 +220,9 @@ async function fetchPrivateDesignations(token: string, workspaceId: string): Pro
   );
 
   if (!response.success) {
-    throw new Error(response.message ?? 'Failed to fetch workspace designations');
+    throw new Error(
+      response.message ?? 'Failed to fetch workspace designations'
+    );
   }
 
   const payload =
@@ -215,9 +234,10 @@ async function fetchPrivateDesignations(token: string, workspaceId: string): Pro
 
 async function fetchPublicDepartments(): Promise<Department[]> {
   try {
-    const response = await apiService.get<{ page?: Department[]; departments?: Department[] }>(
-      `${API_ENDPOINTS.MASTER_DATA.DEPARTMENTS}?offset=0&limit=200`
-    );
+    const response = await apiService.get<{
+      page?: Department[];
+      departments?: Department[];
+    }>(`${API_ENDPOINTS.MASTER_DATA.DEPARTMENTS}?offset=0&limit=200`);
     if (response.success) {
       const payload = response.data?.page ?? response.data?.departments ?? [];
       return normalizeDepartments(payload as Department[]);
@@ -233,11 +253,13 @@ async function fetchPublicDepartments(): Promise<Department[]> {
 
 async function fetchPublicDesignations(): Promise<Designation[]> {
   try {
-    const response = await apiService.get<{ page?: Designation[]; designations?: Designation[] }>(
-      `${API_ENDPOINTS.MASTER_DATA.DESIGNATIONS}?offset=0&limit=200`
-    );
+    const response = await apiService.get<{
+      page?: Designation[];
+      designations?: Designation[];
+    }>(`${API_ENDPOINTS.MASTER_DATA.DESIGNATIONS}?offset=0&limit=200`);
     if (response.success) {
-      const payload = response.data?.page ?? (response.data as any)?.designations ?? [];
+      const payload =
+        response.data?.page ?? (response.data as any)?.designations ?? [];
       return normalizeDesignations(payload as Designation[]);
     }
     toast.error(response.message ?? 'Failed to fetch designations');
@@ -248,4 +270,3 @@ async function fetchPublicDesignations(): Promise<Designation[]> {
     return [];
   }
 }
-

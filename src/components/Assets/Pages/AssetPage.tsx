@@ -28,12 +28,11 @@ const AssetPage: React.FC = React.memo(() => {
 
       setLoading(true);
       setError(null);
-      
+
       try {
         const data = await fetchAssets(page + 1, rowsPerPage, {
           search: search || undefined,
         });
-
 
         // Handle different response structures
         const assetsList =
@@ -42,7 +41,7 @@ const AssetPage: React.FC = React.memo(() => {
           data?.data ||
           data?.items ||
           (Array.isArray(data) ? data : []);
-        
+
         const count =
           data?.totalCount ||
           data?.total ||
@@ -84,7 +83,7 @@ const AssetPage: React.FC = React.memo(() => {
     // Remove the deleted asset from local state immediately
     setAssets(prev => prev.filter(asset => asset.id !== assetId));
     setTotalCount(prev => Math.max(0, prev - 1));
-    
+
     // Optionally, refetch from server to ensure consistency
     // The useEffect will handle this automatically on next render
     lastRequestKeyRef.current = ''; // Force refetch
@@ -151,15 +150,32 @@ const AssetPage: React.FC = React.memo(() => {
           }}
         >
           {loading ? (
-            <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '200px' }}>
+            <Box
+              sx={{
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                minHeight: '200px',
+              }}
+            >
               <CircularProgress />
             </Box>
           ) : error ? (
-            <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '200px' }}>
-              <Typography color="error">{error}</Typography>
+            <Box
+              sx={{
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                minHeight: '200px',
+              }}
+            >
+              <Typography color='error'>{error}</Typography>
             </Box>
           ) : (
-            <AssetList assets={filteredAssets} onAssetDeleted={handleAssetDeleted} />
+            <AssetList
+              assets={filteredAssets}
+              onAssetDeleted={handleAssetDeleted}
+            />
           )}
         </Box>
       </Paper>
@@ -170,4 +186,3 @@ const AssetPage: React.FC = React.memo(() => {
 AssetPage.displayName = 'AssetPage';
 
 export default AssetPage;
-

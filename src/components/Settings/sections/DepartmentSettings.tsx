@@ -19,28 +19,32 @@ const DEPARTMENT_DATA: DepartmentRecord[] = [
     department: 'Human Resources(HR)',
     createdOn: '10 May 2024, 1:12 AM',
     updatedOn: '10 May 2024, 1:12 AM',
-    description: 'Manages recruitment, employee relations, and organizational development...',
+    description:
+      'Manages recruitment, employee relations, and organizational development...',
   },
   {
     id: 'DEPT-002',
     department: 'Marketing',
     createdOn: '10 May 2024, 1:15 AM',
     updatedOn: '10 May 2024, 1:15 AM',
-    description: 'Handles brand promotion, advertising campaigns, and market research...',
+    description:
+      'Handles brand promotion, advertising campaigns, and market research...',
   },
   {
     id: 'DEPT-003',
     department: 'IT Support',
     createdOn: '10 May 2024, 1:18 AM',
     updatedOn: '10 May 2024, 1:18 AM',
-    description: 'Provides technical support and maintains IT infrastructure...',
+    description:
+      'Provides technical support and maintains IT infrastructure...',
   },
   {
     id: 'DEPT-004',
     department: 'Finance',
     createdOn: '10 May 2024, 1:20 AM',
     updatedOn: '10 May 2024, 1:20 AM',
-    description: 'Manages financial planning, accounting, and budget control...',
+    description:
+      'Manages financial planning, accounting, and budget control...',
   },
   {
     id: 'DEPT-005',
@@ -71,25 +75,23 @@ const DepartmentSettings: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [sortAsc, setSortAsc] = useState(true);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-  const [departments, setDepartments] = useState<DepartmentRecord[]>(DEPARTMENT_DATA);
+  const [departments, setDepartments] =
+    useState<DepartmentRecord[]>(DEPARTMENT_DATA);
 
   const filteredDepartments = useMemo(() => {
     const normalized = searchTerm.trim().toLowerCase();
     const base = normalized
       ? departments.filter(record =>
-          [
-            record.department,
-            record.description,
-          ]
+          [record.department, record.description]
             .filter(Boolean)
-            .some(value => value.toLowerCase().includes(normalized)),
+            .some(value => value.toLowerCase().includes(normalized))
         )
       : departments;
 
     return [...base].sort((a, b) =>
       sortAsc
         ? a.department.localeCompare(b.department)
-        : b.department.localeCompare(a.department),
+        : b.department.localeCompare(a.department)
     );
   }, [searchTerm, sortAsc]);
 
@@ -101,7 +103,10 @@ const DepartmentSettings: React.FC = () => {
   const totalFiltered = filteredDepartments.length;
   const totalPages = Math.max(1, Math.ceil(totalFiltered / ROWS_PER_PAGE));
 
-  const handlePageChange = (_event: React.ChangeEvent<unknown>, value: number) => {
+  const handlePageChange = (
+    _event: React.ChangeEvent<unknown>,
+    value: number
+  ) => {
     setPage(value);
     // Reset to page 1 if current page exceeds total pages after filtering
     if (value > totalPages) {
@@ -121,7 +126,20 @@ const DepartmentSettings: React.FC = () => {
   const handleAddDepartment = (data: { name: string; description: string }) => {
     const now = new Date();
     const day = String(now.getDate()).padStart(2, '0');
-    const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const monthNames = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
     const month = monthNames[now.getMonth()];
     const year = now.getFullYear();
     const hours = now.getHours();
@@ -142,80 +160,83 @@ const DepartmentSettings: React.FC = () => {
     setIsAddModalOpen(false);
   };
 
-  const columns = useMemo<Column<DepartmentRecord>[]>(() => [
-    {
-      header: 'S.No',
-      accessor: 'id',
-      minWidth: 80,
-      render: (_value, _row, index) => (
-        <Typography fontWeight={400}>
-          {String((page - 1) * ROWS_PER_PAGE + index + 1).padStart(2, '0')}
-        </Typography>
-      ),
-    },
-    {
-      header: 'Department',
-      accessor: 'department',
-      minWidth: 200,
-      cellStyle: { fontWeight: 400, color: '#25224A' },
-    },
-    {
-      header: 'Created on',
-      accessor: 'createdOn',
-      minWidth: 180,
-    },
-    {
-      header: 'Updated on',
-      accessor: 'updatedOn',
-      minWidth: 180,
-    },
-    {
-      header: 'Description',
-      accessor: 'description',
-      minWidth: 300,
-      render: (value) => (
-        <Typography
-          sx={{
-            fontSize: 13,
-            color: '#3D3A66',
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-            whiteSpace: 'nowrap',
-            maxWidth: 300,
-          }}
-        >
-          {value}
-        </Typography>
-      ),
-    },
-    {
-      header: 'Action',
-      accessor: 'id',
-      minWidth: 100,
-      render: (_value, row) => (
-        <IconButton
-          size="small"
-          sx={{ color: '#DC2626' }}
-          onClick={event => {
-            event.stopPropagation();
-            console.info('Delete department', row.id);
-          }}
-        >
-          <DeleteOutlineOutlinedIcon fontSize="small" />
-        </IconButton>
-      ),
-    },
-  ], [page]);
+  const columns = useMemo<Column<DepartmentRecord>[]>(
+    () => [
+      {
+        header: 'S.No',
+        accessor: 'id',
+        minWidth: 80,
+        render: (_value, _row, index) => (
+          <Typography fontWeight={400}>
+            {String((page - 1) * ROWS_PER_PAGE + index + 1).padStart(2, '0')}
+          </Typography>
+        ),
+      },
+      {
+        header: 'Department',
+        accessor: 'department',
+        minWidth: 200,
+        cellStyle: { fontWeight: 400, color: '#25224A' },
+      },
+      {
+        header: 'Created on',
+        accessor: 'createdOn',
+        minWidth: 180,
+      },
+      {
+        header: 'Updated on',
+        accessor: 'updatedOn',
+        minWidth: 180,
+      },
+      {
+        header: 'Description',
+        accessor: 'description',
+        minWidth: 300,
+        render: value => (
+          <Typography
+            sx={{
+              fontSize: 13,
+              color: '#3D3A66',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap',
+              maxWidth: 300,
+            }}
+          >
+            {value}
+          </Typography>
+        ),
+      },
+      {
+        header: 'Action',
+        accessor: 'id',
+        minWidth: 100,
+        render: (_value, row) => (
+          <IconButton
+            size='small'
+            sx={{ color: '#DC2626' }}
+            onClick={event => {
+              event.stopPropagation();
+              console.info('Delete department', row.id);
+            }}
+          >
+            <DeleteOutlineOutlinedIcon fontSize='small' />
+          </IconButton>
+        ),
+      },
+    ],
+    [page]
+  );
 
   return (
     <>
       <MasterTableCard<DepartmentRecord>
-        title="Department"
+        title='Department'
         columns={columns}
         data={paginatedData}
         searchTerm={searchTerm}
         onSearchChange={setSearchTerm}
-        searchPlaceholder="Search by department"
+        searchPlaceholder='Search by department'
         sortAsc={sortAsc}
         onSortToggle={() => setSortAsc(prev => !prev)}
         page={Math.min(page, totalPages)}
@@ -224,7 +245,7 @@ const DepartmentSettings: React.FC = () => {
         displayedFrom={displayedFrom}
         displayedTo={displayedTo}
         totalCount={totalFiltered}
-        addLabel="Add Department"
+        addLabel='Add Department'
         onAddClick={() => setIsAddModalOpen(true)}
       />
 

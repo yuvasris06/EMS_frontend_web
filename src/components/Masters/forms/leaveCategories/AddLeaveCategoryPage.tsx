@@ -43,7 +43,7 @@ const AddLeaveCategoryPage: React.FC<Props> = ({ open, onClose }) => {
     <Dialog
       open={open}
       onClose={onClose}
-      maxWidth="xs"
+      maxWidth='xs'
       fullWidth
       PaperProps={{
         sx: {
@@ -69,8 +69,8 @@ const AddLeaveCategoryPage: React.FC<Props> = ({ open, onClose }) => {
         }}
       >
         Add Leave Category
-        <IconButton onClick={onClose} size="small" sx={{ color: '#FFFFFF' }}>
-          <CloseRoundedIcon fontSize="small" />
+        <IconButton onClick={onClose} size='small' sx={{ color: '#FFFFFF' }}>
+          <CloseRoundedIcon fontSize='small' />
         </IconButton>
       </DialogTitle>
 
@@ -85,10 +85,10 @@ const AddLeaveCategoryPage: React.FC<Props> = ({ open, onClose }) => {
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}>
           <TextField
             fullWidth
-            size="small"
-            label="Title"
-            placeholder="Marriage Leave"
-            name="title"
+            size='small'
+            label='Title'
+            placeholder='Marriage Leave'
+            name='title'
             value={formData.title}
             onChange={handleChange}
             InputLabelProps={{ sx: { fontSize: 12 } }}
@@ -97,10 +97,10 @@ const AddLeaveCategoryPage: React.FC<Props> = ({ open, onClose }) => {
 
           <TextField
             fullWidth
-            size="small"
-            label="Description"
-            placeholder="Special leave provided to employees on the occasion of their wedding."
-            name="description"
+            size='small'
+            label='Description'
+            placeholder='Special leave provided to employees on the occasion of their wedding.'
+            name='description'
             value={formData.description}
             onChange={handleChange}
             multiline
@@ -111,10 +111,10 @@ const AddLeaveCategoryPage: React.FC<Props> = ({ open, onClose }) => {
 
           <TextField
             fullWidth
-            size="small"
-            label="No of Days / Year"
-            placeholder="As applicable"
-            name="daysPerYear"
+            size='small'
+            label='No of Days / Year'
+            placeholder='As applicable'
+            name='daysPerYear'
             value={formData.daysPerYear}
             onChange={handleChange}
             InputLabelProps={{ sx: { fontSize: 12 } }}
@@ -123,10 +123,10 @@ const AddLeaveCategoryPage: React.FC<Props> = ({ open, onClose }) => {
 
           <TextField
             fullWidth
-            size="small"
-            label="Per Year"
-            placeholder="Calendar"
-            name="perYear"
+            size='small'
+            label='Per Year'
+            placeholder='Calendar'
+            name='perYear'
             value={formData.perYear}
             onChange={handleChange}
             InputLabelProps={{ sx: { fontSize: 12 } }}
@@ -136,14 +136,14 @@ const AddLeaveCategoryPage: React.FC<Props> = ({ open, onClose }) => {
           <FormControlLabel
             control={
               <Checkbox
-                name="enableCarryOver"
+                name='enableCarryOver'
                 checked={formData.enableCarryOver}
                 onChange={handleCheckboxChange}
-                size="small"
+                size='small'
               />
             }
             sx={{ m: 0, '& .MuiFormControlLabel-label': { fontSize: 12 } }}
-            label="Enable Leave Carry Over"
+            label='Enable Leave Carry Over'
           />
 
           {formData.enableCarryOver && (
@@ -156,10 +156,10 @@ const AddLeaveCategoryPage: React.FC<Props> = ({ open, onClose }) => {
             >
               <TextField
                 fullWidth
-                size="small"
-                label="No of Days"
-                placeholder="12"
-                name="carryOverDays"
+                size='small'
+                label='No of Days'
+                placeholder='12'
+                name='carryOverDays'
                 value={formData.carryOverDays}
                 onChange={handleChange}
                 InputLabelProps={{ sx: { fontSize: 12 } }}
@@ -168,10 +168,10 @@ const AddLeaveCategoryPage: React.FC<Props> = ({ open, onClose }) => {
 
               <TextField
                 fullWidth
-                size="small"
-                label="Deadline for carry over"
-                placeholder="Calendar"
-                name="carryOverDeadline"
+                size='small'
+                label='Deadline for carry over'
+                placeholder='Calendar'
+                name='carryOverDeadline'
                 value={formData.carryOverDeadline}
                 onChange={handleChange}
                 InputLabelProps={{ sx: { fontSize: 12 } }}
@@ -183,14 +183,14 @@ const AddLeaveCategoryPage: React.FC<Props> = ({ open, onClose }) => {
           <FormControlLabel
             control={
               <Checkbox
-                name="notApplicableAfter"
+                name='notApplicableAfter'
                 checked={formData.notApplicableAfter}
                 onChange={handleCheckboxChange}
-                size="small"
+                size='small'
               />
             }
             sx={{ m: 0, '& .MuiFormControlLabel-label': { fontSize: 12 } }}
-            label="Not Applicable after Leave Days Date Passed"
+            label='Not Applicable after Leave Days Date Passed'
           />
         </Box>
       </DialogContent>
@@ -205,7 +205,7 @@ const AddLeaveCategoryPage: React.FC<Props> = ({ open, onClose }) => {
         }}
       >
         <Button
-          variant="contained"
+          variant='contained'
           fullWidth
           onClick={onClose}
           sx={{

@@ -17,7 +17,7 @@ interface FileStore {
   removeFile: (key: string) => void;
 }
 
-export const useFileStore = create<FileStore>((set) => ({
+export const useFileStore = create<FileStore>(set => ({
   uploadedFiles: {},
   isLoading: false,
   error: null,
@@ -27,8 +27,8 @@ export const useFileStore = create<FileStore>((set) => ({
     try {
       const uploaded = await uploadFile(file); // API returns object
       if (!uploaded?.fileURL) throw new Error('Upload failed');
-      set((state) => ({
-        uploadedFiles: { ...state.uploadedFiles, [key]: uploaded }
+      set(state => ({
+        uploadedFiles: { ...state.uploadedFiles, [key]: uploaded },
       }));
       return uploaded;
     } catch (err: any) {
@@ -40,10 +40,10 @@ export const useFileStore = create<FileStore>((set) => ({
   },
 
   removeFile: (key: string) => {
-    set((state) => {
+    set(state => {
       const newFiles = { ...state.uploadedFiles };
       delete newFiles[key];
       return { uploadedFiles: newFiles };
     });
-  }
+  },
 }));

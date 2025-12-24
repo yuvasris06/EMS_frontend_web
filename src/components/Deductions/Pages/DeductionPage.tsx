@@ -18,7 +18,7 @@ import DeductionList from '../components/DeductionList';
 const DeductionPage: React.FC = React.memo(() => {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<'All' | 'Paid' | 'Pending'>(
-    'All',
+    'All'
   );
   const [isAddOpen, setIsAddOpen] = useState(false);
 
@@ -65,7 +65,7 @@ const DeductionPage: React.FC = React.memo(() => {
           }}
         >
           <Box sx={{ mb: 1.5 }}>
-            <Breadcrumbs separator="›" aria-label="breadcrumb">
+            <Breadcrumbs separator='›' aria-label='breadcrumb'>
               <Typography
                 sx={{
                   display: 'flex',
@@ -74,9 +74,9 @@ const DeductionPage: React.FC = React.memo(() => {
                   cursor: 'default',
                 }}
               >
-                <HomeIcon fontSize="small" />
+                <HomeIcon fontSize='small' />
               </Typography>
-              <Typography color="text.primary" sx={{ fontSize: 14 }}>
+              <Typography color='text.primary' sx={{ fontSize: 14 }}>
                 Deductions
               </Typography>
             </Breadcrumbs>
@@ -93,7 +93,7 @@ const DeductionPage: React.FC = React.memo(() => {
           >
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
               <Box
-                component="span"
+                component='span'
                 sx={{ fontSize: 20, fontWeight: 700, color: '#111827' }}
               >
                 Deductions
@@ -109,14 +109,16 @@ const DeductionPage: React.FC = React.memo(() => {
               }}
             >
               <TextField
-                size="small"
-                placeholder="Search by EMP ID / name"
+                size='small'
+                placeholder='Search by EMP ID / name'
                 value={searchTerm}
                 onChange={event => setSearchTerm(event.target.value)}
                 InputProps={{
                   startAdornment: (
-                    <InputAdornment position="start">
-                      <SearchRoundedIcon sx={{ fontSize: 18, color: '#9CA3AF' }} />
+                    <InputAdornment position='start'>
+                      <SearchRoundedIcon
+                        sx={{ fontSize: 18, color: '#9CA3AF' }}
+                      />
                     </InputAdornment>
                   ),
                   sx: {
@@ -141,8 +143,8 @@ const DeductionPage: React.FC = React.memo(() => {
               />
 
               <Button
-                variant="contained"
-                size="small"
+                variant='contained'
+                size='small'
                 startIcon={<AddCircleOutlineIcon sx={{ fontSize: 18 }} />}
                 sx={{
                   textTransform: 'none',
@@ -187,5 +189,3 @@ const DeductionPage: React.FC = React.memo(() => {
 DeductionPage.displayName = 'DeductionPage';
 
 export default DeductionPage;
-
-

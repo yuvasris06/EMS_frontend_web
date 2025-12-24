@@ -1,5 +1,12 @@
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
-import { Box, Dialog, DialogContent, DialogTitle, IconButton, Typography } from '@mui/material';
+import {
+  Box,
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  IconButton,
+  Typography,
+} from '@mui/material';
 import React from 'react';
 
 import type { DeductionTypeRecord } from './DeductionTypePage';
@@ -17,7 +24,7 @@ const ViewDeductionTypePage: React.FC<Props> = ({ open, onClose, record }) => {
     <Dialog
       open={open}
       onClose={onClose}
-      maxWidth="xs"
+      maxWidth='xs'
       fullWidth
       PaperProps={{
         sx: {
@@ -43,8 +50,8 @@ const ViewDeductionTypePage: React.FC<Props> = ({ open, onClose, record }) => {
         }}
       >
         View Detail
-        <IconButton onClick={onClose} size="small" sx={{ color: '#FFFFFF' }}>
-          <CloseRoundedIcon fontSize="small" />
+        <IconButton onClick={onClose} size='small' sx={{ color: '#FFFFFF' }}>
+          <CloseRoundedIcon fontSize='small' />
         </IconButton>
       </DialogTitle>
 
@@ -69,22 +76,22 @@ const ViewDeductionTypePage: React.FC<Props> = ({ open, onClose, record }) => {
             rowGap: 1.5,
             fontSize: 12,
             pt: 2,
-            mt: 2
+            mt: 2,
           }}
         >
-          <DetailRow label="Deduction Name" value={record.name} />
-          <DetailRow label="Description" value={record.description} multiline />
+          <DetailRow label='Deduction Name' value={record.name} />
+          <DetailRow label='Description' value={record.description} multiline />
         </Box>
       </DialogContent>
     </Dialog>
   );
 };
 
-const DetailRow: React.FC<{ label: string; value: string; multiline?: boolean }> = ({
-  label,
-  value,
-  multiline,
-}) => (
+const DetailRow: React.FC<{
+  label: string;
+  value: string;
+  multiline?: boolean;
+}> = ({ label, value, multiline }) => (
   <Box
     sx={{
       display: 'flex',
@@ -116,5 +123,3 @@ const DetailRow: React.FC<{ label: string; value: string; multiline?: boolean }>
 );
 
 export default ViewDeductionTypePage;
-
-

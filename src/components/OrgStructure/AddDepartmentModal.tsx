@@ -15,11 +15,11 @@ import {
 } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
-import { 
-  fetchDepartmentsFromMock, 
-  fetchUsersFromMock, 
+import {
+  fetchDepartmentsFromMock,
+  fetchUsersFromMock,
   createDepartmentInMock,
-  getAvailableManagers 
+  getAvailableManagers,
 } from '../../services/mockOrgStructureService';
 import type { Department, User } from '../../services/mockApi';
 
@@ -67,7 +67,8 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
     if (!formData.parentDepartmentId && departments.length > 0) {
       const preferredNames = ['Technology', 'Operations', 'Executive'];
       const defaultDept =
-        departments.find(dept => preferredNames.includes(dept.name)) || departments[0];
+        departments.find(dept => preferredNames.includes(dept.name)) ||
+        departments[0];
       if (defaultDept) {
         setFormData(prev => ({ ...prev, parentDepartmentId: defaultDept.id }));
       }
@@ -83,45 +84,49 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
           fetchDepartmentsFromMock(),
           fetchUsersFromMock(),
         ]);
-        
+
         console.log('📊 Mock Departments:', depts);
         console.log('📊 Mock Users:', allUsers);
-        
+
         setDepartments(depts);
         // Only show users who can be department heads (all users in demo mode)
         setUsers(allUsers);
       } else {
         // Real API mode - use existing service
-        const { fetchDepartments, fetchEmployees } = await import('../../services/employeeService');
-      const [depts, empsResponse] = await Promise.all([
-        fetchDepartments(),
-        fetchEmployees(1, 1000),
-      ]);
-      
+        const { fetchDepartments, fetchEmployees } = await import(
+          '../../services/employeeService'
+        );
+        const [depts, empsResponse] = await Promise.all([
+          fetchDepartments(),
+          fetchEmployees(1, 1000),
+        ]);
+
         console.log('📊 API Departments:', depts);
         console.log('📊 API Employees:', empsResponse);
-      
+
         // Parse departments
-      const deptsAny = depts as any;
-        const deptList = Array.isArray(deptsAny) ? deptsAny : (deptsAny?.departments || []);
-      setDepartments(deptList);
-      
+        const deptsAny = depts as any;
+        const deptList = Array.isArray(deptsAny)
+          ? deptsAny
+          : deptsAny?.departments || [];
+        setDepartments(deptList);
+
         // Parse employees
-      let empList: any[] = [];
-      if (Array.isArray(empsResponse)) {
-        empList = empsResponse;
-      } else if (empsResponse?.employees) {
-        empList = empsResponse.employees;
-      } else if (empsResponse?.data?.employees) {
-        empList = empsResponse.data.employees;
-      } else if (empsResponse?.data) {
-        empList = Array.isArray(empsResponse.data) ? empsResponse.data : [];
-      }
-      
-      // Map to consistent format
+        let empList: any[] = [];
+        if (Array.isArray(empsResponse)) {
+          empList = empsResponse;
+        } else if (empsResponse?.employees) {
+          empList = empsResponse.employees;
+        } else if (empsResponse?.data?.employees) {
+          empList = empsResponse.data.employees;
+        } else if (empsResponse?.data) {
+          empList = Array.isArray(empsResponse.data) ? empsResponse.data : [];
+        }
+
+        // Map to consistent format
         const mappedEmployees = empList.map((emp: any) => ({
-        id: emp.id || emp.employee_id || emp.employeeId,
-        name: emp.name || emp.fullName || emp.full_name || 'Unknown',
+          id: emp.id || emp.employee_id || emp.employeeId,
+          name: emp.name || emp.fullName || emp.full_name || 'Unknown',
           email: emp.email || '',
           role: emp.role || emp.designation || 'Employee',
           departmentId: emp.departmentId || '',
@@ -129,7 +134,7 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
           isAssignedToOrg: true,
           createdAt: emp.createdAt || new Date().toISOString(),
         }));
-        
+
         setUsers(mappedEmployees);
       }
     } catch (error) {
@@ -151,7 +156,9 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
     }
 
     if (!formData.parentDepartmentId) {
-      setError('Please choose who this department reports under so it appears in the tree');
+      setError(
+        'Please choose who this department reports under so it appears in the tree'
+      );
       return;
     }
 
@@ -162,7 +169,7 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
 
     setSaving(true);
     setError(null);
-    
+
     try {
       if (isDemoMode) {
         // Use mock API
@@ -172,28 +179,32 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
           parentDepartmentId: formData.parentDepartmentId || undefined,
           departmentHeadId: formData.departmentHeadId,
         });
-        
+
         if (result.success) {
-          const selectedHead = users.find(u => u.id === formData.departmentHeadId);
+          const selectedHead = users.find(
+            u => u.id === formData.departmentHeadId
+          );
           const deptHeadName = selectedHead?.name || 'Unknown';
-          
+
           console.log('✅ Department created successfully!', result.data);
-        onSuccess(
-          formData.name,
-          formData.departmentHeadId,
-          deptHeadName,
+          onSuccess(
+            formData.name,
+            formData.departmentHeadId,
+            deptHeadName,
             undefined,
-          formData.description
-        );
-        handleClose();
-      } else {
+            formData.description
+          );
+          handleClose();
+        } else {
           setError(result.message || 'Failed to create department');
         }
       } else {
         // Real API mode
         const { apiService } = await import('../../services/api');
-        const { API_ENDPOINTS, AUTH_CONFIG } = await import('../../constants/api');
-        
+        const { API_ENDPOINTS, AUTH_CONFIG } = await import(
+          '../../constants/api'
+        );
+
         const token = localStorage.getItem(AUTH_CONFIG.TOKEN_KEY);
         const workspaceId = localStorage.getItem('workspaceId') ?? '';
 
@@ -215,9 +226,11 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
         );
 
         if (success) {
-          const selectedHead = users.find(u => u.id === formData.departmentHeadId);
+          const selectedHead = users.find(
+            u => u.id === formData.departmentHeadId
+          );
           const deptHeadName = selectedHead?.name || 'Unknown';
-          
+
           console.log('✅ Department created successfully!');
           onSuccess(formData.name, formData.departmentHeadId, deptHeadName);
           handleClose();
@@ -227,7 +240,9 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
       }
     } catch (error: any) {
       console.error('❌ Error creating department:', error);
-      setError(error?.message || 'Failed to create department. Please try again.');
+      setError(
+        error?.message || 'Failed to create department. Please try again.'
+      );
     } finally {
       setSaving(false);
     }
@@ -248,12 +263,12 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
     <Dialog
       open={open}
       onClose={handleClose}
-      maxWidth="sm"
+      maxWidth='sm'
       fullWidth
       PaperProps={{
         sx: {
           width: 450,
-          maxWidth: '90vw', 
+          maxWidth: '90vw',
           borderRadius: 2,
           boxShadow: '0 8px 32px rgba(0, 0, 0, 0.15)',
         },
@@ -276,10 +291,13 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
         </Typography>
         <IconButton
           onClick={handleClose}
-          size="small"
-          sx={{ color: '#fff', '&:hover': { bgcolor: 'rgba(255,255,255,0.1)' } }}
+          size='small'
+          sx={{
+            color: '#fff',
+            '&:hover': { bgcolor: 'rgba(255,255,255,0.1)' },
+          }}
         >
-          <CloseIcon fontSize="small" />
+          <CloseIcon fontSize='small' />
         </IconButton>
       </Box>
 
@@ -292,21 +310,27 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
             {/* Error Alert */}
             {error && (
-              <Alert severity="error" onClose={() => setError(null)} sx={{ mb: 1 }}>
+              <Alert
+                severity='error'
+                onClose={() => setError(null)}
+                sx={{ mb: 1 }}
+              >
                 {error}
               </Alert>
             )}
-            
+
             {/* Department name */}
             <Box>
-              <Typography sx={{ fontSize: 13, fontWeight: 500, color: '#374151', mb: 1 }}>
+              <Typography
+                sx={{ fontSize: 13, fontWeight: 500, color: '#374151', mb: 1 }}
+              >
                 Department name
               </Typography>
               <TextField
                 fullWidth
-                placeholder="DevOps engineering"
+                placeholder='DevOps engineering'
                 value={formData.name}
-                onChange={(e) => handleChange('name', e.target.value)}
+                onChange={e => handleChange('name', e.target.value)}
                 sx={{
                   '& .MuiOutlinedInput-root': {
                     bgcolor: '#F3F4F6',
@@ -323,16 +347,18 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
 
             {/* Description */}
             <Box>
-              <Typography sx={{ fontSize: 13, fontWeight: 500, color: '#374151', mb: 1 }}>
+              <Typography
+                sx={{ fontSize: 13, fontWeight: 500, color: '#374151', mb: 1 }}
+              >
                 Description
               </Typography>
               <TextField
                 fullWidth
-                placeholder="Add description"
+                placeholder='Add description'
                 multiline
                 rows={3}
                 value={formData.description}
-                onChange={(e) => handleChange('description', e.target.value)}
+                onChange={e => handleChange('description', e.target.value)}
                 sx={{
                   '& .MuiOutlinedInput-root': {
                     bgcolor: '#F3F4F6',
@@ -346,13 +372,17 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
 
             {/* Department under */}
             <Box>
-              <Typography sx={{ fontSize: 13, fontWeight: 600, color: '#374151', mb: 1 }}>
+              <Typography
+                sx={{ fontSize: 13, fontWeight: 600, color: '#374151', mb: 1 }}
+              >
                 Department under *
               </Typography>
               <FormControl fullWidth>
                 <Select
                   value={formData.parentDepartmentId}
-                  onChange={(e) => handleChange('parentDepartmentId', e.target.value)}
+                  onChange={e =>
+                    handleChange('parentDepartmentId', e.target.value)
+                  }
                   sx={{
                     bgcolor: '#F3F4F6',
                     borderRadius: 1.5,
@@ -367,14 +397,22 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
                       No departments available
                     </MenuItem>
                   ) : (
-                    departments.map((dept) => {
-                      const deptHead = users.find(user => user.id === dept.departmentHeadId);
+                    departments.map(dept => {
+                      const deptHead = users.find(
+                        user => user.id === dept.departmentHeadId
+                      );
                       const labelParts: string[] = [dept.name];
                       if (deptHead) {
-                        labelParts.push(`— ${deptHead.name}${deptHead.role ? ` (${deptHead.role})` : ''}`);
+                        labelParts.push(
+                          `— ${deptHead.name}${deptHead.role ? ` (${deptHead.role})` : ''}`
+                        );
                       }
                       return (
-                        <MenuItem key={dept.id} value={dept.id} sx={{ fontSize: 13 }}>
+                        <MenuItem
+                          key={dept.id}
+                          value={dept.id}
+                          sx={{ fontSize: 13 }}
+                        >
                           {labelParts.join(' ')}
                         </MenuItem>
                       );
@@ -386,13 +424,17 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
 
             {/* Department head */}
             <Box>
-              <Typography sx={{ fontSize: 13, fontWeight: 500, color: '#374151', mb: 1 }}>
+              <Typography
+                sx={{ fontSize: 13, fontWeight: 500, color: '#374151', mb: 1 }}
+              >
                 Department head *
               </Typography>
               <FormControl fullWidth>
                 <Select
                   value={formData.departmentHeadId}
-                  onChange={(e) => handleChange('departmentHeadId', e.target.value)}
+                  onChange={e =>
+                    handleChange('departmentHeadId', e.target.value)
+                  }
                   displayEmpty
                   sx={{
                     bgcolor: '#F3F4F6',
@@ -403,7 +445,7 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
                   }}
                   IconComponent={ChevronRightIcon}
                 >
-                  <MenuItem value="" sx={{ fontSize: 13 }}>
+                  <MenuItem value='' sx={{ fontSize: 13 }}>
                     <em>Select department head</em>
                   </MenuItem>
                   {users.length === 0 ? (
@@ -411,8 +453,12 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
                       No users available
                     </MenuItem>
                   ) : (
-                    users.map((user) => (
-                      <MenuItem key={user.id} value={user.id} sx={{ fontSize: 13 }}>
+                    users.map(user => (
+                      <MenuItem
+                        key={user.id}
+                        value={user.id}
+                        sx={{ fontSize: 13 }}
+                      >
                         {user.name} - {user.role}
                       </MenuItem>
                     ))
@@ -424,7 +470,7 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
             {/* Save Button */}
             <Button
               fullWidth
-              variant="contained"
+              variant='contained'
               onClick={handleSave}
               disabled={!formData.name || !formData.departmentHeadId || saving}
               sx={{
@@ -445,7 +491,11 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
                 },
               }}
             >
-              {saving ? <CircularProgress size={20} sx={{ color: '#fff' }} /> : 'Save'}
+              {saving ? (
+                <CircularProgress size={20} sx={{ color: '#fff' }} />
+              ) : (
+                'Save'
+              )}
             </Button>
           </Box>
         )}

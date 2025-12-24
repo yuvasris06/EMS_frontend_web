@@ -99,7 +99,9 @@ const LeaveCategoriesPage: React.FC = () => {
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [isViewOpen, setIsViewOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
-  const [activeRecord, setActiveRecord] = useState<LeaveCategoryRecord | null>(null);
+  const [activeRecord, setActiveRecord] = useState<LeaveCategoryRecord | null>(
+    null
+  );
 
   const filteredData = useMemo(() => {
     const normalized = searchTerm.trim().toLowerCase();
@@ -107,12 +109,12 @@ const LeaveCategoriesPage: React.FC = () => {
       ? LEAVE_CATEGORY_DATA.filter(record =>
           [record.title, record.description]
             .filter(Boolean)
-            .some(value => value.toLowerCase().includes(normalized)),
+            .some(value => value.toLowerCase().includes(normalized))
         )
       : LEAVE_CATEGORY_DATA;
 
     return [...base].sort((a, b) =>
-      sortAsc ? a.title.localeCompare(b.title) : b.title.localeCompare(a.title),
+      sortAsc ? a.title.localeCompare(b.title) : b.title.localeCompare(a.title)
     );
   }, [searchTerm, sortAsc]);
 
@@ -124,7 +126,10 @@ const LeaveCategoriesPage: React.FC = () => {
   const totalCount = LEAVE_CATEGORY_DATA.length;
   const totalPages = Math.max(1, Math.ceil(totalCount / ROWS_PER_PAGE));
 
-  const handlePageChange = (_event: React.ChangeEvent<unknown>, value: number) => {
+  const handlePageChange = (
+    _event: React.ChangeEvent<unknown>,
+    value: number
+  ) => {
     setPage(value);
   };
 
@@ -132,109 +137,112 @@ const LeaveCategoriesPage: React.FC = () => {
     filteredData.length === 0 ? 0 : (page - 1) * ROWS_PER_PAGE + 1;
   const displayedTo = Math.min(page * ROWS_PER_PAGE, filteredData.length);
 
-  const columns = useMemo<Column<LeaveCategoryRecord>[]>(() => [
-    {
-      header: 'S.No',
-      accessor: 'id',
-      minWidth: 80,
-      render: (_value, _row, index) => (
-        <Typography>
-          {String((page - 1) * ROWS_PER_PAGE + index + 1).padStart(2, '0')}
-        </Typography>
-      ),
-    },
-    {
-      header: 'Title',
-      accessor: 'title',
-      minWidth: 200,
-    },
-    {
-      header: 'Description',
-      accessor: 'description',
-      minWidth: 260,
-      cellStyle: { whiteSpace: 'normal' },
-    },
-    {
-      header: 'No. of Days',
-      accessor: 'days',
-      minWidth: 140,
-      render: days => <Typography>{days}</Typography>,
-    },
-    {
-      header: 'Status',
-      accessor: 'status',
-      minWidth: 120,
-      render: status => (
-        <Typography
-          sx={{
-            fontSize: 12,
-            color: status === 'Active' ? '#16A34A' : '#DC2626',
-          }}
-        >
-          {status}
-        </Typography>
-      ),
-    },
-    {
-      header: 'View',
-      accessor: 'id',
-      minWidth: 80,
-      render: (_value, row) => (
-        <IconButton
-          size="small"
-          sx={{ color: '#4B4B7C' }}
-          onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
-            event.stopPropagation();
-            setActiveRecord(row);
-            setIsViewOpen(true);
-          }}
-        >
-          <VisibilityOutlinedIcon fontSize="small" />
-        </IconButton>
-      ),
-    },
-    {
-      header: 'Edit',
-      accessor: 'title',
-      minWidth: 80,
-      render: (_value, row) => (
-        <IconButton
-          size="small"
-          sx={{ color: '#4B4B7C' }}
-          onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
-            event.stopPropagation();
-            setActiveRecord(row);
-            setIsEditOpen(true);
-          }}
-        >
-          <EditOutlinedIcon fontSize="small" />
-        </IconButton>
-      ),
-    },
-    {
-      header: 'Delete',
-      accessor: 'id',
-      minWidth: 80,
-      render: (_value, row) => (
-        <IconButton
-          size="small"
-          sx={{ color: '#DC2626' }}
-          onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
-            event.stopPropagation();
-            // eslint-disable-next-line no-console
-            console.info('Delete leave category', row.id);
-          }}
-        >
-          <DeleteOutlineOutlinedIcon fontSize="small" />
-        </IconButton>
-      ),
-    },
-  ], [page]);
+  const columns = useMemo<Column<LeaveCategoryRecord>[]>(
+    () => [
+      {
+        header: 'S.No',
+        accessor: 'id',
+        minWidth: 80,
+        render: (_value, _row, index) => (
+          <Typography>
+            {String((page - 1) * ROWS_PER_PAGE + index + 1).padStart(2, '0')}
+          </Typography>
+        ),
+      },
+      {
+        header: 'Title',
+        accessor: 'title',
+        minWidth: 200,
+      },
+      {
+        header: 'Description',
+        accessor: 'description',
+        minWidth: 260,
+        cellStyle: { whiteSpace: 'normal' },
+      },
+      {
+        header: 'No. of Days',
+        accessor: 'days',
+        minWidth: 140,
+        render: days => <Typography>{days}</Typography>,
+      },
+      {
+        header: 'Status',
+        accessor: 'status',
+        minWidth: 120,
+        render: status => (
+          <Typography
+            sx={{
+              fontSize: 12,
+              color: status === 'Active' ? '#16A34A' : '#DC2626',
+            }}
+          >
+            {status}
+          </Typography>
+        ),
+      },
+      {
+        header: 'View',
+        accessor: 'id',
+        minWidth: 80,
+        render: (_value, row) => (
+          <IconButton
+            size='small'
+            sx={{ color: '#4B4B7C' }}
+            onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
+              event.stopPropagation();
+              setActiveRecord(row);
+              setIsViewOpen(true);
+            }}
+          >
+            <VisibilityOutlinedIcon fontSize='small' />
+          </IconButton>
+        ),
+      },
+      {
+        header: 'Edit',
+        accessor: 'title',
+        minWidth: 80,
+        render: (_value, row) => (
+          <IconButton
+            size='small'
+            sx={{ color: '#4B4B7C' }}
+            onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
+              event.stopPropagation();
+              setActiveRecord(row);
+              setIsEditOpen(true);
+            }}
+          >
+            <EditOutlinedIcon fontSize='small' />
+          </IconButton>
+        ),
+      },
+      {
+        header: 'Delete',
+        accessor: 'id',
+        minWidth: 80,
+        render: (_value, row) => (
+          <IconButton
+            size='small'
+            sx={{ color: '#DC2626' }}
+            onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
+              event.stopPropagation();
+              // eslint-disable-next-line no-console
+              console.info('Delete leave category', row.id);
+            }}
+          >
+            <DeleteOutlineOutlinedIcon fontSize='small' />
+          </IconButton>
+        ),
+      },
+    ],
+    [page]
+  );
 
   return (
     <>
       <MasterTableCard<LeaveCategoryRecord>
-        title="Leave Categories"
+        title='Leave Categories'
         columns={columns}
         data={paginatedData}
         searchTerm={searchTerm}
@@ -247,11 +255,14 @@ const LeaveCategoriesPage: React.FC = () => {
         displayedFrom={displayedFrom}
         displayedTo={displayedTo}
         totalCount={totalCount}
-        addLabel="Add Leave Category"
+        addLabel='Add Leave Category'
         onAddClick={() => setIsAddOpen(true)}
       />
 
-      <AddLeaveCategoryPage open={isAddOpen} onClose={() => setIsAddOpen(false)} />
+      <AddLeaveCategoryPage
+        open={isAddOpen}
+        onClose={() => setIsAddOpen(false)}
+      />
 
       <ViewLeaveCategoriesPage
         open={isViewOpen}
@@ -269,5 +280,3 @@ const LeaveCategoriesPage: React.FC = () => {
 };
 
 export default LeaveCategoriesPage;
-
-

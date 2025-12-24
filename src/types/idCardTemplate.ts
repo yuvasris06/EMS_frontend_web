@@ -86,4 +86,3 @@ export const DEFAULT_ID_CARD_TEMPLATES: IdCardTemplate[] = [
     accentColor: '#9CA3AF',
   },
 ];
-

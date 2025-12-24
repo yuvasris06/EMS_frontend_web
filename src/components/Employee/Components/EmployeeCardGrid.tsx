@@ -1,7 +1,10 @@
 import React from 'react';
 import { Box, CircularProgress, Typography } from '@mui/material';
 import EmployeeCardTemplate from './EmployeeCardTemplate';
-import { EmployeeData, EmployeeCardTemplate as TemplateType } from '../../../types/employeeCardTemplate';
+import {
+  EmployeeData,
+  EmployeeCardTemplate as TemplateType,
+} from '../../../types/employeeCardTemplate';
 
 interface EmployeeCardGridProps {
   employees: EmployeeData[];
@@ -43,7 +46,7 @@ const EmployeeCardGrid: React.FC<EmployeeCardGridProps> = ({
           minHeight: 400,
         }}
       >
-        <Typography color="text.secondary">{emptyMessage}</Typography>
+        <Typography color='text.secondary'>{emptyMessage}</Typography>
       </Box>
     );
   }
@@ -61,7 +64,7 @@ const EmployeeCardGrid: React.FC<EmployeeCardGridProps> = ({
         gap: 2,
       }}
     >
-      {employees.map((employee) => (
+      {employees.map(employee => (
         <Box key={employee.id}>
           <EmployeeCardTemplate
             employee={employee}
@@ -75,4 +78,3 @@ const EmployeeCardGrid: React.FC<EmployeeCardGridProps> = ({
 };
 
 export default EmployeeCardGrid;
-

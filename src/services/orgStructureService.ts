@@ -30,7 +30,7 @@ export async function fetchOrgStructure(): Promise<OrgEmployee[]> {
 
     // Transform the API response to match OrgEmployee interface
     const employees = (data?.employees || data || []) as any[];
-    
+
     return employees.map((emp: any) => ({
       id: emp.id || emp.employee_id || emp.employeeId,
       name: emp.name || emp.fullName || emp.full_name || 'Unknown',
@@ -55,12 +55,16 @@ export async function fetchOrgStructure(): Promise<OrgEmployee[]> {
  */
 export async function getMockOrgStructure(): Promise<OrgEmployee[]> {
   try {
-    const { fetchOrgStructureFromMock, departmentTreeToEmployeeList, buildDepartmentTree } = await import('./mockOrgStructureService');
-    
+    const {
+      fetchOrgStructureFromMock,
+      departmentTreeToEmployeeList,
+      buildDepartmentTree,
+    } = await import('./mockOrgStructureService');
+
     const orgData = await fetchOrgStructureFromMock();
     const deptTree = buildDepartmentTree(orgData.departments, orgData.users);
     const employees = departmentTreeToEmployeeList(deptTree);
-    
+
     console.log('✅ Mock org structure loaded:', employees);
     return employees;
   } catch (error) {
@@ -134,4 +138,3 @@ export async function getMockOrgStructure(): Promise<OrgEmployee[]> {
     ];
   }
 }
-

@@ -29,4 +29,3 @@ export interface OrgStructureResponse {
   success: boolean;
   message?: string;
 }
-

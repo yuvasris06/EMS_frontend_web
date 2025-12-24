@@ -13,10 +13,10 @@ const EmployeeCardViewExample: React.FC<{ employees: EmployeeData[] }> = ({
   return (
     <Box sx={{ p: 3 }}>
       <Paper sx={{ p: 3, mb: 3 }}>
-        <Typography variant="h6" gutterBottom>
+        <Typography variant='h6' gutterBottom>
           Employee Card View (Template-Based)
         </Typography>
-        <Typography variant="body2" color="text.secondary">
+        <Typography variant='body2' color='text.secondary'>
           This view uses the dynamic template system. Admins can configure which
           fields appear and their order.
         </Typography>
@@ -24,7 +24,7 @@ const EmployeeCardViewExample: React.FC<{ employees: EmployeeData[] }> = ({
 
       <EmployeeCardGrid
         employees={employees}
-        onCardClick={(employee) => {
+        onCardClick={employee => {
           console.log('Clicked employee:', employee);
           // Navigate to employee detail page
         }}
@@ -34,4 +34,3 @@ const EmployeeCardViewExample: React.FC<{ employees: EmployeeData[] }> = ({
 };
 
 export default EmployeeCardViewExample;
-

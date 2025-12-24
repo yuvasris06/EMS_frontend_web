@@ -1,11 +1,5 @@
 import SaveIcon from '@mui/icons-material/Save';
-import {
-  Box,
-  Button,
-  Paper,
-  TextField,
-  Typography,
-} from '@mui/material';
+import { Box, Button, Paper, TextField, Typography } from '@mui/material';
 import React, { useState } from 'react';
 
 const WorkspaceSettings: React.FC = () => {
@@ -57,7 +51,9 @@ const WorkspaceSettings: React.FC = () => {
             size='small'
           />
 
-          <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2.5 }}>
+          <Box
+            sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2.5 }}
+          >
             <TextField
               label='Email'
               type='email'
@@ -86,7 +82,9 @@ const WorkspaceSettings: React.FC = () => {
             rows={2}
           />
 
-          <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2.5 }}>
+          <Box
+            sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2.5 }}
+          >
             <TextField
               label='City'
               value={settings.city}
@@ -104,7 +102,9 @@ const WorkspaceSettings: React.FC = () => {
             />
           </Box>
 
-          <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2.5 }}>
+          <Box
+            sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2.5 }}
+          >
             <TextField
               label='Country'
               value={settings.country}
@@ -145,4 +145,3 @@ const WorkspaceSettings: React.FC = () => {
 };
 
 export default WorkspaceSettings;
-

@@ -86,18 +86,22 @@ const AnnouncementDropdown: React.FC<AnnouncementDropdownProps> = ({
 
   const { announcements, fetchAnnouncements } = useAnnouncementStore();
 
-  // Fetch announcements when dropdown opens
+  // Fetch announcements when dropdown opens (only if not already loaded)
   useEffect(() => {
-    if (open) {
+    if (open && announcements.length === 0) {
       fetchAnnouncements();
     }
-  }, [open, fetchAnnouncements]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]); // Only depend on open state, prevent duplicate calls
 
   // Get today's announcements (most recent first)
   const todayAnnouncements = useMemo(() => {
     return announcements
       .filter(ann => isToday(ann.createdAt))
-      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+      .sort(
+        (a, b) =>
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      );
   }, [announcements]);
 
   const handleAnnouncementClick = (announcement: Announcement) => {
@@ -142,13 +146,16 @@ const AnnouncementDropdown: React.FC<AnnouncementDropdownProps> = ({
         }}
       >
         <CampaignIcon sx={{ fontSize: 18 }} />
-        <Typography variant="subtitle2" sx={{ fontWeight: 600, flex: 1, fontSize: 14 }}>
+        <Typography
+          variant='subtitle2'
+          sx={{ fontWeight: 600, flex: 1, fontSize: 14 }}
+        >
           Announcements
         </Typography>
         {todayAnnouncements.length > 0 && (
           <Badge
             badgeContent={todayAnnouncements.length}
-            color="error"
+            color='error'
             sx={{
               '& .MuiBadge-badge': {
                 fontSize: 10,
@@ -182,7 +189,11 @@ const AnnouncementDropdown: React.FC<AnnouncementDropdownProps> = ({
       >
         {todayAnnouncements.length === 0 ? (
           <Box sx={{ p: 2, textAlign: 'center' }}>
-            <Typography variant="body2" color="text.secondary" sx={{ fontSize: 12 }}>
+            <Typography
+              variant='body2'
+              color='text.secondary'
+              sx={{ fontSize: 12 }}
+            >
               No announcements for today
             </Typography>
           </Box>
@@ -209,7 +220,7 @@ const AnnouncementDropdown: React.FC<AnnouncementDropdownProps> = ({
                     <ListItemText
                       primary={
                         <Typography
-                          variant="body2"
+                          variant='body2'
                           sx={{
                             fontSize: 13,
                             fontWeight: 500,
@@ -223,7 +234,7 @@ const AnnouncementDropdown: React.FC<AnnouncementDropdownProps> = ({
                       }
                       secondary={
                         <Typography
-                          variant="caption"
+                          variant='caption'
                           sx={{
                             fontSize: 11,
                             color: '#9CA3AF',
@@ -247,4 +258,3 @@ const AnnouncementDropdown: React.FC<AnnouncementDropdownProps> = ({
 };
 
 export default AnnouncementDropdown;
-

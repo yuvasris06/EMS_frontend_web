@@ -74,8 +74,9 @@ export const notificationService = {
   async getNotifications(): Promise<Notification[]> {
     await delay(300); // Simulate API call
     // Return only notifications, sorted by timestamp (most recent first)
-    return [...mockNotifications].sort((a, b) => 
-      new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
+    return [...mockNotifications].sort(
+      (a, b) =>
+        new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
     );
   },
 
@@ -106,7 +107,9 @@ export const notificationService = {
   /**
    * Add a new notification (for real-time updates)
    */
-  async addNotification(notification: Omit<Notification, 'id' | 'isRead'>): Promise<Notification> {
+  async addNotification(
+    notification: Omit<Notification, 'id' | 'isRead'>
+  ): Promise<Notification> {
     await delay(200);
     const newNotification: Notification = {
       ...notification,
@@ -117,4 +120,3 @@ export const notificationService = {
     return newNotification;
   },
 };
-

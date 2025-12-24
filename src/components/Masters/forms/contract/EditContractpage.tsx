@@ -117,7 +117,7 @@ const EditContractPage: React.FC<Props> = ({ open, onClose, record }) => {
             sx={{ '& .MuiInputBase-input': { fontSize: 13 } }}
           />
 
-<Box
+          <Box
             sx={{
               display: 'flex',
               flexDirection: 'column',
@@ -126,10 +126,10 @@ const EditContractPage: React.FC<Props> = ({ open, onClose, record }) => {
             }}
           >
             <Button
-              variant="outlined"
-              component="label"
-              size="small"
-              startIcon={<UploadFileOutlinedIcon fontSize="small" />}
+              variant='outlined'
+              component='label'
+              size='small'
+              startIcon={<UploadFileOutlinedIcon fontSize='small' />}
               sx={{
                 textTransform: 'none',
                 borderRadius: 1.5,
@@ -137,11 +137,11 @@ const EditContractPage: React.FC<Props> = ({ open, onClose, record }) => {
               }}
             >
               {formData.documentName || 'Upload Document (optional)'}
-              <input type="file" hidden onChange={handleFileChange} />
+              <input type='file' hidden onChange={handleFileChange} />
             </Button>
 
             <Typography
-              variant="body2"
+              variant='body2'
               sx={{
                 fontSize: 12,
                 color: '#6B7280',

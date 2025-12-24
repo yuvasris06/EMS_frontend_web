@@ -26,7 +26,11 @@ interface AddTaskModalProps {
   }) => void;
 }
 
-const AddTaskModal: React.FC<AddTaskModalProps> = ({ open, onClose, onSave }) => {
+const AddTaskModal: React.FC<AddTaskModalProps> = ({
+  open,
+  onClose,
+  onSave,
+}) => {
   const [formData, setFormData] = useState({
     title: '',
     assignee: 'Asha',
@@ -38,7 +42,7 @@ const AddTaskModal: React.FC<AddTaskModalProps> = ({ open, onClose, onSave }) =>
   });
 
   const handleChange = (field: string, value: string) => {
-    setFormData((prev) => ({ ...prev, [field]: value }));
+    setFormData(prev => ({ ...prev, [field]: value }));
   };
 
   const handleSubmit = () => {
@@ -74,7 +78,7 @@ const AddTaskModal: React.FC<AddTaskModalProps> = ({ open, onClose, onSave }) =>
     <Dialog
       open={open}
       onClose={handleClose}
-      maxWidth="sm"
+      maxWidth='sm'
       fullWidth
       PaperProps={{
         sx: {
@@ -96,7 +100,7 @@ const AddTaskModal: React.FC<AddTaskModalProps> = ({ open, onClose, onSave }) =>
           Add task
         </Typography>
         <IconButton
-          size="small"
+          size='small'
           onClick={handleClose}
           sx={{
             color: '#fff',
@@ -115,10 +119,10 @@ const AddTaskModal: React.FC<AddTaskModalProps> = ({ open, onClose, onSave }) =>
           }}
         >
           <TextField
-            label="Todo Title"
+            label='Todo Title'
             fullWidth
             value={formData.title}
-            onChange={(e) => handleChange('title', e.target.value)}
+            onChange={e => handleChange('title', e.target.value)}
             sx={{
               mt: 2,
               gridColumn: '1 / -1',
@@ -137,11 +141,11 @@ const AddTaskModal: React.FC<AddTaskModalProps> = ({ open, onClose, onSave }) =>
             }}
           />
           <TextField
-            label="Add Assignee"
+            label='Add Assignee'
             select
             fullWidth
             value={formData.assignee}
-            onChange={(e) => handleChange('assignee', e.target.value)}
+            onChange={e => handleChange('assignee', e.target.value)}
             sx={{
               '& .MuiOutlinedInput-root': {
                 fontSize: 14,
@@ -157,18 +161,18 @@ const AddTaskModal: React.FC<AddTaskModalProps> = ({ open, onClose, onSave }) =>
               },
             }}
           >
-            <MenuItem value="Asha">Asha</MenuItem>
-            <MenuItem value="Santhosh">Santhosh</MenuItem>
-            <MenuItem value="Ashanthini">Ashanthini</MenuItem>
-            <MenuItem value="Yuvasri">Yuvasri</MenuItem>
-            <MenuItem value="Ajith Kumar">Ajith Kumar</MenuItem>
-            <MenuItem value="Renjith">Renjith</MenuItem>
+            <MenuItem value='Asha'>Asha</MenuItem>
+            <MenuItem value='Santhosh'>Santhosh</MenuItem>
+            <MenuItem value='Ashanthini'>Ashanthini</MenuItem>
+            <MenuItem value='Yuvasri'>Yuvasri</MenuItem>
+            <MenuItem value='Ajith Kumar'>Ajith Kumar</MenuItem>
+            <MenuItem value='Renjith'>Renjith</MenuItem>
           </TextField>
           <TextField
-            label="Estimated Hr"
+            label='Estimated Hr'
             fullWidth
             value={formData.estimatedHr}
-            onChange={(e) => handleChange('estimatedHr', e.target.value)}
+            onChange={e => handleChange('estimatedHr', e.target.value)}
             sx={{
               '& .MuiOutlinedInput-root': {
                 fontSize: 14,
@@ -185,10 +189,10 @@ const AddTaskModal: React.FC<AddTaskModalProps> = ({ open, onClose, onSave }) =>
             }}
           />
           <TextField
-            label="Actual Hr"
+            label='Actual Hr'
             fullWidth
             value={formData.actualHr}
-            onChange={(e) => handleChange('actualHr', e.target.value)}
+            onChange={e => handleChange('actualHr', e.target.value)}
             sx={{
               '& .MuiOutlinedInput-root': {
                 fontSize: 14,
@@ -205,11 +209,11 @@ const AddTaskModal: React.FC<AddTaskModalProps> = ({ open, onClose, onSave }) =>
             }}
           />
           <TextField
-            label="Status"
+            label='Status'
             select
             fullWidth
             value={formData.status}
-            onChange={(e) => handleChange('status', e.target.value)}
+            onChange={e => handleChange('status', e.target.value)}
             sx={{
               '& .MuiOutlinedInput-root': {
                 fontSize: 14,
@@ -225,17 +229,17 @@ const AddTaskModal: React.FC<AddTaskModalProps> = ({ open, onClose, onSave }) =>
               },
             }}
           >
-            <MenuItem value="On-Going">On-Going</MenuItem>
-            <MenuItem value="Completed">Completed</MenuItem>
-            <MenuItem value="On-Hold">On-Hold</MenuItem>
-            <MenuItem value="Yet-to-start">Yet-to-start</MenuItem>
+            <MenuItem value='On-Going'>On-Going</MenuItem>
+            <MenuItem value='Completed'>Completed</MenuItem>
+            <MenuItem value='On-Hold'>On-Hold</MenuItem>
+            <MenuItem value='Yet-to-start'>Yet-to-start</MenuItem>
           </TextField>
           <TextField
-            label="Priority"
+            label='Priority'
             select
             fullWidth
             value={formData.priority}
-            onChange={(e) => handleChange('priority', e.target.value)}
+            onChange={e => handleChange('priority', e.target.value)}
             sx={{
               '& .MuiOutlinedInput-root': {
                 fontSize: 14,
@@ -251,18 +255,18 @@ const AddTaskModal: React.FC<AddTaskModalProps> = ({ open, onClose, onSave }) =>
               },
             }}
           >
-            <MenuItem value="High">High</MenuItem>
-            <MenuItem value="Medium">Medium</MenuItem>
-            <MenuItem value="Low">Low</MenuItem>
+            <MenuItem value='High'>High</MenuItem>
+            <MenuItem value='Medium'>Medium</MenuItem>
+            <MenuItem value='Low'>Low</MenuItem>
           </TextField>
           <TextField
-            label="Description"
+            label='Description'
             multiline
             rows={4}
             fullWidth
             value={formData.description}
-            onChange={(e) => handleChange('description', e.target.value)}
-            placeholder="A brief elaboration on the headline, highlighting key benefits or unique selling points."
+            onChange={e => handleChange('description', e.target.value)}
+            placeholder='A brief elaboration on the headline, highlighting key benefits or unique selling points.'
             sx={{
               gridColumn: '1 / -1',
               '& .MuiOutlinedInput-root': {
@@ -289,7 +293,7 @@ const AddTaskModal: React.FC<AddTaskModalProps> = ({ open, onClose, onSave }) =>
           }}
         >
           <Button
-            variant="outlined"
+            variant='outlined'
             onClick={handleClose}
             sx={{
               textTransform: 'none',
@@ -305,7 +309,7 @@ const AddTaskModal: React.FC<AddTaskModalProps> = ({ open, onClose, onSave }) =>
             Cancel
           </Button>
           <Button
-            variant="contained"
+            variant='contained'
             onClick={handleSubmit}
             sx={{
               textTransform: 'none',
@@ -323,4 +327,3 @@ const AddTaskModal: React.FC<AddTaskModalProps> = ({ open, onClose, onSave }) =>
 };
 
 export default AddTaskModal;
-

@@ -8,7 +8,11 @@ import {
   Stack,
 } from '@mui/material';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import { EmployeeData, EmployeeCardTemplate, FieldConfig } from '../../../types/employeeCardTemplate';
+import {
+  EmployeeData,
+  EmployeeCardTemplate,
+  FieldConfig,
+} from '../../../types/employeeCardTemplate';
 import { useEmployeeCardTemplateStore } from '../../../store/employeeCardTemplateStore';
 
 interface EmployeeCardTemplateProps {
@@ -44,13 +48,10 @@ const FieldRenderer: React.FC<{
         ...(field.sx as Record<string, any>),
       };
       return (
-        <Avatar
-          src={employee.avatar}
-          sx={avatarStyles}
-        >
+        <Avatar src={employee.avatar} sx={avatarStyles}>
           {employee.name
             ?.split(' ')
-            .map((n) => n[0])
+            .map(n => n[0])
             .join('')
             .toUpperCase()
             .slice(0, 2) || 'E'}
@@ -70,9 +71,7 @@ const FieldRenderer: React.FC<{
           zIndex: 2,
           ...(template.styles.statusIcon as Record<string, any>),
         };
-        return (
-          <CheckCircleIcon sx={statusStyles} />
-        );
+        return <CheckCircleIcon sx={statusStyles} />;
       }
       return null;
 
@@ -83,17 +82,13 @@ const FieldRenderer: React.FC<{
         fontSize: isName ? '0.875rem' : '0.8125rem',
         fontWeight: isName ? 600 : 400,
         color: isName ? '#1F2937' : '#6B7280',
-        ...(isName 
+        ...(isName
           ? (template.styles.nameText as Record<string, any>)
           : (template.styles.designationText as Record<string, any>)),
         ...(template.styles.text as Record<string, any>),
         ...(field.sx as Record<string, any>),
       };
-      return (
-        <Typography sx={textStyles}>
-          {value || '—'}
-        </Typography>
-      );
+      return <Typography sx={textStyles}>{value || '—'}</Typography>;
 
     case 'badge':
       return (
@@ -104,7 +99,8 @@ const FieldRenderer: React.FC<{
             px: 1,
             py: 0.5,
             borderRadius: 1,
-            backgroundColor: employee.status === 'Active' ? '#ECFDF5' : '#FEF2F2',
+            backgroundColor:
+              employee.status === 'Active' ? '#ECFDF5' : '#FEF2F2',
             color: employee.status === 'Active' ? '#059669' : '#DC2626',
             fontSize: '0.75rem',
             fontWeight: 500,
@@ -116,7 +112,9 @@ const FieldRenderer: React.FC<{
       );
 
     case 'icon':
-      return <Box sx={{ display: 'flex', alignItems: 'center' }}>{field.icon}</Box>;
+      return (
+        <Box sx={{ display: 'flex', alignItems: 'center' }}>{field.icon}</Box>
+      );
 
     default:
       return <Typography>{String(value || '—')}</Typography>;
@@ -136,14 +134,14 @@ const EmployeeCardTemplate: React.FC<EmployeeCardTemplateProps> = ({
 
   // Get visible fields sorted by order
   const visibleFields = activeTemplate.fields
-    .filter((field) => field.visible)
+    .filter(field => field.visible)
     .sort((a, b) => a.order - b.order);
 
   // Separate avatar and status fields
-  const avatarField = visibleFields.find((f) => f.type === 'avatar');
-  const statusField = visibleFields.find((f) => f.type === 'status');
+  const avatarField = visibleFields.find(f => f.type === 'avatar');
+  const statusField = visibleFields.find(f => f.type === 'status');
   const otherFields = visibleFields.filter(
-    (f) => f.type !== 'avatar' && f.type !== 'status'
+    f => f.type !== 'avatar' && f.type !== 'status'
   );
 
   // Determine layout based on template
@@ -171,7 +169,7 @@ const EmployeeCardTemplate: React.FC<EmployeeCardTemplateProps> = ({
         <Stack
           direction={isLeftAvatar ? 'row' : 'row-reverse'}
           spacing={2}
-          alignItems="center"
+          alignItems='center'
         >
           {/* Left: Avatar with Status */}
           <Box sx={{ position: 'relative', flexShrink: 0 }}>
@@ -194,7 +192,7 @@ const EmployeeCardTemplate: React.FC<EmployeeCardTemplateProps> = ({
           {/* Right: Name and Designation */}
           <Box sx={{ flex: 1, minWidth: 0 }}>
             <Stack spacing={0.5}>
-              {otherFields.map((field) => (
+              {otherFields.map(field => (
                 <FieldRenderer
                   key={field.key}
                   field={field}
@@ -211,4 +209,3 @@ const EmployeeCardTemplate: React.FC<EmployeeCardTemplateProps> = ({
 };
 
 export default EmployeeCardTemplate;
-

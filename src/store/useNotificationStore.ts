@@ -7,12 +7,14 @@ interface NotificationState {
   isLoading: boolean;
   error: string | null;
   unreadCount: number;
-  
+
   // Actions
   fetchNotifications: () => Promise<void>;
   markAsRead: (id: string) => Promise<void>;
   markAllAsRead: () => Promise<void>;
-  addNotification: (notification: Omit<Notification, 'id' | 'isRead'>) => Promise<void>;
+  addNotification: (
+    notification: Omit<Notification, 'id' | 'isRead'>
+  ) => Promise<void>;
   refreshUnreadCount: () => void;
 }
 
@@ -27,15 +29,15 @@ export const useNotificationStore = create<NotificationState>((set, get) => ({
     try {
       const notifications = await notificationService.getNotifications();
       const unreadCount = notifications.filter(n => !n.isRead).length;
-      set({ 
-        notifications, 
+      set({
+        notifications,
         unreadCount,
-        isLoading: false 
+        isLoading: false,
       });
     } catch (error: any) {
-      set({ 
+      set({
         error: error?.message || 'Failed to fetch notifications',
-        isLoading: false 
+        isLoading: false,
       });
     }
   },
@@ -44,7 +46,7 @@ export const useNotificationStore = create<NotificationState>((set, get) => ({
     try {
       await notificationService.markAsRead(id);
       set(state => {
-        const updated = state.notifications.map(n => 
+        const updated = state.notifications.map(n =>
           n.id === id ? { ...n, isRead: true } : n
         );
         const unreadCount = updated.filter(n => !n.isRead).length;
@@ -67,9 +69,10 @@ export const useNotificationStore = create<NotificationState>((set, get) => ({
     }
   },
 
-  addNotification: async (notification) => {
+  addNotification: async notification => {
     try {
-      const newNotification = await notificationService.addNotification(notification);
+      const newNotification =
+        await notificationService.addNotification(notification);
       set(state => {
         const updated = [newNotification, ...state.notifications];
         const unreadCount = updated.filter(n => !n.isRead).length;
@@ -86,4 +89,3 @@ export const useNotificationStore = create<NotificationState>((set, get) => ({
     set({ unreadCount });
   },
 }));
-

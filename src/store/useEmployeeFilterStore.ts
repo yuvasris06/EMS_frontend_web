@@ -15,23 +15,29 @@ interface EmployeeFilterState extends EmployeeFilters {
   reset: () => void;
 }
 
-export const useEmployeeFilterStore = create<EmployeeFilterState>((set) => ({
+export const useEmployeeFilterStore = create<EmployeeFilterState>(set => ({
   departments: [],
   designations: [],
   roles: [],
   search: '',
   sort: '',
   refreshKey: 0,
-  setFilters: (f) =>
-    set((prev) => ({
+  setFilters: f =>
+    set(prev => ({
       departments: f.departments ?? prev.departments,
       designations: f.designations ?? prev.designations,
       roles: f.roles ?? prev.roles,
       search: f.search ?? prev.search,
       sort: f.sort ?? prev.sort,
     })),
-  triggerFetch: () => set((prev) => ({ refreshKey: prev.refreshKey + 1 })),
-  reset: () => set({ departments: [], designations: [], roles: [], search: '', sort: '', refreshKey: 0 }),
+  triggerFetch: () => set(prev => ({ refreshKey: prev.refreshKey + 1 })),
+  reset: () =>
+    set({
+      departments: [],
+      designations: [],
+      roles: [],
+      search: '',
+      sort: '',
+      refreshKey: 0,
+    }),
 }));
-
-

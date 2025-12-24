@@ -38,13 +38,21 @@ const getNotificationIcon = (type: NotificationType) => {
     case 'leave_request':
       return <EmailOutlinedIcon sx={{ fontSize: 18, color: '#616161' }} />;
     case 'attendance':
-      return <DescriptionOutlinedIcon sx={{ fontSize: 18, color: '#616161' }} />;
+      return (
+        <DescriptionOutlinedIcon sx={{ fontSize: 18, color: '#616161' }} />
+      );
     case 'project_update':
-      return <DescriptionOutlinedIcon sx={{ fontSize: 18, color: '#616161' }} />;
+      return (
+        <DescriptionOutlinedIcon sx={{ fontSize: 18, color: '#616161' }} />
+      );
     case 'report':
       return <AssessmentOutlinedIcon sx={{ fontSize: 18, color: '#616161' }} />;
     case 'payslip':
-      return <AccountBalanceWalletOutlinedIcon sx={{ fontSize: 18, color: '#616161' }} />;
+      return (
+        <AccountBalanceWalletOutlinedIcon
+          sx={{ fontSize: 18, color: '#616161' }}
+        />
+      );
     case 'asset_request':
       return <LaptopOutlinedIcon sx={{ fontSize: 18, color: '#616161' }} />;
     default:
@@ -160,13 +168,16 @@ const NotificationDropdown: React.FC<NotificationDropdownProps> = ({
         }}
       >
         <NotificationsIcon sx={{ fontSize: 18 }} />
-        <Typography variant="subtitle2" sx={{ fontWeight: 600, flex: 1, fontSize: 14 }}>
+        <Typography
+          variant='subtitle2'
+          sx={{ fontWeight: 600, flex: 1, fontSize: 14 }}
+        >
           Notifications
         </Typography>
         {unreadCount > 0 && (
           <Badge
             badgeContent={unreadCount}
-            color="error"
+            color='error'
             sx={{
               '& .MuiBadge-badge': {
                 fontSize: 10,
@@ -200,13 +211,21 @@ const NotificationDropdown: React.FC<NotificationDropdownProps> = ({
       >
         {isLoading ? (
           <Box sx={{ p: 2, textAlign: 'center' }}>
-            <Typography variant="body2" color="text.secondary" sx={{ fontSize: 12 }}>
+            <Typography
+              variant='body2'
+              color='text.secondary'
+              sx={{ fontSize: 12 }}
+            >
               Loading notifications...
             </Typography>
           </Box>
         ) : notifications.length === 0 ? (
           <Box sx={{ p: 2, textAlign: 'center' }}>
-            <Typography variant="body2" color="text.secondary" sx={{ fontSize: 12 }}>
+            <Typography
+              variant='body2'
+              color='text.secondary'
+              sx={{ fontSize: 12 }}
+            >
               No notifications
             </Typography>
           </Box>
@@ -221,7 +240,9 @@ const NotificationDropdown: React.FC<NotificationDropdownProps> = ({
                       px: 1.5,
                       py: 1,
                       backgroundColor: notification.isRead ? '#fff' : '#F3F4F6',
-                      borderLeft: notification.isRead ? 'none' : '3px solid #2563EB',
+                      borderLeft: notification.isRead
+                        ? 'none'
+                        : '3px solid #2563EB',
                       '&:hover': {
                         backgroundColor: '#F9FAFB',
                       },
@@ -233,7 +254,7 @@ const NotificationDropdown: React.FC<NotificationDropdownProps> = ({
                     <ListItemText
                       primary={
                         <Typography
-                          variant="body2"
+                          variant='body2'
                           sx={{
                             fontSize: 13,
                             fontWeight: notification.isRead ? 400 : 500,
@@ -247,7 +268,7 @@ const NotificationDropdown: React.FC<NotificationDropdownProps> = ({
                       }
                       secondary={
                         <Typography
-                          variant="caption"
+                          variant='caption'
                           sx={{
                             fontSize: 11,
                             color: '#9CA3AF',
@@ -297,4 +318,3 @@ const NotificationDropdown: React.FC<NotificationDropdownProps> = ({
 };
 
 export default NotificationDropdown;
-

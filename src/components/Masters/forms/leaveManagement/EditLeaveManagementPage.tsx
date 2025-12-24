@@ -19,7 +19,11 @@ interface Props {
   record: LeaveManagementRecord | null;
 }
 
-const EditLeaveManagementPage: React.FC<Props> = ({ open, onClose, record }) => {
+const EditLeaveManagementPage: React.FC<Props> = ({
+  open,
+  onClose,
+  record,
+}) => {
   const [formData, setFormData] = useState({
     title: '',
     description: '',
@@ -47,7 +51,7 @@ const EditLeaveManagementPage: React.FC<Props> = ({ open, onClose, record }) => 
     <Dialog
       open={open}
       onClose={onClose}
-      maxWidth="xs"
+      maxWidth='xs'
       fullWidth
       PaperProps={{
         sx: {
@@ -73,8 +77,8 @@ const EditLeaveManagementPage: React.FC<Props> = ({ open, onClose, record }) => 
         }}
       >
         Edit Holiday
-        <IconButton onClick={onClose} size="small" sx={{ color: '#FFFFFF' }}>
-          <CloseRoundedIcon fontSize="small" />
+        <IconButton onClick={onClose} size='small' sx={{ color: '#FFFFFF' }}>
+          <CloseRoundedIcon fontSize='small' />
         </IconButton>
       </DialogTitle>
 
@@ -86,12 +90,12 @@ const EditLeaveManagementPage: React.FC<Props> = ({ open, onClose, record }) => 
           backgroundColor: '#F9F8FF',
         }}
       >
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 2}}>
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 2 }}>
           <TextField
             fullWidth
-            size="small"
-            label="Leave Name"
-            name="title"
+            size='small'
+            label='Leave Name'
+            name='title'
             value={formData.title}
             onChange={handleChange}
             InputLabelProps={{ sx: { fontSize: 12 } }}
@@ -100,9 +104,9 @@ const EditLeaveManagementPage: React.FC<Props> = ({ open, onClose, record }) => 
 
           <TextField
             fullWidth
-            size="small"
-            label="Description"
-            name="description"
+            size='small'
+            label='Description'
+            name='description'
             value={formData.description}
             onChange={handleChange}
             multiline
@@ -120,10 +124,10 @@ const EditLeaveManagementPage: React.FC<Props> = ({ open, onClose, record }) => 
           >
             <TextField
               fullWidth
-              size="small"
-              type="date"
-              label="Select Date"
-              name="date"
+              size='small'
+              type='date'
+              label='Select Date'
+              name='date'
               value={formData.date}
               onChange={handleChange}
               InputLabelProps={{ shrink: true, sx: { fontSize: 12 } }}
@@ -132,17 +136,17 @@ const EditLeaveManagementPage: React.FC<Props> = ({ open, onClose, record }) => 
             <TextField
               select
               fullWidth
-              size="small"
-              label="Location"
-              name="location"
+              size='small'
+              label='Location'
+              name='location'
               value={formData.location}
               onChange={handleChange}
               InputLabelProps={{ sx: { fontSize: 12 } }}
               sx={{ '& .MuiInputBase-input': { fontSize: 13 } }}
             >
-              <MenuItem value="All Locations">All Locations</MenuItem>
-              <MenuItem value="Head Office">Head Office</MenuItem>
-              <MenuItem value="Branches">Branches</MenuItem>
+              <MenuItem value='All Locations'>All Locations</MenuItem>
+              <MenuItem value='Head Office'>Head Office</MenuItem>
+              <MenuItem value='Branches'>Branches</MenuItem>
             </TextField>
           </Box>
         </Box>
@@ -161,7 +165,7 @@ const EditLeaveManagementPage: React.FC<Props> = ({ open, onClose, record }) => 
         }}
       >
         <Button
-          variant="outlined"
+          variant='outlined'
           onClick={onClose}
           sx={{
             textTransform: 'none',
@@ -174,7 +178,7 @@ const EditLeaveManagementPage: React.FC<Props> = ({ open, onClose, record }) => 
           Cancel
         </Button>
         <Button
-          variant="contained"
+          variant='contained'
           onClick={onClose}
           sx={{
             textTransform: 'none',
@@ -195,5 +199,3 @@ const EditLeaveManagementPage: React.FC<Props> = ({ open, onClose, record }) => 
 };
 
 export default EditLeaveManagementPage;
-
-

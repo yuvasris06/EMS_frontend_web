@@ -55,12 +55,22 @@ export const MOCK_ORG_STRUCTURE: OrgStructureData = {
     {
       id: 'marketing',
       name: 'Marketing',
-      manager: { id: 'emp-1', name: 'Angelin', role: 'Marketing', avatar: '👩‍💼' },
+      manager: {
+        id: 'emp-1',
+        name: 'Angelin',
+        role: 'Marketing',
+        avatar: '👩‍💼',
+      },
     },
     {
       id: 'video-editor',
       name: 'Video Editor',
-      manager: { id: 'emp-2', name: 'Arvind Swamy', role: 'Video Editor', avatar: '👨‍💻' },
+      manager: {
+        id: 'emp-2',
+        name: 'Arvind Swamy',
+        role: 'Video Editor',
+        avatar: '👨‍💻',
+      },
     },
     {
       id: 'designer',
@@ -70,7 +80,12 @@ export const MOCK_ORG_STRUCTURE: OrgStructureData = {
     {
       id: 'hardware',
       name: 'Hardware',
-      manager: { id: 'emp-4', name: 'Pradeepkumar', role: 'Hardware', avatar: '🧑‍🔧' },
+      manager: {
+        id: 'emp-4',
+        name: 'Pradeepkumar',
+        role: 'Hardware',
+        avatar: '🧑‍🔧',
+      },
     },
     {
       id: 'developing',
@@ -81,11 +96,20 @@ export const MOCK_ORG_STRUCTURE: OrgStructureData = {
         role: 'Senior Developer',
         avatar: '👨‍💻',
         children: [
-          { id: 'emp-6', name: 'Ashadhini', role: 'Junior Developer', avatar: '👩‍💻' },
-          { id: 'emp-7', name: 'Yuvasri', role: 'Junior Developer', avatar: '👩‍💻' },
+          {
+            id: 'emp-6',
+            name: 'Ashadhini',
+            role: 'Junior Developer',
+            avatar: '👩‍💻',
+          },
+          {
+            id: 'emp-7',
+            name: 'Yuvasri',
+            role: 'Junior Developer',
+            avatar: '👩‍💻',
+          },
         ],
       },
     },
   ],
 };
-

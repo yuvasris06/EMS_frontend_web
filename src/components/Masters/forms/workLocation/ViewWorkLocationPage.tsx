@@ -1,5 +1,12 @@
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
-import { Box, Dialog, DialogContent, DialogTitle, IconButton, Typography } from '@mui/material';
+import {
+  Box,
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  IconButton,
+  Typography,
+} from '@mui/material';
 import React from 'react';
 
 import type { WorkLocationRecord } from './WorkLocationPage';
@@ -21,7 +28,7 @@ const ViewWorkLocationPage: React.FC<ViewWorkLocationProps> = ({
     <Dialog
       open={open}
       onClose={onClose}
-      maxWidth="sm"
+      maxWidth='sm'
       fullWidth
       PaperProps={{
         sx: {
@@ -47,8 +54,8 @@ const ViewWorkLocationPage: React.FC<ViewWorkLocationProps> = ({
         }}
       >
         View Detail
-        <IconButton onClick={onClose} size="small" sx={{ color: '#FFFFFF' }}>
-          <CloseRoundedIcon fontSize="small" />
+        <IconButton onClick={onClose} size='small' sx={{ color: '#FFFFFF' }}>
+          <CloseRoundedIcon fontSize='small' />
         </IconButton>
       </DialogTitle>
 
@@ -106,48 +113,27 @@ const ViewWorkLocationPage: React.FC<ViewWorkLocationProps> = ({
             fontSize: 12,
           }}
         >
-          <DetailRow
-            label="Location Name"
-            value={record.locationName}
-          />
-          <DetailRow
-            label="Altitude"
-            value={record.altitude}
-          />
+          <DetailRow label='Location Name' value={record.locationName} />
+          <DetailRow label='Altitude' value={record.altitude} />
 
-          <DetailRow
-            label="Street Name"
-            value={record.street}
-          />
-          <DetailRow
-            label="Latitude"
-            value={record.latitude}
-          />
+          <DetailRow label='Street Name' value={record.street} />
+          <DetailRow label='Latitude' value={record.latitude} />
 
-          <DetailRow
-            label="Select Country"
-            value={record.country}
-          />
-          <DetailRow
-            label="Select State"
-            value={record.state}
-          />
+          <DetailRow label='Select Country' value={record.country} />
+          <DetailRow label='Select State' value={record.state} />
 
-          <DetailRow
-            label="Select City"
-            value={record.city}
-          />
-          <DetailRow
-            label="Pincode"
-            value={record.pincode}
-          />
+          <DetailRow label='Select City' value={record.city} />
+          <DetailRow label='Pincode' value={record.pincode} />
         </Box>
       </DialogContent>
     </Dialog>
   );
 };
 
-const DetailRow: React.FC<{ label: string; value: string }> = ({ label, value }) => (
+const DetailRow: React.FC<{ label: string; value: string }> = ({
+  label,
+  value,
+}) => (
   <Box sx={{ display: 'flex', gap: 1.5 }}>
     <Typography
       sx={{
@@ -171,5 +157,3 @@ const DetailRow: React.FC<{ label: string; value: string }> = ({ label, value })
 );
 
 export default ViewWorkLocationPage;
-
-

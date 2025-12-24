@@ -1,10 +1,5 @@
 import LockIcon from '@mui/icons-material/Lock';
-import {
-  Box,
-  Button,
-  TextField,
-  Typography,
-} from '@mui/material';
+import { Box, Button, TextField, Typography } from '@mui/material';
 import React, { useState, useMemo } from 'react';
 
 const ForgotPasswordSettings: React.FC = () => {
@@ -23,15 +18,15 @@ const ForgotPasswordSettings: React.FC = () => {
   // Password strength calculation
   const passwordStrength = useMemo(() => {
     if (!formData.newPassword) return null;
-    
+
     const hasMinLength = formData.newPassword.length >= 8;
     const hasNumber = /\d/.test(formData.newPassword);
     const hasSpecialChar = /[@$!%*?&#+]/.test(formData.newPassword);
-    
+
     if (!hasMinLength || !hasNumber || !hasSpecialChar) {
       return 'Weak';
     }
-    
+
     return 'Strong';
   }, [formData.newPassword]);
 
@@ -60,7 +55,11 @@ const ForgotPasswordSettings: React.FC = () => {
 
     if (!formData.newPassword) {
       newErrors.newPassword = 'New password is required';
-    } else if (formData.newPassword.length < 8 || !/\d/.test(formData.newPassword) || !/[@$!%*?&#+]/.test(formData.newPassword)) {
+    } else if (
+      formData.newPassword.length < 8 ||
+      !/\d/.test(formData.newPassword) ||
+      !/[@$!%*?&#+]/.test(formData.newPassword)
+    ) {
       newErrors.newPassword = 'Password must meet requirements';
     }
 
@@ -220,7 +219,8 @@ const ForgotPasswordSettings: React.FC = () => {
                         color: '#6B7280',
                       }}
                     >
-                      Must be at least 8 characters, include a number and special character
+                      Must be at least 8 characters, include a number and
+                      special character
                     </Typography>
                   </>
                 )}
@@ -256,19 +256,21 @@ const ForgotPasswordSettings: React.FC = () => {
               value={formData.confirmPassword}
               onChange={e => handleChange('confirmPassword', e.target.value)}
               fullWidth
-              error={!!errors.confirmPassword || (passwordsMatch === false)}
+              error={!!errors.confirmPassword || passwordsMatch === false}
               size='small'
               sx={{
                 '& .MuiOutlinedInput-root': {
                   backgroundColor: '#F3F4F6',
                   '& fieldset': {
-                    borderColor: passwordsMatch === false ? '#DC2626' : '#D1D5DB',
+                    borderColor:
+                      passwordsMatch === false ? '#DC2626' : '#D1D5DB',
                   },
                   '&:hover fieldset': {
                     borderColor: '#9CA3AF',
                   },
                   '&.Mui-focused fieldset': {
-                    borderColor: passwordsMatch === false ? '#DC2626' : '#1A165B',
+                    borderColor:
+                      passwordsMatch === false ? '#DC2626' : '#1A165B',
                   },
                 },
                 '& .MuiInputBase-input': {

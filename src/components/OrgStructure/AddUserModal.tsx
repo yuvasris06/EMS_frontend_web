@@ -14,19 +14,24 @@ import {
 } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
-import { 
-  fetchDepartmentsFromMock, 
-  fetchUsersFromMock, 
+import {
+  fetchDepartmentsFromMock,
+  fetchUsersFromMock,
   assignUserToOrgInMock,
   getAvailableManagers,
-  getUnassignedUsers 
+  getUnassignedUsers,
 } from '../../services/mockOrgStructureService';
 import type { Department, User } from '../../services/mockApi';
 
 interface AddUserModalProps {
   open: boolean;
   onClose: () => void;
-  onSuccess: (userId: string, userName: string, managerId: string, department: string) => void;
+  onSuccess: (
+    userId: string,
+    userName: string,
+    managerId: string,
+    department: string
+  ) => void;
   isDemoMode?: boolean;
 }
 
@@ -64,38 +69,42 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
           fetchDepartmentsFromMock(),
           fetchUsersFromMock(),
         ]);
-        
+
         console.log('📊 Mock Departments:', depts);
         console.log('📊 Mock Users:', allUsers);
-        
+
         setDepartments(depts);
-        
+
         // Managers are users already assigned to org
         const assignedManagers = getAvailableManagers(allUsers);
         setManagers(assignedManagers);
-        
+
         // Available users are those not yet assigned
         const unassigned = getUnassignedUsers(allUsers);
         setAvailableUsers(unassigned);
-        
+
         console.log('📊 Available Managers:', assignedManagers);
         console.log('📊 Unassigned Users:', unassigned);
       } else {
         // Real API mode
-        const { fetchDepartments, fetchEmployees } = await import('../../services/employeeService');
+        const { fetchDepartments, fetchEmployees } = await import(
+          '../../services/employeeService'
+        );
         const [depts, empsResponse] = await Promise.all([
           fetchDepartments(),
           fetchEmployees(1, 1000),
         ]);
-        
+
         console.log('📊 API Departments:', depts);
         console.log('📊 API Employees:', empsResponse);
-        
+
         // Parse departments
         const deptsAny = depts as any;
-        const deptList = Array.isArray(deptsAny) ? deptsAny : (deptsAny?.departments || []);
+        const deptList = Array.isArray(deptsAny)
+          ? deptsAny
+          : deptsAny?.departments || [];
         setDepartments(deptList);
-        
+
         // Parse employees
         let empList: any[] = [];
         if (Array.isArray(empsResponse)) {
@@ -107,7 +116,7 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
         } else if (empsResponse?.data) {
           empList = Array.isArray(empsResponse.data) ? empsResponse.data : [];
         }
-        
+
         // Map to consistent format
         const mappedEmployees = empList.map((emp: any) => ({
           id: emp.id || emp.employee_id || emp.employeeId,
@@ -119,7 +128,7 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
           isAssignedToOrg: true,
           createdAt: emp.createdAt || new Date().toISOString(),
         }));
-        
+
         setManagers(mappedEmployees);
         setAvailableUsers(mappedEmployees);
       }
@@ -143,7 +152,7 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
 
     setSaving(true);
     setError(null);
-    
+
     try {
       if (isDemoMode) {
         // Use mock API
@@ -152,24 +161,35 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
           managerId: formData.managerId,
           departmentId: formData.departmentId,
         });
-        
+
         if (result.success) {
-          const selectedUser = availableUsers.find(u => u.id === formData.userId);
+          const selectedUser = availableUsers.find(
+            u => u.id === formData.userId
+          );
           const userName = selectedUser?.name || 'Unknown User';
-          
-          const selectedDept = departments.find(d => d.id === formData.departmentId);
+
+          const selectedDept = departments.find(
+            d => d.id === formData.departmentId
+          );
           const departmentName = selectedDept?.name || 'Unknown Department';
-          
+
           console.log('✅ User assigned successfully!', result.data);
-          onSuccess(formData.userId, userName, formData.managerId, departmentName);
+          onSuccess(
+            formData.userId,
+            userName,
+            formData.managerId,
+            departmentName
+          );
           handleClose();
         } else {
           setError(result.message || 'Failed to assign user');
         }
       } else {
         // Real API mode
-        const { assignEmployeeToManager } = await import('../../services/employeeService');
-        
+        const { assignEmployeeToManager } = await import(
+          '../../services/employeeService'
+        );
+
         const result = await assignEmployeeToManager(
           formData.userId,
           formData.managerId,
@@ -177,11 +197,18 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
         );
 
         if (result.success) {
-          const selectedUser = availableUsers.find(u => u.id === formData.userId);
+          const selectedUser = availableUsers.find(
+            u => u.id === formData.userId
+          );
           const userName = selectedUser?.name || 'Unknown User';
-          
+
           console.log('✅ User assigned successfully!');
-          onSuccess(formData.userId, userName, formData.managerId, formData.departmentId);
+          onSuccess(
+            formData.userId,
+            userName,
+            formData.managerId,
+            formData.departmentId
+          );
           handleClose();
         } else {
           setError(result.message || 'Failed to assign user');
@@ -209,12 +236,12 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
     <Dialog
       open={open}
       onClose={handleClose}
-      maxWidth="sm"
+      maxWidth='sm'
       fullWidth
       PaperProps={{
         sx: {
           width: 450,
-          maxWidth: '90vw', 
+          maxWidth: '90vw',
           borderRadius: 2,
           boxShadow: '0 8px 32px rgba(0, 0, 0, 0.15)',
         },
@@ -237,10 +264,13 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
         </Typography>
         <IconButton
           onClick={handleClose}
-          size="small"
-          sx={{ color: '#fff', '&:hover': { bgcolor: 'rgba(255,255,255,0.1)' } }}
+          size='small'
+          sx={{
+            color: '#fff',
+            '&:hover': { bgcolor: 'rgba(255,255,255,0.1)' },
+          }}
         >
-          <CloseIcon fontSize="small" />
+          <CloseIcon fontSize='small' />
         </IconButton>
       </Box>
 
@@ -253,20 +283,26 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
             {/* Error Alert */}
             {error && (
-              <Alert severity="error" onClose={() => setError(null)} sx={{ mb: 1 }}>
+              <Alert
+                severity='error'
+                onClose={() => setError(null)}
+                sx={{ mb: 1 }}
+              >
                 {error}
               </Alert>
             )}
-            
+
             {/* Department under */}
             <Box>
-              <Typography sx={{ fontSize: 13, fontWeight: 500, color: '#374151', mb: 1 }}>
+              <Typography
+                sx={{ fontSize: 13, fontWeight: 500, color: '#374151', mb: 1 }}
+              >
                 Department *
               </Typography>
               <FormControl fullWidth>
                 <Select
                   value={formData.departmentId}
-                  onChange={(e) => handleChange('departmentId', e.target.value)}
+                  onChange={e => handleChange('departmentId', e.target.value)}
                   displayEmpty
                   sx={{
                     bgcolor: '#F3F4F6',
@@ -277,7 +313,7 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
                   }}
                   IconComponent={ChevronRightIcon}
                 >
-                  <MenuItem value="" sx={{ fontSize: 13 }}>
+                  <MenuItem value='' sx={{ fontSize: 13 }}>
                     <em>Select department</em>
                   </MenuItem>
                   {departments.length === 0 ? (
@@ -285,8 +321,12 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
                       No departments available
                     </MenuItem>
                   ) : (
-                    departments.map((dept) => (
-                      <MenuItem key={dept.id} value={dept.id} sx={{ fontSize: 13 }}>
+                    departments.map(dept => (
+                      <MenuItem
+                        key={dept.id}
+                        value={dept.id}
+                        sx={{ fontSize: 13 }}
+                      >
                         {dept.name}
                       </MenuItem>
                     ))
@@ -297,13 +337,15 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
 
             {/* Reporting to */}
             <Box>
-              <Typography sx={{ fontSize: 13, fontWeight: 500, color: '#374151', mb: 1 }}>
+              <Typography
+                sx={{ fontSize: 13, fontWeight: 500, color: '#374151', mb: 1 }}
+              >
                 Reporting to *
               </Typography>
               <FormControl fullWidth>
                 <Select
                   value={formData.managerId}
-                  onChange={(e) => handleChange('managerId', e.target.value)}
+                  onChange={e => handleChange('managerId', e.target.value)}
                   displayEmpty
                   sx={{
                     bgcolor: '#F3F4F6',
@@ -314,7 +356,7 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
                   }}
                   IconComponent={ChevronRightIcon}
                 >
-                  <MenuItem value="" sx={{ fontSize: 13 }}>
+                  <MenuItem value='' sx={{ fontSize: 13 }}>
                     <em>Select manager</em>
                   </MenuItem>
                   {managers.length === 0 ? (
@@ -322,8 +364,12 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
                       No managers available
                     </MenuItem>
                   ) : (
-                    managers.map((manager) => (
-                      <MenuItem key={manager.id} value={manager.id} sx={{ fontSize: 13 }}>
+                    managers.map(manager => (
+                      <MenuItem
+                        key={manager.id}
+                        value={manager.id}
+                        sx={{ fontSize: 13 }}
+                      >
                         {manager.name} - {manager.role}
                       </MenuItem>
                     ))
@@ -334,13 +380,15 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
 
             {/* Select user */}
             <Box>
-              <Typography sx={{ fontSize: 13, fontWeight: 500, color: '#374151', mb: 1 }}>
+              <Typography
+                sx={{ fontSize: 13, fontWeight: 500, color: '#374151', mb: 1 }}
+              >
                 Select user *
               </Typography>
               <FormControl fullWidth>
                 <Select
                   value={formData.userId}
-                  onChange={(e) => handleChange('userId', e.target.value)}
+                  onChange={e => handleChange('userId', e.target.value)}
                   displayEmpty
                   sx={{
                     bgcolor: '#F3F4F6',
@@ -351,16 +399,22 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
                   }}
                   IconComponent={ChevronRightIcon}
                 >
-                  <MenuItem value="" sx={{ fontSize: 13 }}>
+                  <MenuItem value='' sx={{ fontSize: 13 }}>
                     <em>Select user to add</em>
                   </MenuItem>
                   {availableUsers.length === 0 ? (
                     <MenuItem disabled sx={{ fontSize: 12, color: '#9CA3AF' }}>
-                      {isDemoMode ? 'No unassigned users available' : 'No users available'}
+                      {isDemoMode
+                        ? 'No unassigned users available'
+                        : 'No users available'}
                     </MenuItem>
                   ) : (
-                    availableUsers.map((user) => (
-                      <MenuItem key={user.id} value={user.id} sx={{ fontSize: 13 }}>
+                    availableUsers.map(user => (
+                      <MenuItem
+                        key={user.id}
+                        value={user.id}
+                        sx={{ fontSize: 13 }}
+                      >
                         {user.name} - {user.email}
                       </MenuItem>
                     ))
@@ -368,7 +422,14 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
                 </Select>
               </FormControl>
               {isDemoMode && availableUsers.length === 0 && (
-                <Typography sx={{ fontSize: 11, color: '#9CA3AF', mt: 0.5, fontStyle: 'italic' }}>
+                <Typography
+                  sx={{
+                    fontSize: 11,
+                    color: '#9CA3AF',
+                    mt: 0.5,
+                    fontStyle: 'italic',
+                  }}
+                >
                   All users have been assigned to the organization
                 </Typography>
               )}
@@ -377,9 +438,14 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
             {/* Save Button */}
             <Button
               fullWidth
-              variant="contained"
+              variant='contained'
               onClick={handleSave}
-              disabled={!formData.userId || !formData.managerId || !formData.departmentId || saving}
+              disabled={
+                !formData.userId ||
+                !formData.managerId ||
+                !formData.departmentId ||
+                saving
+              }
               sx={{
                 bgcolor: '#1E1B4B',
                 color: '#fff',
@@ -398,7 +464,11 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
                 },
               }}
             >
-              {saving ? <CircularProgress size={20} sx={{ color: '#fff' }} /> : 'Add to Organization'}
+              {saving ? (
+                <CircularProgress size={20} sx={{ color: '#fff' }} />
+              ) : (
+                'Add to Organization'
+              )}
             </Button>
           </Box>
         )}

@@ -1,5 +1,8 @@
 import { create } from 'zustand';
-import { fetchGenders as fetchGendersFromService, Gender } from '../services/employeeService';
+import {
+  fetchGenders as fetchGendersFromService,
+  Gender,
+} from '../services/employeeService';
 
 interface GenderState {
   genders: Gender[];

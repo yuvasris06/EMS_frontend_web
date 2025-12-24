@@ -121,7 +121,9 @@ const LoanPolicyPage: React.FC = () => {
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [isViewOpen, setIsViewOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
-  const [activeRecord, setActiveRecord] = useState<LoanPolicyRecord | null>(null);
+  const [activeRecord, setActiveRecord] = useState<LoanPolicyRecord | null>(
+    null
+  );
 
   const filteredData = useMemo(() => {
     const normalized = searchTerm.trim().toLowerCase();
@@ -129,14 +131,14 @@ const LoanPolicyPage: React.FC = () => {
       ? LOAN_POLICY_DATA.filter(record =>
           [record.policyName, record.description]
             .filter(Boolean)
-            .some(value => value.toLowerCase().includes(normalized)),
+            .some(value => value.toLowerCase().includes(normalized))
         )
       : LOAN_POLICY_DATA;
 
     return [...base].sort((a, b) =>
       sortAsc
         ? a.policyName.localeCompare(b.policyName)
-        : b.policyName.localeCompare(a.policyName),
+        : b.policyName.localeCompare(a.policyName)
     );
   }, [searchTerm, sortAsc]);
 
@@ -148,7 +150,10 @@ const LoanPolicyPage: React.FC = () => {
   const totalCount = LOAN_POLICY_DATA.length;
   const totalPages = Math.max(1, Math.ceil(totalCount / ROWS_PER_PAGE));
 
-  const handlePageChange = (_event: React.ChangeEvent<unknown>, value: number) => {
+  const handlePageChange = (
+    _event: React.ChangeEvent<unknown>,
+    value: number
+  ) => {
     setPage(value);
   };
 
@@ -156,112 +161,115 @@ const LoanPolicyPage: React.FC = () => {
     filteredData.length === 0 ? 0 : (page - 1) * ROWS_PER_PAGE + 1;
   const displayedTo = Math.min(page * ROWS_PER_PAGE, filteredData.length);
 
-  const columns = useMemo<Column<LoanPolicyRecord>[]>(() => [
-    {
-      header: 'S.No',
-      accessor: 'id',
-      minWidth: 80,
-      render: (_value, _row, index) => (
-        <Typography>
-          {String((page - 1) * ROWS_PER_PAGE + index + 1).padStart(2, '0')}
-        </Typography>
-      ),
-    },
-    {
-      header: 'Policy Name',
-      accessor: 'policyName',
-      minWidth: 220,
-    },
-    {
-      header: 'Max Loan % (Net Salary)',
-      accessor: 'maxLoanPercent',
-      minWidth: 200,
-    },
-    {
-      header: 'Minimum Experience',
-      accessor: 'minExperience',
-      minWidth: 180,
-    },
-    {
-      header: 'Max Tenure',
-      accessor: 'maxTenure',
-      minWidth: 140,
-    },
-    {
-      header: 'Status',
-      accessor: 'status',
-      minWidth: 120,
-      render: status => (
-        <Typography
-          sx={{
-            fontSize: 12,
-            color: status === 'Active' ? '#16A34A' : '#DC2626',
-          }}
-        >
-          {status}
-        </Typography>
-      ),
-    },
-    {
-      header: 'View',
-      accessor: 'id',
-      minWidth: 80,
-      render: (_value, row) => (
-        <IconButton
-          size="small"
-          sx={{ color: '#4B4B7C' }}
-          onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
-            event.stopPropagation();
-            setActiveRecord(row);
-            setIsViewOpen(true);
-          }}
-        >
-          <VisibilityOutlinedIcon fontSize="small" />
-        </IconButton>
-      ),
-    },
-    {
-      header: 'Edit',
-      accessor: 'policyName',
-      minWidth: 80,
-      render: (_value, row) => (
-        <IconButton
-          size="small"
-          sx={{ color: '#4B4B7C' }}
-          onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
-            event.stopPropagation();
-            setActiveRecord(row);
-            setIsEditOpen(true);
-          }}
-        >
-          <EditOutlinedIcon fontSize="small" />
-        </IconButton>
-      ),
-    },
-    {
-      header: 'Delete',
-      accessor: 'id',
-      minWidth: 80,
-      render: (_value, row) => (
-        <IconButton
-          size="small"
-          sx={{ color: '#DC2626' }}
-          onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
-            event.stopPropagation();
-            // eslint-disable-next-line no-console
-            console.info('Delete loan policy', row.id);
-          }}
-        >
-          <DeleteOutlineOutlinedIcon fontSize="small" />
-        </IconButton>
-      ),
-    },
-  ], [page]);
+  const columns = useMemo<Column<LoanPolicyRecord>[]>(
+    () => [
+      {
+        header: 'S.No',
+        accessor: 'id',
+        minWidth: 80,
+        render: (_value, _row, index) => (
+          <Typography>
+            {String((page - 1) * ROWS_PER_PAGE + index + 1).padStart(2, '0')}
+          </Typography>
+        ),
+      },
+      {
+        header: 'Policy Name',
+        accessor: 'policyName',
+        minWidth: 220,
+      },
+      {
+        header: 'Max Loan % (Net Salary)',
+        accessor: 'maxLoanPercent',
+        minWidth: 200,
+      },
+      {
+        header: 'Minimum Experience',
+        accessor: 'minExperience',
+        minWidth: 180,
+      },
+      {
+        header: 'Max Tenure',
+        accessor: 'maxTenure',
+        minWidth: 140,
+      },
+      {
+        header: 'Status',
+        accessor: 'status',
+        minWidth: 120,
+        render: status => (
+          <Typography
+            sx={{
+              fontSize: 12,
+              color: status === 'Active' ? '#16A34A' : '#DC2626',
+            }}
+          >
+            {status}
+          </Typography>
+        ),
+      },
+      {
+        header: 'View',
+        accessor: 'id',
+        minWidth: 80,
+        render: (_value, row) => (
+          <IconButton
+            size='small'
+            sx={{ color: '#4B4B7C' }}
+            onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
+              event.stopPropagation();
+              setActiveRecord(row);
+              setIsViewOpen(true);
+            }}
+          >
+            <VisibilityOutlinedIcon fontSize='small' />
+          </IconButton>
+        ),
+      },
+      {
+        header: 'Edit',
+        accessor: 'policyName',
+        minWidth: 80,
+        render: (_value, row) => (
+          <IconButton
+            size='small'
+            sx={{ color: '#4B4B7C' }}
+            onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
+              event.stopPropagation();
+              setActiveRecord(row);
+              setIsEditOpen(true);
+            }}
+          >
+            <EditOutlinedIcon fontSize='small' />
+          </IconButton>
+        ),
+      },
+      {
+        header: 'Delete',
+        accessor: 'id',
+        minWidth: 80,
+        render: (_value, row) => (
+          <IconButton
+            size='small'
+            sx={{ color: '#DC2626' }}
+            onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
+              event.stopPropagation();
+              // eslint-disable-next-line no-console
+              console.info('Delete loan policy', row.id);
+            }}
+          >
+            <DeleteOutlineOutlinedIcon fontSize='small' />
+          </IconButton>
+        ),
+      },
+    ],
+    [page]
+  );
 
   return (
     <>
       <MasterTableCard<LoanPolicyRecord>
-        title="Loan Policy"
+        title='Loan Policy'
         columns={columns}
         data={paginatedData}
         searchTerm={searchTerm}
@@ -274,7 +282,7 @@ const LoanPolicyPage: React.FC = () => {
         displayedFrom={displayedFrom}
         displayedTo={displayedTo}
         totalCount={totalCount}
-        addLabel="Add Loan Policy"
+        addLabel='Add Loan Policy'
         onAddClick={() => setIsAddOpen(true)}
       />
 
@@ -296,5 +304,3 @@ const LoanPolicyPage: React.FC = () => {
 };
 
 export default LoanPolicyPage;
-
-

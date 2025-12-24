@@ -172,7 +172,6 @@ interface GenderResponse {
   meta?: { message: string };
 }
 
-
 export interface UploadResponse {
   fileName: string;
   filePath: string;
@@ -216,7 +215,9 @@ export async function getEmployeeById(id: string): Promise<any> {
   let lastError: any = null;
   for (const url of urls) {
     try {
-      const { data, success, message } = await apiService.get<any>(url, { headers });
+      const { data, success, message } = await apiService.get<any>(url, {
+        headers,
+      });
       if (success && data) return data;
       lastError = new Error(message || 'Failed to fetch employee');
     } catch (err: any) {
@@ -257,7 +258,6 @@ export async function fetchGenders(): Promise<Gender[]> {
   }
 }
 
-
 // ✔ Department API
 export async function fetchDepartments(): Promise<Department[]> {
   try {
@@ -266,7 +266,7 @@ export async function fetchDepartments(): Promise<Department[]> {
     );
     return data.departments ?? [];
   } catch (error) {
-    console.error("❌ Department error:", error);
+    console.error('❌ Department error:', error);
     return [];
   }
 }
@@ -279,28 +279,27 @@ export async function fetchDesignations(): Promise<Designation[]> {
     );
     return data.designations ?? [];
   } catch (error) {
-    console.error("❌ Designation error:", error);
+    console.error('❌ Designation error:', error);
     return [];
   }
 }
 
-
 export const fetchShifts = async (): Promise<Shift[]> => {
   try {
     const token = localStorage.getItem(AUTH_CONFIG.TOKEN_KEY);
-    const workspaceId = localStorage.getItem("workspaceId") ?? "";
+    const workspaceId = localStorage.getItem('workspaceId') ?? '';
 
     const response = await apiService.get<ShiftResponse>(
       API_ENDPOINTS.MASTER_DATA.SHIFTS,
       {
         headers: {
           Authorization: `Bearer ${token}`,
-          "x-workspace-id": workspaceId,
+          'x-workspace-id': workspaceId,
         },
       }
     );
 
-    console.log("Raw Shift API response:", response.data);
+    console.log('Raw Shift API response:', response.data);
 
     if (response.success && response.data?.workspaceShifts) {
       return response.data.workspaceShifts;
@@ -308,19 +307,20 @@ export const fetchShifts = async (): Promise<Shift[]> => {
 
     return [];
   } catch (error: any) {
-    console.error(" Failed to fetch shifts:", error?.response || error);
+    console.error(' Failed to fetch shifts:', error?.response || error);
     return [];
   }
 };
 
-
-
-export async function uploadFile(file: File, onProgress?: (progress: number) => void): Promise<UploadResponse> {
+export async function uploadFile(
+  file: File,
+  onProgress?: (progress: number) => void
+): Promise<UploadResponse> {
   const formData = new FormData();
   formData.append('file', file);
 
   const token = localStorage.getItem(AUTH_CONFIG.TOKEN_KEY);
-  const workspaceId = localStorage.getItem("workspaceId") ?? "";
+  const workspaceId = localStorage.getItem('workspaceId') ?? '';
 
   if (!token || !workspaceId) {
     throw new Error('Authentication required');
@@ -329,25 +329,26 @@ export async function uploadFile(file: File, onProgress?: (progress: number) => 
   try {
     // Use axios directly to properly handle FormData with custom headers
     // Don't set Content-Type - browser will set it automatically with boundary for multipart/form-data
-    const axiosResponse = await axios.post<{ data?: UploadResponse; success?: boolean; message?: string } | UploadResponse>(
-      `${API_CONFIG.BASE_URL}${API_ENDPOINTS.UPLOAD.FILE_UPLOAD}`,
-      formData,
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "x-workspace-id": workspaceId,
-          // Don't set Content-Type - browser will set it automatically with boundary
-        },
-        onUploadProgress: (progressEvent) => {
-          if (onProgress && progressEvent.total) {
-            const progress = Math.round((progressEvent.loaded * 100) / progressEvent.total);
-            onProgress(progress);
-          }
-        },
-      }
-    );
+    const axiosResponse = await axios.post<
+      | { data?: UploadResponse; success?: boolean; message?: string }
+      | UploadResponse
+    >(`${API_CONFIG.BASE_URL}${API_ENDPOINTS.UPLOAD.FILE_UPLOAD}`, formData, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'x-workspace-id': workspaceId,
+        // Don't set Content-Type - browser will set it automatically with boundary
+      },
+      onUploadProgress: progressEvent => {
+        if (onProgress && progressEvent.total) {
+          const progress = Math.round(
+            (progressEvent.loaded * 100) / progressEvent.total
+          );
+          onProgress(progress);
+        }
+      },
+    });
 
-    console.log("✅ File upload response:", axiosResponse.data);
+    console.log('✅ File upload response:', axiosResponse.data);
 
     // Handle different response formats
     const responseData = axiosResponse.data;
@@ -358,41 +359,42 @@ export async function uploadFile(file: File, onProgress?: (progress: number) => 
         return responseData as UploadResponse;
       }
     }
-    
+
     throw new Error('Unexpected upload response format');
   } catch (error: any) {
-    console.error("❌ File upload failed:", error);
-    const errorMessage = error?.response?.data?.message || error?.response?.data?.error?.message || error?.message || 'File upload failed';
+    console.error('❌ File upload failed:', error);
+    const errorMessage =
+      error?.response?.data?.message ||
+      error?.response?.data?.error?.message ||
+      error?.message ||
+      'File upload failed';
     throw new Error(errorMessage);
   }
 }
 
-
 export async function fetchRoles(): Promise<Role[]> {
   try {
-    const token = localStorage.getItem("token");
-    const workspaceId = localStorage.getItem("workspaceId") ?? "";
+    const token = localStorage.getItem('token');
+    const workspaceId = localStorage.getItem('workspaceId') ?? '';
 
     const response = await apiService.get<RoleResponse>(
       API_ENDPOINTS.MASTER_DATA.ROLES,
       {
         headers: {
           Authorization: `Bearer ${token}`,
-          "x-workspace-id": workspaceId,
+          'x-workspace-id': workspaceId,
         },
       }
     );
 
-    console.log("ROLE API RESPONSE:", response.data);
+    console.log('ROLE API RESPONSE:', response.data);
 
     return response.data.masterUserRoles ?? [];
   } catch (error: any) {
-    console.error("❌ Failed to fetch roles:", error?.response || error);
+    console.error('❌ Failed to fetch roles:', error?.response || error);
     return [];
   }
 }
-
-
 
 // =====================
 // 🔹 CRUD APIs
@@ -404,21 +406,19 @@ export async function createEmployee(
     const token = localStorage.getItem(AUTH_CONFIG.TOKEN_KEY);
     const workspaceId = localStorage.getItem('workspaceId') ?? '';
 
-    const { success, message, data: respData } = await apiService.post(
-      API_ENDPOINTS.EMPLOYEES.CREATE,
-      data,
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          'x-workspace-id': workspaceId,
-        },
-      }
-    );
+    const {
+      success,
+      message,
+      data: respData,
+    } = await apiService.post(API_ENDPOINTS.EMPLOYEES.CREATE, data, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'x-workspace-id': workspaceId,
+      },
+    });
 
     const serverMessage =
-      message ||
-      (respData as any)?.message ||
-      (respData as any)?.meta?.message;
+      message || (respData as any)?.message || (respData as any)?.meta?.message;
     const createdId =
       (respData as any)?.employeeId ||
       (respData as any)?.id ||
@@ -429,8 +429,6 @@ export async function createEmployee(
     return { success: false, message: 'Request failed' };
   }
 }
-
-
 
 export async function updateEmployee(
   id: string,
@@ -508,16 +506,16 @@ export async function updateEmployeePartial(
   try {
     const token = localStorage.getItem(AUTH_CONFIG.TOKEN_KEY);
     const workspaceId = localStorage.getItem('workspaceId') ?? '';
-    const { success, message, data: resp } = await apiService.put(
-      API_ENDPOINTS.EMPLOYEES.UPDATE(id),
-      data,
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          'x-workspace-id': workspaceId,
-        },
-      }
-    );
+    const {
+      success,
+      message,
+      data: resp,
+    } = await apiService.put(API_ENDPOINTS.EMPLOYEES.UPDATE(id), data, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'x-workspace-id': workspaceId,
+      },
+    });
     return { success, message: message || (resp as any)?.message };
   } catch (error) {
     console.error('Error updating employee (partial):', error);
@@ -549,15 +547,25 @@ export async function deleteEmployee(id: string): Promise<boolean> {
 export async function fetchEmployees(
   page = 1,
   limit = 10,
-  filters?: { departments?: number[]; designations?: number[]; roles?: number[]; search?: string; sort?: string }
+  filters?: {
+    departments?: number[];
+    designations?: number[];
+    roles?: number[];
+    search?: string;
+    sort?: string;
+  }
 ): Promise<any> {
   try {
     const token = localStorage.getItem(AUTH_CONFIG.TOKEN_KEY);
     const workspaceId = localStorage.getItem('workspaceId') ?? '';
     const offset = Math.max(0, (Number(page) - 1) * Number(limit));
     // Coerce to numbers to satisfy backend schema
-    const depIds = (filters?.departments || []).map(Number).filter(Number.isFinite);
-    const desigIds = (filters?.designations || []).map(Number).filter(Number.isFinite);
+    const depIds = (filters?.departments || [])
+      .map(Number)
+      .filter(Number.isFinite);
+    const desigIds = (filters?.designations || [])
+      .map(Number)
+      .filter(Number.isFinite);
     const roleIds = (filters?.roles || []).map(Number).filter(Number.isFinite);
 
     // Build query using bracket notation so fastify parses 'filter' as object
@@ -566,9 +574,9 @@ export async function fetchEmployees(
     params.set('limit', String(limit));
     if (filters?.search) params.set('search', String(filters.search));
     if (filters?.sort) params.set('sort', String(filters.sort));
-    depIds.forEach((id) => params.append('filter[departments]', String(id)));
-    desigIds.forEach((id) => params.append('filter[designations]', String(id)));
-    roleIds.forEach((id) => params.append('filter[roles]', String(id)));
+    depIds.forEach(id => params.append('filter[departments]', String(id)));
+    desigIds.forEach(id => params.append('filter[designations]', String(id)));
+    roleIds.forEach(id => params.append('filter[roles]', String(id)));
 
     const { data } = await apiService.get(
       `${API_ENDPOINTS.EMPLOYEES.LIST}?${params.toString()}`,
@@ -598,7 +606,7 @@ export async function assignEmployeeToManager(
   try {
     const token = localStorage.getItem(AUTH_CONFIG.TOKEN_KEY);
     const workspaceId = localStorage.getItem('workspaceId') ?? '';
-    
+
     const payload: any = {
       work: {
         managerId: managerId, // This creates the org hierarchy
@@ -623,9 +631,9 @@ export async function assignEmployeeToManager(
     return { success, message: message || 'Employee assigned successfully' };
   } catch (error: any) {
     console.error('Error assigning employee to manager:', error);
-    return { 
-      success: false, 
-      message: error?.response?.data?.message || 'Failed to assign employee' 
+    return {
+      success: false,
+      message: error?.response?.data?.message || 'Failed to assign employee',
     };
   }
 }
@@ -633,13 +641,10 @@ export async function assignEmployeeToManager(
 /**
  * Fetch all users from auth.users for "Assigned By" dropdown
  * This is separate from employees because "Assigned By" uses user IDs from auth.users
- * 
+ *
  * The backend endpoint /api/v1/users/list returns users from auth.users table.
  */
-export async function fetchUsers(
-  page = 1,
-  limit = 1000
-): Promise<any> {
+export async function fetchUsers(page = 1, limit = 1000): Promise<any> {
   try {
     const token = localStorage.getItem(AUTH_CONFIG.TOKEN_KEY);
     const workspaceId = localStorage.getItem('workspaceId') ?? '';

@@ -4,12 +4,12 @@ import { SxProps, Theme } from '@mui/material';
 /**
  * Field Type Definitions
  */
-export type FieldType = 
-  | 'text' 
-  | 'avatar' 
-  | 'status' 
-  | 'badge' 
-  | 'icon' 
+export type FieldType =
+  | 'text'
+  | 'avatar'
+  | 'status'
+  | 'badge'
+  | 'icon'
   | 'custom';
 
 /**
@@ -45,7 +45,12 @@ export interface EmployeeCardTemplate {
   };
   layout: {
     avatarPosition: 'left' | 'right' | 'top' | 'center';
-    statusPosition: 'top-right' | 'bottom-right' | 'top-left' | 'bottom-left' | 'overlay';
+    statusPosition:
+      | 'top-right'
+      | 'bottom-right'
+      | 'top-left'
+      | 'bottom-left'
+      | 'overlay';
   };
 }
 
@@ -137,4 +142,3 @@ export const DEFAULT_EMPLOYEE_CARD_TEMPLATE: EmployeeCardTemplate = {
     statusPosition: 'top-right',
   },
 };
-

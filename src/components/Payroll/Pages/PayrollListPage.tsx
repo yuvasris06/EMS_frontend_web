@@ -1,5 +1,16 @@
 import HomeIcon from '@mui/icons-material/Home';
-import { Avatar, Box, Breadcrumbs, Button, Link, Paper, TablePagination, Typography, useMediaQuery, useTheme } from '@mui/material';
+import {
+  Avatar,
+  Box,
+  Breadcrumbs,
+  Button,
+  Link,
+  Paper,
+  TablePagination,
+  Typography,
+  useMediaQuery,
+  useTheme,
+} from '@mui/material';
 import React, { useMemo, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import CommonTable, { Column } from '../../Common/Table';
@@ -200,87 +211,93 @@ const PayrollListPage: React.FC = React.memo(() => {
   }, []);
 
   const formatCurrency = useCallback((amount: number) => {
-    return amount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return amount.toLocaleString('en-IN', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
   }, []);
 
-  const columns: Column<PayrollRecord>[] = useMemo(() => [
-    {
-      header: 'No',
-      accessor: 'id',
-      minWidth: 80,
-      render: (_val, _row, index) =>
-        String(page * rowsPerPage + index + 1).padStart(2, '0'),
-    },
-    {
-      header: 'Payroll month',
-      accessor: 'payrollMonth',
-      minWidth: 150,
-    },
-    {
-      header: 'Net amount',
-      accessor: 'netAmount',
-      minWidth: 150,
-      render: (value) => value.toLocaleString('en-IN'),
-    },
-    {
-      header: "Total employee's",
-      accessor: 'totalEmployees',
-      minWidth: 150,
-      align: 'center',
-    },
-    {
-      header: 'Executed on',
-      accessor: 'executedOn',
-      minWidth: 150,
-    },
-    {
-      header: 'Status',
-      accessor: 'status',
-      minWidth: 120,
-      align: 'center',
-      render: (value) => (
-        <Box
-          sx={{
-            px: 1.5,
-            py: 0.5,
-            borderRadius: 1,
-            fontSize: 12,
-            fontWeight: 500,
-            display: 'inline-block',
-            backgroundColor: value === 'Paid' ? '#D1FAE5' : '#FEE2E2',
-            color: value === 'Paid' ? '#065F46' : '#991B1B',
-            textAlign: 'center',
-            minWidth: 70,
-          }}
-        >
-          {value}
-        </Box>
-      ),
-    },
-    {
-      header: 'Action',
-      accessor: 'id',
-      minWidth: 150,
-      render: (_val, row) => (
-        <Link
-          component="button"
-          onClick={() => navigate(`/payroll/view/${row.id}`)}
-          sx={{
-            fontSize: 13,
-            fontWeight: 500,
-            color: '#1A165B',
-            textDecoration: 'none',
-            cursor: 'pointer',
-            '&:hover': {
-              textDecoration: 'underline',
-            },
-          }}
-        >
-          View Payroll
-        </Link>
-      ),
-    },
-  ], [page, rowsPerPage, navigate, formatCurrency]);
+  const columns: Column<PayrollRecord>[] = useMemo(
+    () => [
+      {
+        header: 'No',
+        accessor: 'id',
+        minWidth: 80,
+        render: (_val, _row, index) =>
+          String(page * rowsPerPage + index + 1).padStart(2, '0'),
+      },
+      {
+        header: 'Payroll month',
+        accessor: 'payrollMonth',
+        minWidth: 150,
+      },
+      {
+        header: 'Net amount',
+        accessor: 'netAmount',
+        minWidth: 150,
+        render: value => value.toLocaleString('en-IN'),
+      },
+      {
+        header: "Total employee's",
+        accessor: 'totalEmployees',
+        minWidth: 150,
+        align: 'center',
+      },
+      {
+        header: 'Executed on',
+        accessor: 'executedOn',
+        minWidth: 150,
+      },
+      {
+        header: 'Status',
+        accessor: 'status',
+        minWidth: 120,
+        align: 'center',
+        render: value => (
+          <Box
+            sx={{
+              px: 1.5,
+              py: 0.5,
+              borderRadius: 1,
+              fontSize: 12,
+              fontWeight: 500,
+              display: 'inline-block',
+              backgroundColor: value === 'Paid' ? '#D1FAE5' : '#FEE2E2',
+              color: value === 'Paid' ? '#065F46' : '#991B1B',
+              textAlign: 'center',
+              minWidth: 70,
+            }}
+          >
+            {value}
+          </Box>
+        ),
+      },
+      {
+        header: 'Action',
+        accessor: 'id',
+        minWidth: 150,
+        render: (_val, row) => (
+          <Link
+            component='button'
+            onClick={() => navigate(`/payroll/view/${row.id}`)}
+            sx={{
+              fontSize: 13,
+              fontWeight: 500,
+              color: '#1A165B',
+              textDecoration: 'none',
+              cursor: 'pointer',
+              '&:hover': {
+                textDecoration: 'underline',
+              },
+            }}
+          >
+            View Payroll
+          </Link>
+        ),
+      },
+    ],
+    [page, rowsPerPage, navigate, formatCurrency]
+  );
 
   return (
     <Box
@@ -325,7 +342,7 @@ const PayrollListPage: React.FC = React.memo(() => {
           }}
         >
           <Box sx={{ mb: 1.5 }}>
-            <Breadcrumbs separator="›" aria-label="breadcrumb">
+            <Breadcrumbs separator='›' aria-label='breadcrumb'>
               <Typography
                 sx={{
                   display: 'flex',
@@ -335,9 +352,9 @@ const PayrollListPage: React.FC = React.memo(() => {
                 }}
                 onClick={() => navigate('/dashboard')}
               >
-                <HomeIcon fontSize="small" />
+                <HomeIcon fontSize='small' />
               </Typography>
-              <Typography color="text.primary" sx={{ fontSize: 14 }}>
+              <Typography color='text.primary' sx={{ fontSize: 14 }}>
                 Payroll
               </Typography>
             </Breadcrumbs>
@@ -361,7 +378,7 @@ const PayrollListPage: React.FC = React.memo(() => {
             </Typography>
 
             <Button
-              variant="contained"
+              variant='contained'
               sx={{
                 textTransform: 'none',
                 borderRadius: 1,
@@ -435,7 +452,18 @@ const PayrollListPage: React.FC = React.memo(() => {
                 </Typography>
               </Box>
               {/* Content */}
-              <Box sx={{ p: { xs: 2, md: 3 }, pt: { xs: 2, md: 3 }, pb: { xs: 2, md: 3 }, display: 'flex', flexDirection: 'column', alignItems: 'center', flex: 1, justifyContent: 'center' }}>
+              <Box
+                sx={{
+                  p: { xs: 2, md: 3 },
+                  pt: { xs: 2, md: 3 },
+                  pb: { xs: 2, md: 3 },
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  flex: 1,
+                  justifyContent: 'center',
+                }}
+              >
                 <Box
                   sx={{
                     width: { xs: 40, md: 48 },
@@ -505,7 +533,18 @@ const PayrollListPage: React.FC = React.memo(() => {
                 </Typography>
               </Box>
               {/* Content */}
-              <Box sx={{ p: { xs: 2, md: 3 }, pt: { xs: 2, md: 3 }, pb: { xs: 2, md: 3 }, display: 'flex', flexDirection: 'column', alignItems: 'center', flex: 1, justifyContent: 'center' }}>
+              <Box
+                sx={{
+                  p: { xs: 2, md: 3 },
+                  pt: { xs: 2, md: 3 },
+                  pb: { xs: 2, md: 3 },
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  flex: 1,
+                  justifyContent: 'center',
+                }}
+              >
                 <Box
                   sx={{
                     width: { xs: 40, md: 48 },
@@ -574,7 +613,18 @@ const PayrollListPage: React.FC = React.memo(() => {
                 </Typography>
               </Box>
               {/* Content */}
-              <Box sx={{ p: { xs: 2, md: 3 }, pt: { xs: 2, md: 3 }, pb: { xs: 2, md: 3 }, display: 'flex', flexDirection: 'column', alignItems: 'center', flex: 1, justifyContent: 'center' }}>
+              <Box
+                sx={{
+                  p: { xs: 2, md: 3 },
+                  pt: { xs: 2, md: 3 },
+                  pb: { xs: 2, md: 3 },
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  flex: 1,
+                  justifyContent: 'center',
+                }}
+              >
                 <Box
                   sx={{
                     width: { xs: 40, md: 48 },
@@ -651,7 +701,7 @@ const PayrollListPage: React.FC = React.memo(() => {
                 />
               </Box>
               <TablePagination
-                component="div"
+                component='div'
                 count={payrolls.length}
                 page={page}
                 onPageChange={handleChangePage}
@@ -692,4 +742,3 @@ const PayrollListPage: React.FC = React.memo(() => {
 PayrollListPage.displayName = 'PayrollListPage';
 
 export default PayrollListPage;
-

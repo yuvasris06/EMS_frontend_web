@@ -71,25 +71,23 @@ const DesignationSettings: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [sortAsc, setSortAsc] = useState(true);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-  const [designations, setDesignations] = useState<DesignationRecord[]>(DESIGNATION_DATA);
+  const [designations, setDesignations] =
+    useState<DesignationRecord[]>(DESIGNATION_DATA);
 
   const filteredDesignations = useMemo(() => {
     const normalized = searchTerm.trim().toLowerCase();
     const base = normalized
       ? designations.filter(record =>
-          [
-            record.department,
-            record.description,
-          ]
+          [record.department, record.description]
             .filter(Boolean)
-            .some(value => value.toLowerCase().includes(normalized)),
+            .some(value => value.toLowerCase().includes(normalized))
         )
       : designations;
 
     return [...base].sort((a, b) =>
       sortAsc
         ? a.department.localeCompare(b.department)
-        : b.department.localeCompare(a.department),
+        : b.department.localeCompare(a.department)
     );
   }, [searchTerm, sortAsc]);
 
@@ -101,7 +99,10 @@ const DesignationSettings: React.FC = () => {
   const totalFiltered = filteredDesignations.length;
   const totalPages = Math.max(1, Math.ceil(totalFiltered / ROWS_PER_PAGE));
 
-  const handlePageChange = (_event: React.ChangeEvent<unknown>, value: number) => {
+  const handlePageChange = (
+    _event: React.ChangeEvent<unknown>,
+    value: number
+  ) => {
     setPage(value);
     // Reset to page 1 if current page exceeds total pages after filtering
     if (value > totalPages) {
@@ -118,10 +119,26 @@ const DesignationSettings: React.FC = () => {
     totalFiltered === 0 ? 0 : (page - 1) * ROWS_PER_PAGE + 1;
   const displayedTo = Math.min(page * ROWS_PER_PAGE, totalFiltered);
 
-  const handleAddDesignation = (data: { name: string; description: string }) => {
+  const handleAddDesignation = (data: {
+    name: string;
+    description: string;
+  }) => {
     const now = new Date();
     const day = String(now.getDate()).padStart(2, '0');
-    const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const monthNames = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
     const month = monthNames[now.getMonth()];
     const year = now.getFullYear();
     const hours = now.getHours();
@@ -142,80 +159,83 @@ const DesignationSettings: React.FC = () => {
     setIsAddModalOpen(false);
   };
 
-  const columns = useMemo<Column<DesignationRecord>[]>(() => [
-    {
-      header: 'S.No',
-      accessor: 'id',
-      minWidth: 80,
-      render: (_value, _row, index) => (
-        <Typography fontWeight={400}>
-          {String((page - 1) * ROWS_PER_PAGE + index + 1).padStart(2, '0')}
-        </Typography>
-      ),
-    },
-    {
-      header: 'Department',
-      accessor: 'department',
-      minWidth: 200,
-      cellStyle: { fontWeight: 400, color: '#25224A' },
-    },
-    {
-      header: 'Created on',
-      accessor: 'createdOn',
-      minWidth: 180,
-    },
-    {
-      header: 'Updated on',
-      accessor: 'updatedOn',
-      minWidth: 180,
-    },
-    {
-      header: 'Description',
-      accessor: 'description',
-      minWidth: 300,
-      render: (value) => (
-        <Typography
-          sx={{
-            fontSize: 13,
-            color: '#3D3A66',
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-            whiteSpace: 'nowrap',
-            maxWidth: 300,
-          }}
-        >
-          {value}
-        </Typography>
-      ),
-    },
-    {
-      header: 'Action',
-      accessor: 'id',
-      minWidth: 100,
-      render: (_value, row) => (
-        <IconButton
-          size="small"
-          sx={{ color: '#DC2626' }}
-          onClick={event => {
-            event.stopPropagation();
-            console.info('Delete designation', row.id);
-          }}
-        >
-          <DeleteOutlineOutlinedIcon fontSize="small" />
-        </IconButton>
-      ),
-    },
-  ], [page]);
+  const columns = useMemo<Column<DesignationRecord>[]>(
+    () => [
+      {
+        header: 'S.No',
+        accessor: 'id',
+        minWidth: 80,
+        render: (_value, _row, index) => (
+          <Typography fontWeight={400}>
+            {String((page - 1) * ROWS_PER_PAGE + index + 1).padStart(2, '0')}
+          </Typography>
+        ),
+      },
+      {
+        header: 'Department',
+        accessor: 'department',
+        minWidth: 200,
+        cellStyle: { fontWeight: 400, color: '#25224A' },
+      },
+      {
+        header: 'Created on',
+        accessor: 'createdOn',
+        minWidth: 180,
+      },
+      {
+        header: 'Updated on',
+        accessor: 'updatedOn',
+        minWidth: 180,
+      },
+      {
+        header: 'Description',
+        accessor: 'description',
+        minWidth: 300,
+        render: value => (
+          <Typography
+            sx={{
+              fontSize: 13,
+              color: '#3D3A66',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap',
+              maxWidth: 300,
+            }}
+          >
+            {value}
+          </Typography>
+        ),
+      },
+      {
+        header: 'Action',
+        accessor: 'id',
+        minWidth: 100,
+        render: (_value, row) => (
+          <IconButton
+            size='small'
+            sx={{ color: '#DC2626' }}
+            onClick={event => {
+              event.stopPropagation();
+              console.info('Delete designation', row.id);
+            }}
+          >
+            <DeleteOutlineOutlinedIcon fontSize='small' />
+          </IconButton>
+        ),
+      },
+    ],
+    [page]
+  );
 
   return (
     <>
       <MasterTableCard<DesignationRecord>
-        title="Designation"
+        title='Designation'
         columns={columns}
         data={paginatedData}
         searchTerm={searchTerm}
         onSearchChange={setSearchTerm}
-        searchPlaceholder="Search by designation"
+        searchPlaceholder='Search by designation'
         sortAsc={sortAsc}
         onSortToggle={() => setSortAsc(prev => !prev)}
         page={Math.min(page, totalPages)}
@@ -224,7 +244,7 @@ const DesignationSettings: React.FC = () => {
         displayedFrom={displayedFrom}
         displayedTo={displayedTo}
         totalCount={totalFiltered}
-        addLabel="Add Designation"
+        addLabel='Add Designation'
         onAddClick={() => setIsAddModalOpen(true)}
       />
 

@@ -9,7 +9,6 @@ import ViewRequestPage from './ViewRequestpage';
 import EditRequestPage from './EditRequestpage';
 import AddRequestPage from './AddRequestPage';
 
-
 export interface RequestRecord {
   id: string;
   name: string;
@@ -97,12 +96,12 @@ const RequestPage: React.FC = () => {
       ? REQUEST_TYPE_DATA.filter(record =>
           [record.name, record.description]
             .filter(Boolean)
-            .some(value => value.toLowerCase().includes(normalized)),
+            .some(value => value.toLowerCase().includes(normalized))
         )
       : REQUEST_TYPE_DATA;
 
     return [...base].sort((a, b) =>
-      sortAsc ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name),
+      sortAsc ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name)
     );
   }, [searchTerm, sortAsc]);
 
@@ -114,7 +113,10 @@ const RequestPage: React.FC = () => {
   const totalCount = REQUEST_TYPE_DATA.length;
   const totalPages = Math.max(1, Math.ceil(totalCount / ROWS_PER_PAGE));
 
-  const handlePageChange = (_event: React.ChangeEvent<unknown>, value: number) => {
+  const handlePageChange = (
+    _event: React.ChangeEvent<unknown>,
+    value: number
+  ) => {
     setPage(value);
   };
 
@@ -122,103 +124,106 @@ const RequestPage: React.FC = () => {
     filteredData.length === 0 ? 0 : (page - 1) * ROWS_PER_PAGE + 1;
   const displayedTo = Math.min(page * ROWS_PER_PAGE, filteredData.length);
 
-  const columns = useMemo<Column<RequestRecord>[]>(() => [
-    {
-      header: 'S.No',
-      accessor: 'id',
-      minWidth: 80,
-      render: (_value, _row, index) => (
-        <Typography>
-          {String((page - 1) * ROWS_PER_PAGE + index + 1).padStart(2, '0')}
-        </Typography>
-      ),
-    },
-    {
-      header: 'Request Name',
-      accessor: 'name',
-      minWidth: 220,
-    },
-    {
-      header: 'Description',
-      accessor: 'description',
-      minWidth: 260,
-      cellStyle: { whiteSpace: 'normal' },
-    },
-    {
-      header: 'Status',
-      accessor: 'status',
-      minWidth: 120,
-      render: status => (
-        <Typography
-          sx={{
-            fontSize: 12,
-            color: status === 'Active' ? '#16A34A' : '#DC2626',
-          }}
-        >
-          {status}
-        </Typography>
-      ),
-    },
-    {
-      header: 'View',
-      accessor: 'id',
-      minWidth: 80,
-      render: (_value, row) => (
-        <IconButton
-          size="small"
-          sx={{ color: '#4B4B7C' }}
-          onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
-            event.stopPropagation();
-            setActiveRecord(row);
-            setIsViewOpen(true);
-          }}
-        >
-          <VisibilityOutlinedIcon fontSize="small" />
-        </IconButton>
-      ),
-    },
-    {
-      header: 'Edit',
-      accessor: 'name',
-      minWidth: 80,
-      render: (_value, row) => (
-        <IconButton
-          size="small"
-          sx={{ color: '#4B4B7C' }}
-          onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
-            event.stopPropagation();
-            setActiveRecord(row);
-            setIsEditOpen(true);
-          }}
-        >
-          <EditOutlinedIcon fontSize="small" />
-        </IconButton>
-      ),
-    },
-    {
-      header: 'Delete',
-      accessor: 'id',
-      minWidth: 80,
-      render: (_value, row) => (
-        <IconButton
-          size="small"
-          sx={{ color: '#DC2626' }}
-          onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
-            event.stopPropagation();
-            // eslint-disable-next-line no-console
-            console.info('Delete request', row.id);
-          }}
-        >
-          <DeleteOutlineOutlinedIcon fontSize="small" />
-        </IconButton>
-      ),
-    },
-  ], [page]);
+  const columns = useMemo<Column<RequestRecord>[]>(
+    () => [
+      {
+        header: 'S.No',
+        accessor: 'id',
+        minWidth: 80,
+        render: (_value, _row, index) => (
+          <Typography>
+            {String((page - 1) * ROWS_PER_PAGE + index + 1).padStart(2, '0')}
+          </Typography>
+        ),
+      },
+      {
+        header: 'Request Name',
+        accessor: 'name',
+        minWidth: 220,
+      },
+      {
+        header: 'Description',
+        accessor: 'description',
+        minWidth: 260,
+        cellStyle: { whiteSpace: 'normal' },
+      },
+      {
+        header: 'Status',
+        accessor: 'status',
+        minWidth: 120,
+        render: status => (
+          <Typography
+            sx={{
+              fontSize: 12,
+              color: status === 'Active' ? '#16A34A' : '#DC2626',
+            }}
+          >
+            {status}
+          </Typography>
+        ),
+      },
+      {
+        header: 'View',
+        accessor: 'id',
+        minWidth: 80,
+        render: (_value, row) => (
+          <IconButton
+            size='small'
+            sx={{ color: '#4B4B7C' }}
+            onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
+              event.stopPropagation();
+              setActiveRecord(row);
+              setIsViewOpen(true);
+            }}
+          >
+            <VisibilityOutlinedIcon fontSize='small' />
+          </IconButton>
+        ),
+      },
+      {
+        header: 'Edit',
+        accessor: 'name',
+        minWidth: 80,
+        render: (_value, row) => (
+          <IconButton
+            size='small'
+            sx={{ color: '#4B4B7C' }}
+            onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
+              event.stopPropagation();
+              setActiveRecord(row);
+              setIsEditOpen(true);
+            }}
+          >
+            <EditOutlinedIcon fontSize='small' />
+          </IconButton>
+        ),
+      },
+      {
+        header: 'Delete',
+        accessor: 'id',
+        minWidth: 80,
+        render: (_value, row) => (
+          <IconButton
+            size='small'
+            sx={{ color: '#DC2626' }}
+            onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
+              event.stopPropagation();
+              // eslint-disable-next-line no-console
+              console.info('Delete request', row.id);
+            }}
+          >
+            <DeleteOutlineOutlinedIcon fontSize='small' />
+          </IconButton>
+        ),
+      },
+    ],
+    [page]
+  );
 
   return (
     <>
       <MasterTableCard<RequestRecord>
-        title="Request"
+        title='Request'
         columns={columns}
         data={paginatedData}
         searchTerm={searchTerm}
@@ -231,7 +236,7 @@ const RequestPage: React.FC = () => {
         displayedFrom={displayedFrom}
         displayedTo={displayedTo}
         totalCount={totalCount}
-        addLabel="Add Request"
+        addLabel='Add Request'
         onAddClick={() => setIsAddOpen(true)}
       />
 
@@ -253,5 +258,3 @@ const RequestPage: React.FC = () => {
 };
 
 export default RequestPage;
-
-

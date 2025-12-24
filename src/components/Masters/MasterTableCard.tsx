@@ -28,7 +28,10 @@ export interface MasterTableCardProps<T> {
 
   readonly page: number;
   readonly totalPages: number;
-  readonly onPageChange: (_event: React.ChangeEvent<unknown>, value: number) => void;
+  readonly onPageChange: (
+    _event: React.ChangeEvent<unknown>,
+    value: number
+  ) => void;
 
   readonly displayedFrom: number;
   readonly displayedTo: number;
@@ -125,14 +128,14 @@ function MasterTableCard<T extends { id: React.Key }>({
             }}
           >
             <TextField
-              size="small"
-              placeholder={searchPlaceholder || "Search by name"}
+              size='small'
+              placeholder={searchPlaceholder || 'Search by name'}
               value={searchTerm}
               onChange={handleSearchChange}
               InputProps={{
                 startAdornment: (
-                  <InputAdornment position="start">
-                    <SearchIcon fontSize="small" sx={{ color: '#8B87B3' }} />
+                  <InputAdornment position='start'>
+                    <SearchIcon fontSize='small' sx={{ color: '#8B87B3' }} />
                   </InputAdornment>
                 ),
                 sx: {
@@ -159,7 +162,7 @@ function MasterTableCard<T extends { id: React.Key }>({
               }}
             >
               <SwapVertIcon
-                fontSize="small"
+                fontSize='small'
                 sx={{
                   color: '#3C3970',
                   transform: sortAsc ? 'rotate(0deg)' : 'rotate(180deg)',
@@ -172,13 +175,17 @@ function MasterTableCard<T extends { id: React.Key }>({
           <Box
             sx={{
               display: 'flex',
-              justifyContent: { xs: 'flex-start', sm: 'flex-start', md: 'flex-start' },
+              justifyContent: {
+                xs: 'flex-start',
+                sm: 'flex-start',
+                md: 'flex-start',
+              },
               width: { xs: '100%', sm: 'auto' },
             }}
           >
             <Button
-              variant="contained"
-              startIcon={<AddCircleOutlineIcon fontSize="small" />}
+              variant='contained'
+              startIcon={<AddCircleOutlineIcon fontSize='small' />}
               sx={{
                 textTransform: 'none',
                 borderRadius: 2,
@@ -217,7 +224,7 @@ function MasterTableCard<T extends { id: React.Key }>({
             width: '100%',
             maxWidth: '100%',
             position: 'relative',
-            '&::-webkit-scrollbar': { 
+            '&::-webkit-scrollbar': {
               width: 6,
               height: 6,
             },
@@ -250,7 +257,7 @@ function MasterTableCard<T extends { id: React.Key }>({
               getRowStyle={(_row, index) => ({
                 backgroundColor: index % 2 === 0 ? '#FAF9FF' : '#FFFFFF',
               })}
-              rowHoverColor="#F3F0FF"
+              rowHoverColor='#F3F0FF'
               containerStyle={{
                 backgroundColor: 'transparent',
                 overflow: 'visible',
@@ -287,8 +294,8 @@ function MasterTableCard<T extends { id: React.Key }>({
             onChange={onPageChange}
             siblingCount={0}
             boundaryCount={1}
-            shape="rounded"
-            size="small"
+            shape='rounded'
+            size='small'
             sx={{
               '& .MuiPaginationItem-root': {
                 borderRadius: 1,
@@ -312,5 +319,3 @@ function MasterTableCard<T extends { id: React.Key }>({
 }
 
 export default MasterTableCard;
-
-

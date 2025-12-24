@@ -14,7 +14,6 @@ export type UploadedDoc = {
   url: string;
 };
 
-
 // ✅ Shared initial state (kept consistent for all components)
 export const initialPersonalInfo: PersonalInfoData = {
   employeeId: '',
@@ -63,7 +62,6 @@ export const initialDocumentInfo: DocumentInfo = [
     url: '',
   },
 ];
-
 
 export const initialPasswordInfo: PasswordInfo = {
   password: '',

@@ -1,4 +1,10 @@
-import { Avatar, Box, CircularProgress, TablePagination, Typography } from '@mui/material';
+import {
+  Avatar,
+  Box,
+  CircularProgress,
+  TablePagination,
+  Typography,
+} from '@mui/material';
 import React, { useEffect, useMemo, useState } from 'react';
 
 import CommonTable, { Column } from '../../Common/Table';
@@ -203,7 +209,7 @@ const AttendanceList: React.FC<AttendanceListProps> = ({ searchTerm }) => {
     base.sort((a, b) =>
       sortDirection === 'asc'
         ? a.employeeName.localeCompare(b.employeeName)
-        : b.employeeName.localeCompare(a.employeeName),
+        : b.employeeName.localeCompare(a.employeeName)
     );
     return base;
   }, [filteredRows, sortDirection]);
@@ -212,9 +218,9 @@ const AttendanceList: React.FC<AttendanceListProps> = ({ searchTerm }) => {
     () =>
       sortedRows.slice(
         page * ROWS_PER_PAGE,
-        page * ROWS_PER_PAGE + ROWS_PER_PAGE,
+        page * ROWS_PER_PAGE + ROWS_PER_PAGE
       ),
-    [sortedRows, page],
+    [sortedRows, page]
   );
 
   const handleChangePage = (_event: unknown, newPage: number) => {
@@ -233,8 +239,7 @@ const AttendanceList: React.FC<AttendanceListProps> = ({ searchTerm }) => {
       accessor: 'employeeId',
     },
     {
-      header:
-        sortDirection === 'asc' ? 'Employee name ↑' : 'Employee name ↓',
+      header: sortDirection === 'asc' ? 'Employee name ↑' : 'Employee name ↓',
       accessor: 'employeeName',
       minWidth: 220,
       onHeaderClick: () =>
@@ -281,7 +286,7 @@ const AttendanceList: React.FC<AttendanceListProps> = ({ searchTerm }) => {
         </Box>
       )}
       {error && (
-        <Typography color="error" sx={{ mb: 2 }} fontSize={13}>
+        <Typography color='error' sx={{ mb: 2 }} fontSize={13}>
           {error}
         </Typography>
       )}
@@ -301,7 +306,7 @@ const AttendanceList: React.FC<AttendanceListProps> = ({ searchTerm }) => {
       />
 
       <TablePagination
-        component="div"
+        component='div'
         count={total}
         page={page}
         onPageChange={handleChangePage}
@@ -313,5 +318,3 @@ const AttendanceList: React.FC<AttendanceListProps> = ({ searchTerm }) => {
 };
 
 export default AttendanceList;
-
-

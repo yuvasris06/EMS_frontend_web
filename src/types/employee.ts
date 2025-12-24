@@ -28,9 +28,8 @@ export interface PersonalInfo {
   branchName: string;
   accountNo: string;
   ifsc: string;
-  profilePic?: string; 
+  profilePic?: string;
 }
-
 
 export interface DocumentInfo {
   name: string;

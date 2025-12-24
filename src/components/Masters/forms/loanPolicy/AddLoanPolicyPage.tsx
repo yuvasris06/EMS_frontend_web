@@ -33,7 +33,7 @@ const AddLoanPolicyPage: React.FC<Props> = ({ open, onClose }) => {
     <Dialog
       open={open}
       onClose={onClose}
-      maxWidth="xs"
+      maxWidth='xs'
       fullWidth
       PaperProps={{
         sx: {
@@ -59,8 +59,8 @@ const AddLoanPolicyPage: React.FC<Props> = ({ open, onClose }) => {
         }}
       >
         Add Loan Policy
-        <IconButton onClick={onClose} size="small" sx={{ color: '#FFFFFF' }}>
-          <CloseRoundedIcon fontSize="small" />
+        <IconButton onClick={onClose} size='small' sx={{ color: '#FFFFFF' }}>
+          <CloseRoundedIcon fontSize='small' />
         </IconButton>
       </DialogTitle>
 
@@ -75,10 +75,10 @@ const AddLoanPolicyPage: React.FC<Props> = ({ open, onClose }) => {
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}>
           <TextField
             fullWidth
-            size="small"
-            label="Policy Name"
-            placeholder="Staff Loan Policy"
-            name="policyName"
+            size='small'
+            label='Policy Name'
+            placeholder='Staff Loan Policy'
+            name='policyName'
             value={formData.policyName}
             onChange={handleChange}
             InputLabelProps={{ sx: { fontSize: 12 } }}
@@ -87,10 +87,10 @@ const AddLoanPolicyPage: React.FC<Props> = ({ open, onClose }) => {
 
           <TextField
             fullWidth
-            size="small"
-            label="Description"
-            placeholder="Policy for staff loans with preferential interest rates."
-            name="description"
+            size='small'
+            label='Description'
+            placeholder='Policy for staff loans with preferential interest rates.'
+            name='description'
             value={formData.description}
             onChange={handleChange}
             multiline
@@ -101,10 +101,10 @@ const AddLoanPolicyPage: React.FC<Props> = ({ open, onClose }) => {
 
           <TextField
             fullWidth
-            size="small"
-            label="Max Loan % (Net Salary)"
-            placeholder="Up to 60% of net salary"
-            name="maxLoanPercent"
+            size='small'
+            label='Max Loan % (Net Salary)'
+            placeholder='Up to 60% of net salary'
+            name='maxLoanPercent'
             value={formData.maxLoanPercent}
             onChange={handleChange}
             InputLabelProps={{ sx: { fontSize: 12 } }}
@@ -113,10 +113,10 @@ const AddLoanPolicyPage: React.FC<Props> = ({ open, onClose }) => {
 
           <TextField
             fullWidth
-            size="small"
-            label="Minimum Experience"
-            placeholder="E.g. 1 year"
-            name="minExperience"
+            size='small'
+            label='Minimum Experience'
+            placeholder='E.g. 1 year'
+            name='minExperience'
             value={formData.minExperience}
             onChange={handleChange}
             InputLabelProps={{ sx: { fontSize: 12 } }}
@@ -125,10 +125,10 @@ const AddLoanPolicyPage: React.FC<Props> = ({ open, onClose }) => {
 
           <TextField
             fullWidth
-            size="small"
-            label="Max Tenure"
-            placeholder="E.g. 36 months"
-            name="maxTenure"
+            size='small'
+            label='Max Tenure'
+            placeholder='E.g. 36 months'
+            name='maxTenure'
             value={formData.maxTenure}
             onChange={handleChange}
             InputLabelProps={{ sx: { fontSize: 12 } }}
@@ -147,7 +147,7 @@ const AddLoanPolicyPage: React.FC<Props> = ({ open, onClose }) => {
         }}
       >
         <Button
-          variant="contained"
+          variant='contained'
           fullWidth
           onClick={onClose}
           sx={{

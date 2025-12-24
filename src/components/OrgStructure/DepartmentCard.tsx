@@ -37,4 +37,3 @@ const DepartmentCard: React.FC<DepartmentCardProps> = React.memo(({ name }) => {
 DepartmentCard.displayName = 'DepartmentCard';
 
 export default DepartmentCard;
-

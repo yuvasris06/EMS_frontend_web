@@ -33,7 +33,7 @@ const AddLeaveManagementPage: React.FC<Props> = ({ open, onClose }) => {
     <Dialog
       open={open}
       onClose={onClose}
-      maxWidth="xs"
+      maxWidth='xs'
       fullWidth
       PaperProps={{
         sx: {
@@ -59,8 +59,8 @@ const AddLeaveManagementPage: React.FC<Props> = ({ open, onClose }) => {
         }}
       >
         Add Holiday
-        <IconButton onClick={onClose} size="small" sx={{ color: '#FFFFFF' }}>
-          <CloseRoundedIcon fontSize="small" />
+        <IconButton onClick={onClose} size='small' sx={{ color: '#FFFFFF' }}>
+          <CloseRoundedIcon fontSize='small' />
         </IconButton>
       </DialogTitle>
 
@@ -75,10 +75,10 @@ const AddLeaveManagementPage: React.FC<Props> = ({ open, onClose }) => {
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}>
           <TextField
             fullWidth
-            size="small"
-            label="Leave Name"
-            placeholder="New Year"
-            name="title"
+            size='small'
+            label='Leave Name'
+            placeholder='New Year'
+            name='title'
             value={formData.title}
             onChange={handleChange}
             InputLabelProps={{ sx: { fontSize: 12 } }}
@@ -87,10 +87,10 @@ const AddLeaveManagementPage: React.FC<Props> = ({ open, onClose }) => {
 
           <TextField
             fullWidth
-            size="small"
-            label="Description"
-            placeholder="Public holiday for New Year celebration."
-            name="description"
+            size='small'
+            label='Description'
+            placeholder='Public holiday for New Year celebration.'
+            name='description'
             value={formData.description}
             onChange={handleChange}
             multiline
@@ -108,10 +108,10 @@ const AddLeaveManagementPage: React.FC<Props> = ({ open, onClose }) => {
           >
             <TextField
               fullWidth
-              size="small"
-              type="date"
-              label="Select Date"
-              name="date"
+              size='small'
+              type='date'
+              label='Select Date'
+              name='date'
               value={formData.date}
               onChange={handleChange}
               InputLabelProps={{ shrink: true, sx: { fontSize: 12 } }}
@@ -120,17 +120,17 @@ const AddLeaveManagementPage: React.FC<Props> = ({ open, onClose }) => {
             <TextField
               select
               fullWidth
-              size="small"
-              label="Location"
-              name="location"
+              size='small'
+              label='Location'
+              name='location'
               value={formData.location}
               onChange={handleChange}
               InputLabelProps={{ sx: { fontSize: 12 } }}
               sx={{ '& .MuiInputBase-input': { fontSize: 13 } }}
             >
-              <MenuItem value="All Locations">All Locations</MenuItem>
-              <MenuItem value="Head Office">Head Office</MenuItem>
-              <MenuItem value="Branches">Branches</MenuItem>
+              <MenuItem value='All Locations'>All Locations</MenuItem>
+              <MenuItem value='Head Office'>Head Office</MenuItem>
+              <MenuItem value='Branches'>Branches</MenuItem>
             </TextField>
           </Box>
         </Box>
@@ -146,7 +146,7 @@ const AddLeaveManagementPage: React.FC<Props> = ({ open, onClose }) => {
         }}
       >
         <Button
-          variant="contained"
+          variant='contained'
           fullWidth
           onClick={onClose}
           sx={{

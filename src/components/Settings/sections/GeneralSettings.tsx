@@ -79,11 +79,15 @@ const GeneralSettings: React.FC = () => {
             >
               <MenuItem value='Asia/Kolkata'>Asia/Kolkata (IST)</MenuItem>
               <MenuItem value='UTC'>UTC</MenuItem>
-              <MenuItem value='America/New_York'>America/New_York (EST)</MenuItem>
+              <MenuItem value='America/New_York'>
+                America/New_York (EST)
+              </MenuItem>
             </Select>
           </FormControl>
 
-          <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2.5 }}>
+          <Box
+            sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2.5 }}
+          >
             <FormControl fullWidth>
               <Typography variant='body2' fontWeight={500} mb={1}>
                 Date Format
@@ -190,4 +194,3 @@ const GeneralSettings: React.FC = () => {
 };
 
 export default GeneralSettings;
-

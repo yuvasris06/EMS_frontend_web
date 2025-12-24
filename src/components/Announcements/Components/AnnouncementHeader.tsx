@@ -79,7 +79,9 @@ const AnnouncementHeader: React.FC<AnnouncementHeaderProps> = ({
           InputProps={{
             startAdornment: (
               <InputAdornment position='start'>
-                <SearchIcon sx={{ fontSize: { xs: 16, md: 20 }, color: '#8C8AA0' }} />
+                <SearchIcon
+                  sx={{ fontSize: { xs: 16, md: 20 }, color: '#8C8AA0' }}
+                />
               </InputAdornment>
             ),
           }}
@@ -127,4 +129,3 @@ const AnnouncementHeader: React.FC<AnnouncementHeaderProps> = ({
 };
 
 export default AnnouncementHeader;
-

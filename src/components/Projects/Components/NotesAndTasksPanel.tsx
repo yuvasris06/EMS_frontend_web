@@ -32,7 +32,9 @@ interface NotesAndTasksPanelProps {
   projectId: string;
 }
 
-const NotesAndTasksPanel: React.FC<NotesAndTasksPanelProps> = ({ projectId }) => {
+const NotesAndTasksPanel: React.FC<NotesAndTasksPanelProps> = ({
+  projectId,
+}) => {
   const [openTaskModal, setOpenTaskModal] = useState(false);
   const [openNoteModal, setOpenNoteModal] = useState(false);
 
@@ -42,19 +44,22 @@ const NotesAndTasksPanel: React.FC<NotesAndTasksPanelProps> = ({ projectId }) =>
       id: '1',
       date: '20 Apr 2025',
       title: 'Desing the Home Page',
-      description: 'A brief elaboration on the headline, highlighting key benefits or unique selling points.',
+      description:
+        'A brief elaboration on the headline, highlighting key benefits or unique selling points.',
     },
     {
       id: '2',
       date: '20 Apr 2025',
       title: 'Desing the Home Page',
-      description: 'A brief elaboration on the headline, highlighting key benefits or unique selling points.',
+      description:
+        'A brief elaboration on the headline, highlighting key benefits or unique selling points.',
     },
     {
       id: '3',
       date: '20 Apr 2025',
       title: 'Desing the Home Page',
-      description: 'A brief elaboration on the headline, highlighting key benefits or unique selling points.',
+      description:
+        'A brief elaboration on the headline, highlighting key benefits or unique selling points.',
     },
   ]);
 
@@ -115,7 +120,11 @@ const NotesAndTasksPanel: React.FC<NotesAndTasksPanelProps> = ({ projectId }) =>
   const handleAddNote = (title: string, description: string) => {
     const newNote: Note = {
       id: Date.now().toString(),
-      date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }),
+      date: new Date().toLocaleDateString('en-GB', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      }),
       title: title.trim(),
       description: description.trim() || '',
     };
@@ -178,7 +187,7 @@ const NotesAndTasksPanel: React.FC<NotesAndTasksPanelProps> = ({ projectId }) =>
           >
             <Typography fontWeight={600}>Notes</Typography>
             <Button
-              variant="outlined"
+              variant='outlined'
               startIcon={<AddIcon sx={{ fontSize: 16 }} />}
               onClick={() => setOpenNoteModal(true)}
               sx={{
@@ -205,7 +214,7 @@ const NotesAndTasksPanel: React.FC<NotesAndTasksPanelProps> = ({ projectId }) =>
               gap: 2,
             }}
           >
-            {notes.map((note) => (
+            {notes.map(note => (
               <Paper
                 key={note.id}
                 elevation={0}
@@ -218,7 +227,7 @@ const NotesAndTasksPanel: React.FC<NotesAndTasksPanelProps> = ({ projectId }) =>
                 }}
               >
                 <IconButton
-                  size="small"
+                  size='small'
                   sx={{
                     position: 'absolute',
                     top: 8,
@@ -229,8 +238,13 @@ const NotesAndTasksPanel: React.FC<NotesAndTasksPanelProps> = ({ projectId }) =>
                   <MoreVertIcon sx={{ fontSize: 18 }} />
                 </IconButton>
                 <Typography
-                  variant="caption"
-                  sx={{ color: '#6B7280', fontSize: 12, display: 'block', mb: 1 }}
+                  variant='caption'
+                  sx={{
+                    color: '#6B7280',
+                    fontSize: 12,
+                    display: 'block',
+                    mb: 1,
+                  }}
                 >
                   {note.date}
                 </Typography>
@@ -293,7 +307,7 @@ const NotesAndTasksPanel: React.FC<NotesAndTasksPanelProps> = ({ projectId }) =>
               flexDirection: 'column',
             }}
           >
-            {tasks.map((task) => {
+            {tasks.map(task => {
               const statusColors = getStatusColor(task.status);
               return (
                 <Box
@@ -320,7 +334,14 @@ const NotesAndTasksPanel: React.FC<NotesAndTasksPanelProps> = ({ projectId }) =>
                     >
                       {task.title}
                     </Typography>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
+                    <Box
+                      sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 1.5,
+                        flexWrap: 'wrap',
+                      }}
+                    >
                       <Chip
                         label={task.status}
                         sx={{
@@ -352,7 +373,7 @@ const NotesAndTasksPanel: React.FC<NotesAndTasksPanelProps> = ({ projectId }) =>
                     </Box>
                   </Box>
                   <IconButton
-                    size="small"
+                    size='small'
                     sx={{
                       color: '#6B7280',
                       flexShrink: 0,
@@ -365,7 +386,7 @@ const NotesAndTasksPanel: React.FC<NotesAndTasksPanelProps> = ({ projectId }) =>
             })}
             <Box sx={{ p: 2, borderTop: '1px solid #E5E7EB' }}>
               <Button
-                variant="outlined"
+                variant='outlined'
                 startIcon={<AddIcon sx={{ fontSize: 16 }} />}
                 onClick={() => setOpenTaskModal(true)}
                 fullWidth
@@ -402,4 +423,3 @@ const NotesAndTasksPanel: React.FC<NotesAndTasksPanelProps> = ({ projectId }) =>
 };
 
 export default NotesAndTasksPanel;
-

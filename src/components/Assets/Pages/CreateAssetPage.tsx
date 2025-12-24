@@ -6,7 +6,9 @@ import Swal from 'sweetalert2';
 
 import { assetFormSchema } from '../../../components/Schema/assetFormSchema';
 import { createAsset } from '../../../services/assetService';
-import AssetDetailsForm, { AssetDetailsFormState } from '../formSections/AssetDetailsForm';
+import AssetDetailsForm, {
+  AssetDetailsFormState,
+} from '../formSections/AssetDetailsForm';
 
 const INITIAL_FORM_STATE: AssetDetailsFormState = {
   assetName: '',
@@ -27,7 +29,8 @@ const INITIAL_FORM_STATE: AssetDetailsFormState = {
 
 const CreateAssetPage: React.FC = React.memo(() => {
   const navigate = useNavigate();
-  const [formData, setFormData] = useState<AssetDetailsFormState>(INITIAL_FORM_STATE);
+  const [formData, setFormData] =
+    useState<AssetDetailsFormState>(INITIAL_FORM_STATE);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Note: No API calls on component mount - create API is only called when user clicks "Save Asset"
@@ -66,13 +69,13 @@ const CreateAssetPage: React.FC = React.memo(() => {
     if (!validationResult.success) {
       // Collect all validation errors
       const fieldErrors: Record<string, string> = {};
-      validationResult.error.issues.forEach((issue) => {
+      validationResult.error.issues.forEach(issue => {
         const field = issue.path[0] as string;
         if (field && !fieldErrors[field]) {
           fieldErrors[field] = issue.message;
         }
       });
-      
+
       // Pass errors to form component to display below each field
       // The form component will handle displaying errors via the errors state
       // For now, show a general error message
@@ -80,10 +83,11 @@ const CreateAssetPage: React.FC = React.memo(() => {
       await Swal.fire({
         icon: 'error',
         title: 'Validation Error',
-        text: firstError?.message || 'Please fill all required fields correctly.',
+        text:
+          firstError?.message || 'Please fill all required fields correctly.',
         confirmButtonText: 'OK',
       });
-      
+
       // Trigger validation in form to show field-level errors
       // This will be handled by the form's validateField function when fields change
       return;
@@ -95,17 +99,17 @@ const CreateAssetPage: React.FC = React.memo(() => {
       // Prepare uploaded images from form state (images are already uploaded when selected)
       const uploadedImages: { documentUrl: string; metaData?: object }[] = [];
       const imagesWithErrors: string[] = [];
-      
+
       if (formData.images && formData.images.length > 0) {
         for (let i = 0; i < formData.images.length; i++) {
           const image = formData.images[i];
-          
+
           // Check if image has upload error
           if (image.uploadError) {
             imagesWithErrors.push(image.name);
             continue;
           }
-          
+
           // Use uploaded URL if available
           if (image.fileURL) {
             uploadedImages.push({
@@ -124,7 +128,7 @@ const CreateAssetPage: React.FC = React.memo(() => {
             imagesWithErrors.push(`${image.name} (not uploaded)`);
           }
         }
-        
+
         // Show warning if some images have errors or are still uploading
         if (imagesWithErrors.length > 0 && uploadedImages.length > 0) {
           await Swal.fire({
@@ -143,7 +147,7 @@ const CreateAssetPage: React.FC = React.memo(() => {
             confirmButtonText: 'Yes, continue',
             cancelButtonText: 'Cancel',
           });
-          
+
           if (!result.isConfirmed) {
             setIsSubmitting(false);
             return;
@@ -153,7 +157,7 @@ const CreateAssetPage: React.FC = React.memo(() => {
 
       // Get current logged-in user ID for assignedBy (the person creating the asset)
       const currentUserId = localStorage.getItem('userId') || '';
-      
+
       // Prepare API payload with all form data
       // Note: Backend expects:
       // - assignedTo: employee ID (from employee_informations)
@@ -182,7 +186,7 @@ const CreateAssetPage: React.FC = React.memo(() => {
       if (result.success) {
         // Clean up preview URLs
         formData.images.forEach(image => URL.revokeObjectURL(image.preview));
-        
+
         // Show success message briefly, then navigate automatically
         await Swal.fire({
           icon: 'success',
@@ -192,7 +196,7 @@ const CreateAssetPage: React.FC = React.memo(() => {
           timer: 2000,
           timerProgressBar: true,
         });
-        
+
         setFormData(INITIAL_FORM_STATE);
         // Navigate to assets list page automatically
         navigate('/assets');
@@ -200,12 +204,17 @@ const CreateAssetPage: React.FC = React.memo(() => {
         await Swal.fire({
           icon: 'error',
           title: 'Failed to create asset',
-          text: result.message || 'An error occurred while creating the asset. Please try again.',
+          text:
+            result.message ||
+            'An error occurred while creating the asset. Please try again.',
           confirmButtonText: 'OK',
         });
       }
     } catch (error: unknown) {
-      const errorMessage = error instanceof Error ? error.message : 'An unexpected error occurred. Please try again.';
+      const errorMessage =
+        error instanceof Error
+          ? error.message
+          : 'An unexpected error occurred. Please try again.';
       await Swal.fire({
         icon: 'error',
         title: 'Error',
@@ -245,7 +254,10 @@ const CreateAssetPage: React.FC = React.memo(() => {
           >
             <HomeIcon fontSize='small' />
           </Typography>
-          <Typography onClick={() => navigate('/assets')} sx={{ cursor: 'pointer', fontSize: 14 }}>
+          <Typography
+            onClick={() => navigate('/assets')}
+            sx={{ cursor: 'pointer', fontSize: 14 }}
+          >
             Assets
           </Typography>
           <Typography color='text.primary' sx={{ fontSize: 14 }}>
@@ -291,4 +303,3 @@ const CreateAssetPage: React.FC = React.memo(() => {
 CreateAssetPage.displayName = 'CreateAssetPage';
 
 export default CreateAssetPage;
-

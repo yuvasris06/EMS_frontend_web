@@ -17,7 +17,11 @@ export const MOCK_ASSETS: AssetRecord[] = [
     value: 215000,
     assetType: 'Owned',
     remarks: 'Within warranty',
-    images: ['/assets/workspace.jpg', '/assets/department.png', '/assets/designation.png'],
+    images: [
+      '/assets/workspace.jpg',
+      '/assets/department.png',
+      '/assets/designation.png',
+    ],
     assignedEmail: 'priya.singh@company.com',
     employeeCode: 'EMP1001',
     joiningDate: '2024-01-07',
@@ -254,4 +258,3 @@ export const MOCK_ASSETS: AssetRecord[] = [
     joiningDate: '2022-07-26',
   },
 ];
-

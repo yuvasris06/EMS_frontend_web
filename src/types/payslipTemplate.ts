@@ -60,4 +60,3 @@ export const DEFAULT_PAYSLIP_TEMPLATES: PayslipTemplate[] = [
     accentColor: '#9CA3AF',
   },
 ];
-

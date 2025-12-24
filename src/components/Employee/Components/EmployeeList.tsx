@@ -6,7 +6,10 @@ import BooleanBadge from '../../Common/BooleanBadge';
 import StatusBadge from '../../Common/StatusBadge';
 import CommonTable, { Column } from '../../Common/Table';
 import Swal, { SweetAlertResult } from 'sweetalert2';
-import { fetchEmployees, deleteEmployee } from '../../../services/employeeService';
+import {
+  fetchEmployees,
+  deleteEmployee,
+} from '../../../services/employeeService';
 import { useEmployeeFilterStore } from '../../../store/useEmployeeFilterStore';
 import { useRoleStore } from '../../../store/useRoleStore';
 import { useWorkspaceMasterStore } from '../../../store/useWorkspaceMasterStore';
@@ -38,7 +41,14 @@ const EmployeeList = () => {
   const rowsPerPage = 10;
   const lastRequestKeyRef = useRef<string>('');
   // Keep list lightweight; no per-row detail calls
-  const { departments: fDepartments, designations: fDesignations, roles: fRoles, search: fSearch, sort: fSort, refreshKey } = useEmployeeFilterStore();
+  const {
+    departments: fDepartments,
+    designations: fDesignations,
+    roles: fRoles,
+    search: fSearch,
+    sort: fSort,
+    refreshKey,
+  } = useEmployeeFilterStore();
   const workspaceDepartments = useWorkspaceMasterStore(s => s.departments);
   const workspaceDesignations = useWorkspaceMasterStore(s => s.designations);
   const roleStore = useRoleStore();
@@ -46,65 +56,62 @@ const EmployeeList = () => {
   const handleChangePage = (_event: unknown, newPage: number) => {
     setPage(newPage);
   };
- 
-const handleDelete = (id: string) => {
-  if (!id) return;
-  Swal.fire({
-    title: 'Are you sure?',
-    text: 'This employee will be soft deleted (not permanently removed).',
-    icon: 'warning',
-    showCancelButton: true,
-    confirmButtonText: 'Delete',
-    cancelButtonText: 'Cancel',
-    customClass: {
-      popup: 'custom-swal-popup',
-      title: 'custom-swal-title',
-      htmlContainer: 'custom-swal-text',
-      confirmButton: 'custom-swal-confirm',
-      cancelButton: 'custom-swal-cancel',
-    },
-    buttonsStyling: false,
-  }).then(async (result: SweetAlertResult) => {
-    if (!result.isConfirmed) return;
-    const ok = await deleteEmployee(id);
-    if (ok) {
-      setEmployees((prev: Employee[]) =>
-        prev.filter((emp: Employee) => emp.id !== id)
-      );
-      Swal.fire({
-        icon: 'success',
-        title: 'Deleted!',
-        text: 'Employee soft deleted successfully.',
-        timer: 1500,
-        showConfirmButton: false,
-        customClass: {
-          popup: 'custom-swal-popup',
-          title: 'custom-swal-title',
-          htmlContainer: 'custom-swal-text',
-        },
-      });
-    } else {
-      Swal.fire({
-        icon: 'error',
-        title: 'Delete failed',
-        text: 'Could not delete the employee. Please try again.',
-        confirmButtonText: 'OK',
-        customClass: {
-          popup: 'custom-swal-popup',
-          title: 'custom-swal-title',
-          htmlContainer: 'custom-swal-text',
-          confirmButton: 'custom-swal-confirm',
-        },
-        buttonsStyling: false,
-      });
-    }
-  });
-};
 
+  const handleDelete = (id: string) => {
+    if (!id) return;
+    Swal.fire({
+      title: 'Are you sure?',
+      text: 'This employee will be soft deleted (not permanently removed).',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Delete',
+      cancelButtonText: 'Cancel',
+      customClass: {
+        popup: 'custom-swal-popup',
+        title: 'custom-swal-title',
+        htmlContainer: 'custom-swal-text',
+        confirmButton: 'custom-swal-confirm',
+        cancelButton: 'custom-swal-cancel',
+      },
+      buttonsStyling: false,
+    }).then(async (result: SweetAlertResult) => {
+      if (!result.isConfirmed) return;
+      const ok = await deleteEmployee(id);
+      if (ok) {
+        setEmployees((prev: Employee[]) =>
+          prev.filter((emp: Employee) => emp.id !== id)
+        );
+        Swal.fire({
+          icon: 'success',
+          title: 'Deleted!',
+          text: 'Employee soft deleted successfully.',
+          timer: 1500,
+          showConfirmButton: false,
+          customClass: {
+            popup: 'custom-swal-popup',
+            title: 'custom-swal-title',
+            htmlContainer: 'custom-swal-text',
+          },
+        });
+      } else {
+        Swal.fire({
+          icon: 'error',
+          title: 'Delete failed',
+          text: 'Could not delete the employee. Please try again.',
+          confirmButtonText: 'OK',
+          customClass: {
+            popup: 'custom-swal-popup',
+            title: 'custom-swal-title',
+            htmlContainer: 'custom-swal-text',
+            confirmButton: 'custom-swal-confirm',
+          },
+          buttonsStyling: false,
+        });
+      }
+    });
+  };
 
-   const activeEmployees = employees.filter((emp) => !emp.isDeleted);
-
-
+  const activeEmployees = employees.filter(emp => !emp.isDeleted);
 
   const paginatedData = useMemo(() => activeEmployees, [activeEmployees]);
 
@@ -120,45 +127,52 @@ const handleDelete = (id: string) => {
         // helper to map rows
         const mapRows = (list: any[], baseIndex = 0): Employee[] =>
           (list as any[]).map((e: any, idx: number) => {
-          const recordId = e.id || e.employeeId || null;
-          const departmentName =
-            (e?.department && typeof e.department === 'object'
-              ? e.department?.name
-              : e?.department) ||
-            e?.work?.department ||
-            '—';
-          const designationName =
-            (e?.designation && typeof e.designation === 'object'
-              ? e.designation?.name
-              : e?.designation) || '—';
-          return {
-            id: recordId || e.employee_code || e.employeeCode || `EMP-${page}-${baseIndex + idx}`,
-            recordId: recordId || undefined,
-            // Try multiple common keys for employee code/id for robust search/display
-            displayId:
-              e.employee_code ||
-              e.employeeCode ||
-              '—',
-            name: e.name || e.fullName || e.personal?.fullName || '—',
-            department: departmentName,
-            email:
-              e.email ||
-              e.workEmail ||
-              e.work?.workMail ||
-              e.personal?.email ||
-              '—',
-            phone: e.mobile_number || e.phone || e.mobile || e.personal?.mobile || '—',
-            joiningDate: e.joiningDate || e.work?.joiningDate || e.createdAt || '—',
-            status:
-              e.is_active === false || e.status === 'Inactive'
-                ? 'Inactive'
-                : 'Active',
-            isSuspended: Boolean(e.isSuspended || e.suspended || false),
-            deptId: e?.department?.id ?? null,
-            desigId: e?.designation?.id ?? null,
-            roleId: e?.role?.id ?? e?.work?.role?.id ?? null,
-          };
-        });
+            const recordId = e.id || e.employeeId || null;
+            const departmentName =
+              (e?.department && typeof e.department === 'object'
+                ? e.department?.name
+                : e?.department) ||
+              e?.work?.department ||
+              '—';
+            const designationName =
+              (e?.designation && typeof e.designation === 'object'
+                ? e.designation?.name
+                : e?.designation) || '—';
+            return {
+              id:
+                recordId ||
+                e.employee_code ||
+                e.employeeCode ||
+                `EMP-${page}-${baseIndex + idx}`,
+              recordId: recordId || undefined,
+              // Try multiple common keys for employee code/id for robust search/display
+              displayId: e.employee_code || e.employeeCode || '—',
+              name: e.name || e.fullName || e.personal?.fullName || '—',
+              department: departmentName,
+              email:
+                e.email ||
+                e.workEmail ||
+                e.work?.workMail ||
+                e.personal?.email ||
+                '—',
+              phone:
+                e.mobile_number ||
+                e.phone ||
+                e.mobile ||
+                e.personal?.mobile ||
+                '—',
+              joiningDate:
+                e.joiningDate || e.work?.joiningDate || e.createdAt || '—',
+              status:
+                e.is_active === false || e.status === 'Inactive'
+                  ? 'Inactive'
+                  : 'Active',
+              isSuspended: Boolean(e.isSuspended || e.suspended || false),
+              deptId: e?.department?.id ?? null,
+              desigId: e?.designation?.id ?? null,
+              roleId: e?.role?.id ?? e?.work?.role?.id ?? null,
+            };
+          });
         const data = await fetchEmployees(page + 1, rowsPerPage, {
           departments: fDepartments,
           designations: fDesignations,
@@ -216,23 +230,28 @@ const handleDelete = (id: string) => {
       fRoles.includes(Number(row.roleId));
     return depOk && desigOk && roleOk;
   };
-  let filteredRows = hasAnyFilter ? paginatedData.filter(matchesFilters) : paginatedData;
+  let filteredRows = hasAnyFilter
+    ? paginatedData.filter(matchesFilters)
+    : paginatedData;
   // Client-side search across name and email only (employee code excluded)
   if (fSearch && fSearch.trim().length > 0) {
     const q = fSearch.trim().toLowerCase();
     filteredRows = filteredRows.filter(r => {
       const nameMatch = (r.name || '').toLowerCase().includes(q);
       const emailMatch = (r.email || '').toLowerCase().includes(q);
-      const codeMatch = (r.displayId || '').toString().toLowerCase().includes(q);
+      const codeMatch = (r.displayId || '')
+        .toString()
+        .toLowerCase()
+        .includes(q);
       return nameMatch || emailMatch || codeMatch;
     });
   }
   // Client-side sort by name if requested
   if (fSort && (fSort === 'asc' || fSort === 'desc')) {
     const dir = fSort === 'asc' ? 1 : -1;
-    filteredRows = filteredRows.slice().sort((a, b) =>
-      (a.name || '').localeCompare(b.name || '') * dir
-    );
+    filteredRows = filteredRows
+      .slice()
+      .sort((a, b) => (a.name || '').localeCompare(b.name || '') * dir);
   }
   const hasClientSideTransforms = hasAnyFilter || !!fSearch || !!fSort;
 
@@ -290,8 +309,8 @@ const handleDelete = (id: string) => {
             disabled={!row.recordId}
             onClick={() => row.recordId && handleDelete(row.recordId)}
           >
-  <DeleteIcon fontSize='small' />
-</IconButton>
+            <DeleteIcon fontSize='small' />
+          </IconButton>
         </Box>
       ),
     },
@@ -301,7 +320,8 @@ const handleDelete = (id: string) => {
     <Box sx={{ flex: 1, overflow: 'auto', padding: 0, margin: 0 }}>
       {loading && (
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2 }}>
-          <CircularProgress size={18} /> <Typography fontSize={13}>Loading employees…</Typography>
+          <CircularProgress size={18} />{' '}
+          <Typography fontSize={13}>Loading employees…</Typography>
         </Box>
       )}
       {error && (
@@ -312,30 +332,63 @@ const handleDelete = (id: string) => {
       {/* Selected filter chips and Clear All */}
       {hasAnyFilter && (
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
-          {Array.from(new Set(
-            (workspaceDepartments || [])
-              .filter(d => fDepartments.includes(Number(d.id)))
-              .map(d => d.name)
-          )).map((label, idx) => (
-            <Typography key={`dep-${idx}`} sx={{ fontSize: 12, bgcolor: '#F0F0FF', px: 1, py: 0.25, borderRadius: 1 }}>
+          {Array.from(
+            new Set(
+              (workspaceDepartments || [])
+                .filter(d => fDepartments.includes(Number(d.id)))
+                .map(d => d.name)
+            )
+          ).map((label, idx) => (
+            <Typography
+              key={`dep-${idx}`}
+              sx={{
+                fontSize: 12,
+                bgcolor: '#F0F0FF',
+                px: 1,
+                py: 0.25,
+                borderRadius: 1,
+              }}
+            >
               {label}
             </Typography>
           ))}
-          {Array.from(new Set(
-            (workspaceDesignations || [])
-              .filter(d => fDesignations.includes(Number(d.id)))
-              .map(d => d.name)
-          )).map((label, idx) => (
-            <Typography key={`desig-${idx}`} sx={{ fontSize: 12, bgcolor: '#F0F0FF', px: 1, py: 0.25, borderRadius: 1 }}>
+          {Array.from(
+            new Set(
+              (workspaceDesignations || [])
+                .filter(d => fDesignations.includes(Number(d.id)))
+                .map(d => d.name)
+            )
+          ).map((label, idx) => (
+            <Typography
+              key={`desig-${idx}`}
+              sx={{
+                fontSize: 12,
+                bgcolor: '#F0F0FF',
+                px: 1,
+                py: 0.25,
+                borderRadius: 1,
+              }}
+            >
               {label}
             </Typography>
           ))}
-          {Array.from(new Set(
-            (roleStore.roles || [])
-              .filter(r => fRoles.includes(Number(r.id)))
-              .map(r => r.name)
-          )).map((label, idx) => (
-            <Typography key={`role-${idx}`} sx={{ fontSize: 12, bgcolor: '#F0F0FF', px: 1, py: 0.25, borderRadius: 1 }}>
+          {Array.from(
+            new Set(
+              (roleStore.roles || [])
+                .filter(r => fRoles.includes(Number(r.id)))
+                .map(r => r.name)
+            )
+          ).map((label, idx) => (
+            <Typography
+              key={`role-${idx}`}
+              sx={{
+                fontSize: 12,
+                bgcolor: '#F0F0FF',
+                px: 1,
+                py: 0.25,
+                borderRadius: 1,
+              }}
+            >
               {label}
             </Typography>
           ))}

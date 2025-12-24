@@ -232,7 +232,8 @@ let mockUsers: User[] = [
 // =====================
 // Helper to simulate API delay
 // =====================
-const delay = (ms: number = 300) => new Promise(resolve => setTimeout(resolve, ms));
+const delay = (ms: number = 300) =>
+  new Promise(resolve => setTimeout(resolve, ms));
 
 // =====================
 // Mock API Functions
@@ -241,7 +242,11 @@ const delay = (ms: number = 300) => new Promise(resolve => setTimeout(resolve, m
 /**
  * GET /departments - Get all departments
  */
-export async function getDepartments(): Promise<{ success: boolean; data: Department[]; total: number }> {
+export async function getDepartments(): Promise<{
+  success: boolean;
+  data: Department[];
+  total: number;
+}> {
   await delay();
   console.log('🔵 Mock API: GET /departments');
   return {
@@ -255,14 +260,16 @@ export async function getDepartments(): Promise<{ success: boolean; data: Depart
  * GET /users - Get all users
  * @param unassignedOnly - If true, only return unassigned users
  */
-export async function getUsers(unassignedOnly: boolean = false): Promise<{ success: boolean; data: User[]; total: number }> {
+export async function getUsers(
+  unassignedOnly: boolean = false
+): Promise<{ success: boolean; data: User[]; total: number }> {
   await delay();
   console.log('🔵 Mock API: GET /users', { unassignedOnly });
-  
+
   const filteredUsers = unassignedOnly
-    ? mockUsers.filter((u) => !u.isAssignedToOrg)
+    ? mockUsers.filter(u => !u.isAssignedToOrg)
     : mockUsers;
-  
+
   return {
     success: true,
     data: [...filteredUsers],
@@ -273,12 +280,14 @@ export async function getUsers(unassignedOnly: boolean = false): Promise<{ succe
 /**
  * GET /users/:id - Get a specific user
  */
-export async function getUserById(id: string): Promise<{ success: boolean; data?: User; message?: string }> {
+export async function getUserById(
+  id: string
+): Promise<{ success: boolean; data?: User; message?: string }> {
   await delay();
   console.log('🔵 Mock API: GET /users/:id', id);
-  
-  const user = mockUsers.find((u) => u.id === id);
-  
+
+  const user = mockUsers.find(u => u.id === id);
+
   if (user) {
     return { success: true, data: user };
   }
@@ -296,7 +305,7 @@ export async function createDepartment(payload: {
 }): Promise<{ success: boolean; data?: Department; message: string }> {
   await delay();
   console.log('🔵 Mock API: POST /departments', payload);
-  
+
   const newDepartment: Department = {
     id: `dept-${Date.now()}`,
     name: payload.name,
@@ -306,24 +315,26 @@ export async function createDepartment(payload: {
     createdAt: new Date().toISOString(),
     isActive: true,
   };
-  
+
   mockDepartments.push(newDepartment);
-  
+
   // Update the department head's department
-  const headUser = mockUsers.find((u) => u.id === payload.departmentHeadId);
+  const headUser = mockUsers.find(u => u.id === payload.departmentHeadId);
   if (headUser) {
     headUser.departmentId = newDepartment.id;
     headUser.role = `${payload.name} Head`;
     headUser.isAssignedToOrg = true;
     // Set manager to parent department head if specified
     if (payload.parentDepartmentId) {
-      const parentDept = mockDepartments.find((d) => d.id === payload.parentDepartmentId);
+      const parentDept = mockDepartments.find(
+        d => d.id === payload.parentDepartmentId
+      );
       if (parentDept) {
         headUser.managerId = parentDept.departmentHeadId;
       }
     }
   }
-  
+
   console.log('✅ Created department:', newDepartment);
   return {
     success: true,
@@ -342,19 +353,19 @@ export async function assignUserToOrg(payload: {
 }): Promise<{ success: boolean; data?: User; message: string }> {
   await delay();
   console.log('🔵 Mock API: POST /users', payload);
-  
+
   // Find the user
-  const user = mockUsers.find((u) => u.id === payload.userId);
-  
+  const user = mockUsers.find(u => u.id === payload.userId);
+
   if (!user) {
     return { success: false, message: 'User not found' };
   }
-  
+
   // Update user with manager and department
   user.managerId = payload.managerId;
   user.departmentId = payload.departmentId;
   user.isAssignedToOrg = true;
-  
+
   console.log('✅ Assigned user to org:', user);
   return {
     success: true,
@@ -366,31 +377,36 @@ export async function assignUserToOrg(payload: {
 /**
  * DELETE /departments/:id - Delete a department
  */
-export async function deleteDepartment(id: string): Promise<{ success: boolean; message: string }> {
+export async function deleteDepartment(
+  id: string
+): Promise<{ success: boolean; message: string }> {
   await delay();
   console.log('🔵 Mock API: DELETE /departments/:id', id);
-  
-  const index = mockDepartments.findIndex((d) => d.id === id);
-  
+
+  const index = mockDepartments.findIndex(d => d.id === id);
+
   if (index === -1) {
     return { success: false, message: 'Department not found' };
   }
-  
+
   mockDepartments.splice(index, 1);
-  
+
   return { success: true, message: 'Department deleted successfully' };
 }
 
 /**
  * GET /org-structure - Get complete org structure
  */
-export async function getOrgStructure(): Promise<{ success: boolean; data: { departments: Department[]; users: User[] } }> {
+export async function getOrgStructure(): Promise<{
+  success: boolean;
+  data: { departments: Department[]; users: User[] };
+}> {
   await delay();
   console.log('🔵 Mock API: GET /org-structure');
-  
+
   // Only return assigned users
-  const assignedUsers = mockUsers.filter((u) => u.isAssignedToOrg);
-  
+  const assignedUsers = mockUsers.filter(u => u.isAssignedToOrg);
+
   return {
     success: true,
     data: {
@@ -405,7 +421,7 @@ export async function getOrgStructure(): Promise<{ success: boolean; data: { dep
  */
 export function resetMockData(): void {
   console.log('🔄 Resetting mock data to initial state');
-  
+
   mockDepartments = [
     {
       id: 'dept-1',
@@ -480,7 +496,7 @@ export function resetMockData(): void {
       isActive: true,
     },
   ];
-  
+
   mockUsers = [
     {
       id: 'user-1',

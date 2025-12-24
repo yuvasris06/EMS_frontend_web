@@ -1,4 +1,11 @@
-import { Avatar, Box, Button, CircularProgress, TablePagination, Typography } from '@mui/material';
+import {
+  Avatar,
+  Box,
+  Button,
+  CircularProgress,
+  TablePagination,
+  Typography,
+} from '@mui/material';
 import React, { useEffect, useMemo, useState } from 'react';
 
 import CommonTable, { Column } from '../../Common/Table';
@@ -202,8 +209,7 @@ const RequestList: React.FC<Props> = ({
       const matchesStatus =
         statusFilter === 'All' || row.statusLabel === statusFilter;
 
-      const matchesType =
-        typeFilter === 'All' || row.type === typeFilter;
+      const matchesType = typeFilter === 'All' || row.type === typeFilter;
 
       return matchesSearch && matchesStatus && matchesType;
     });
@@ -213,9 +219,9 @@ const RequestList: React.FC<Props> = ({
     () =>
       filteredRows.slice(
         page * ROWS_PER_PAGE,
-        page * ROWS_PER_PAGE + ROWS_PER_PAGE,
+        page * ROWS_PER_PAGE + ROWS_PER_PAGE
       ),
-    [filteredRows, page],
+    [filteredRows, page]
   );
 
   const handleChangePage = (_event: unknown, newPage: number) => {
@@ -300,8 +306,8 @@ const RequestList: React.FC<Props> = ({
       accessor: 'id',
       render: (_val, row) => (
         <Button
-          variant="contained"
-          size="small"
+          variant='contained'
+          size='small'
           onClick={event => {
             event.stopPropagation();
             setActiveRow(row);
@@ -331,7 +337,7 @@ const RequestList: React.FC<Props> = ({
           </Box>
         )}
         {error && (
-          <Typography color="error" sx={{ mb: 2 }} fontSize={13}>
+          <Typography color='error' sx={{ mb: 2 }} fontSize={13}>
             {error}
           </Typography>
         )}
@@ -351,7 +357,7 @@ const RequestList: React.FC<Props> = ({
         />
 
         <TablePagination
-          component="div"
+          component='div'
           count={total}
           page={page}
           onPageChange={handleChangePage}
@@ -367,11 +373,11 @@ const RequestList: React.FC<Props> = ({
         onStatusChange={(id, status) => {
           setRows(prev =>
             prev.map(row =>
-              row.id === id ? { ...row, statusLabel: status } : row,
-            ),
+              row.id === id ? { ...row, statusLabel: status } : row
+            )
           );
           setActiveRow(prev =>
-            prev && prev.id === id ? { ...prev, statusLabel: status } : prev,
+            prev && prev.id === id ? { ...prev, statusLabel: status } : prev
           );
         }}
       />
@@ -380,5 +386,3 @@ const RequestList: React.FC<Props> = ({
 };
 
 export default RequestList;
-
-

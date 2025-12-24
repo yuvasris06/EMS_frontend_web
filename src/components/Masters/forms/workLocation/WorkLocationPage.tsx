@@ -155,7 +155,9 @@ const WorkLocationPage: React.FC = () => {
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isViewOpen, setIsViewOpen] = useState(false);
-  const [activeRecord, setActiveRecord] = useState<WorkLocationRecord | null>(null);
+  const [activeRecord, setActiveRecord] = useState<WorkLocationRecord | null>(
+    null
+  );
 
   const filteredLocations = useMemo(() => {
     const normalized = searchTerm.trim().toLowerCase();
@@ -169,14 +171,14 @@ const WorkLocationPage: React.FC = () => {
             record.street,
           ]
             .filter(Boolean)
-            .some(value => value.toLowerCase().includes(normalized)),
+            .some(value => value.toLowerCase().includes(normalized))
         )
       : WORK_LOCATION_DATA;
 
     return [...base].sort((a, b) =>
       sortAsc
         ? a.locationName.localeCompare(b.locationName)
-        : b.locationName.localeCompare(a.locationName),
+        : b.locationName.localeCompare(a.locationName)
     );
   }, [searchTerm, sortAsc]);
 
@@ -185,9 +187,15 @@ const WorkLocationPage: React.FC = () => {
     return filteredLocations.slice(start, start + ROWS_PER_PAGE);
   }, [filteredLocations, page]);
 
-  const totalPages = Math.max(1, Math.ceil(TOTAL_WORK_LOCATION_RECORDS / ROWS_PER_PAGE));
+  const totalPages = Math.max(
+    1,
+    Math.ceil(TOTAL_WORK_LOCATION_RECORDS / ROWS_PER_PAGE)
+  );
 
-  const handlePageChange = (_event: React.ChangeEvent<unknown>, value: number) => {
+  const handlePageChange = (
+    _event: React.ChangeEvent<unknown>,
+    value: number
+  ) => {
     setPage(value);
   };
 
@@ -195,105 +203,108 @@ const WorkLocationPage: React.FC = () => {
     filteredLocations.length === 0 ? 0 : (page - 1) * ROWS_PER_PAGE + 1;
   const displayedTo = Math.min(page * ROWS_PER_PAGE, filteredLocations.length);
 
-  const columns = useMemo<Column<WorkLocationRecord>[]>(() => [
-    {
-      header: 'S.No',
-      accessor: 'id',
-      minWidth: 80,
-      render: (_value, _row, index) => (
-        <Typography fontWeight={400}>
-          {String((page - 1) * ROWS_PER_PAGE + index + 1).padStart(2, '0')}
-        </Typography>
-      ),
-    },
-    {
-      header: 'Location Name',
-      accessor: 'locationName',
-      minWidth: 200,
-      cellStyle: { fontWeight: 400, color: '#25224A' },
-    },
-    { header: 'Altitude', accessor: 'altitude', minWidth: 120 },
-    { header: 'Latitude', accessor: 'latitude', minWidth: 120 },
-    { header: 'Country', accessor: 'country', minWidth: 140 },
-    { header: 'State', accessor: 'state', minWidth: 150 },
-    { header: 'City', accessor: 'city', minWidth: 150 },
-    { header: 'Street', accessor: 'street', minWidth: 200 },
-    { header: 'Pincode', accessor: 'pincode', minWidth: 120 },
-    {
-      header: 'Status',
-      accessor: 'status',
-      minWidth: 120,
-      render: status => (
-        <Typography
-          sx={{
-            fontSize: 12,
-            fontWeight: 400,
-            color: status === 'Active' ? '#16A34A' : '#DC2626',
-          }}
-        >
-          {status}
-        </Typography>
-      ),
-    },
-    {
-      header: 'View',
-      accessor: 'id',
-      minWidth: 80,
-      render: (_value, row) => (
-        <IconButton
-          size="small"
-          sx={{ color: '#4B4B7C' }}
-          onClick={event => {
-            event.stopPropagation();
-            setActiveRecord(row);
-            setIsViewOpen(true);
-          }}
-        >
-          <VisibilityOutlinedIcon fontSize="small" />
-        </IconButton>
-      ),
-    },
-    {
-      header: 'Edit',
-      accessor: 'locationName',
-      minWidth: 80,
-      render: (_value, row) => (
-        <IconButton
-          size="small"
-          sx={{ color: '#4B4B7C' }}
-          onClick={event => {
-            event.stopPropagation();
-            setActiveRecord(row);
-            setIsEditOpen(true);
-          }}
-        >
-          <EditOutlinedIcon fontSize="small" />
-        </IconButton>
-      ),
-    },
-    {
-      header: 'Delete',
-      accessor: 'altitude',
-      minWidth: 80,
-      render: (_value, row) => (
-        <IconButton
-          size="small"
-          sx={{ color: '#DC2626' }}
-          onClick={event => {
-            event.stopPropagation();
-            console.info('Delete work location', row.id);
-          }}
-        >
-          <DeleteOutlineOutlinedIcon fontSize="small" />
-        </IconButton>
-      ),
-    },
-  ], [page]);
+  const columns = useMemo<Column<WorkLocationRecord>[]>(
+    () => [
+      {
+        header: 'S.No',
+        accessor: 'id',
+        minWidth: 80,
+        render: (_value, _row, index) => (
+          <Typography fontWeight={400}>
+            {String((page - 1) * ROWS_PER_PAGE + index + 1).padStart(2, '0')}
+          </Typography>
+        ),
+      },
+      {
+        header: 'Location Name',
+        accessor: 'locationName',
+        minWidth: 200,
+        cellStyle: { fontWeight: 400, color: '#25224A' },
+      },
+      { header: 'Altitude', accessor: 'altitude', minWidth: 120 },
+      { header: 'Latitude', accessor: 'latitude', minWidth: 120 },
+      { header: 'Country', accessor: 'country', minWidth: 140 },
+      { header: 'State', accessor: 'state', minWidth: 150 },
+      { header: 'City', accessor: 'city', minWidth: 150 },
+      { header: 'Street', accessor: 'street', minWidth: 200 },
+      { header: 'Pincode', accessor: 'pincode', minWidth: 120 },
+      {
+        header: 'Status',
+        accessor: 'status',
+        minWidth: 120,
+        render: status => (
+          <Typography
+            sx={{
+              fontSize: 12,
+              fontWeight: 400,
+              color: status === 'Active' ? '#16A34A' : '#DC2626',
+            }}
+          >
+            {status}
+          </Typography>
+        ),
+      },
+      {
+        header: 'View',
+        accessor: 'id',
+        minWidth: 80,
+        render: (_value, row) => (
+          <IconButton
+            size='small'
+            sx={{ color: '#4B4B7C' }}
+            onClick={event => {
+              event.stopPropagation();
+              setActiveRecord(row);
+              setIsViewOpen(true);
+            }}
+          >
+            <VisibilityOutlinedIcon fontSize='small' />
+          </IconButton>
+        ),
+      },
+      {
+        header: 'Edit',
+        accessor: 'locationName',
+        minWidth: 80,
+        render: (_value, row) => (
+          <IconButton
+            size='small'
+            sx={{ color: '#4B4B7C' }}
+            onClick={event => {
+              event.stopPropagation();
+              setActiveRecord(row);
+              setIsEditOpen(true);
+            }}
+          >
+            <EditOutlinedIcon fontSize='small' />
+          </IconButton>
+        ),
+      },
+      {
+        header: 'Delete',
+        accessor: 'altitude',
+        minWidth: 80,
+        render: (_value, row) => (
+          <IconButton
+            size='small'
+            sx={{ color: '#DC2626' }}
+            onClick={event => {
+              event.stopPropagation();
+              console.info('Delete work location', row.id);
+            }}
+          >
+            <DeleteOutlineOutlinedIcon fontSize='small' />
+          </IconButton>
+        ),
+      },
+    ],
+    [page]
+  );
 
   return (
     <>
       <MasterTableCard<WorkLocationRecord>
-        title="Work Location"
+        title='Work Location'
         columns={columns}
         data={paginatedData}
         searchTerm={searchTerm}
@@ -306,11 +317,14 @@ const WorkLocationPage: React.FC = () => {
         displayedFrom={displayedFrom}
         displayedTo={displayedTo}
         totalCount={TOTAL_WORK_LOCATION_RECORDS}
-        addLabel="Add Work Location"
+        addLabel='Add Work Location'
         onAddClick={() => setIsAddOpen(true)}
       />
 
-      <AddWorkLocationPage open={isAddOpen} onClose={() => setIsAddOpen(false)} />
+      <AddWorkLocationPage
+        open={isAddOpen}
+        onClose={() => setIsAddOpen(false)}
+      />
       <EditWorkLocationPage
         open={isEditOpen}
         onClose={() => setIsEditOpen(false)}

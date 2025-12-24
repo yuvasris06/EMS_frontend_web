@@ -48,7 +48,7 @@ const EditLoanPolicyPage: React.FC<Props> = ({ open, onClose, record }) => {
     <Dialog
       open={open}
       onClose={onClose}
-      maxWidth="xs"
+      maxWidth='xs'
       fullWidth
       PaperProps={{
         sx: {
@@ -74,8 +74,8 @@ const EditLoanPolicyPage: React.FC<Props> = ({ open, onClose, record }) => {
         }}
       >
         Edit Loan Policy
-        <IconButton onClick={onClose} size="small" sx={{ color: '#FFFFFF' }}>
-          <CloseRoundedIcon fontSize="small" />
+        <IconButton onClick={onClose} size='small' sx={{ color: '#FFFFFF' }}>
+          <CloseRoundedIcon fontSize='small' />
         </IconButton>
       </DialogTitle>
 
@@ -90,9 +90,9 @@ const EditLoanPolicyPage: React.FC<Props> = ({ open, onClose, record }) => {
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 2 }}>
           <TextField
             fullWidth
-            size="small"
-            label="Policy Name"
-            name="policyName"
+            size='small'
+            label='Policy Name'
+            name='policyName'
             value={formData.policyName}
             onChange={handleChange}
             InputLabelProps={{ sx: { fontSize: 12 } }}
@@ -101,9 +101,9 @@ const EditLoanPolicyPage: React.FC<Props> = ({ open, onClose, record }) => {
 
           <TextField
             fullWidth
-            size="small"
-            label="Description"
-            name="description"
+            size='small'
+            label='Description'
+            name='description'
             value={formData.description}
             onChange={handleChange}
             multiline
@@ -114,9 +114,9 @@ const EditLoanPolicyPage: React.FC<Props> = ({ open, onClose, record }) => {
 
           <TextField
             fullWidth
-            size="small"
-            label="Max Loan % (Net Salary)"
-            name="maxLoanPercent"
+            size='small'
+            label='Max Loan % (Net Salary)'
+            name='maxLoanPercent'
             value={formData.maxLoanPercent}
             onChange={handleChange}
             InputLabelProps={{ sx: { fontSize: 12 } }}
@@ -125,9 +125,9 @@ const EditLoanPolicyPage: React.FC<Props> = ({ open, onClose, record }) => {
 
           <TextField
             fullWidth
-            size="small"
-            label="Minimum Experience"
-            name="minExperience"
+            size='small'
+            label='Minimum Experience'
+            name='minExperience'
             value={formData.minExperience}
             onChange={handleChange}
             InputLabelProps={{ sx: { fontSize: 12 } }}
@@ -136,9 +136,9 @@ const EditLoanPolicyPage: React.FC<Props> = ({ open, onClose, record }) => {
 
           <TextField
             fullWidth
-            size="small"
-            label="Max Tenure"
-            name="maxTenure"
+            size='small'
+            label='Max Tenure'
+            name='maxTenure'
             value={formData.maxTenure}
             onChange={handleChange}
             InputLabelProps={{ sx: { fontSize: 12 } }}
@@ -160,7 +160,7 @@ const EditLoanPolicyPage: React.FC<Props> = ({ open, onClose, record }) => {
         }}
       >
         <Button
-          variant="outlined"
+          variant='outlined'
           onClick={onClose}
           sx={{
             textTransform: 'none',
@@ -173,7 +173,7 @@ const EditLoanPolicyPage: React.FC<Props> = ({ open, onClose, record }) => {
           Cancel
         </Button>
         <Button
-          variant="contained"
+          variant='contained'
           onClick={onClose}
           sx={{
             textTransform: 'none',
@@ -194,5 +194,3 @@ const EditLoanPolicyPage: React.FC<Props> = ({ open, onClose, record }) => {
 };
 
 export default EditLoanPolicyPage;
-
-

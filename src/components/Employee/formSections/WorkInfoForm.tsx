@@ -107,7 +107,7 @@ const WorkInfoForm: React.FC<WorkInfoFormProps> = ({
       label={label}
       fullWidth
       type={type}
-      value={mode === 'view' && !values[field] ? '—' : (values[field] || '')}
+      value={mode === 'view' && !values[field] ? '—' : values[field] || ''}
       onChange={handleChange(field)}
       error={!!errors[field]}
       helperText={errors[field]}

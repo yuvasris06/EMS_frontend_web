@@ -47,7 +47,7 @@ const AddContractPage: React.FC<Props> = ({ open, onClose }) => {
     <Dialog
       open={open}
       onClose={onClose}
-      maxWidth="xs"
+      maxWidth='xs'
       fullWidth
       PaperProps={{
         sx: {
@@ -73,8 +73,8 @@ const AddContractPage: React.FC<Props> = ({ open, onClose }) => {
         }}
       >
         Add Contract
-        <IconButton onClick={onClose} size="small" sx={{ color: '#FFFFFF' }}>
-          <CloseRoundedIcon fontSize="small" />
+        <IconButton onClick={onClose} size='small' sx={{ color: '#FFFFFF' }}>
+          <CloseRoundedIcon fontSize='small' />
         </IconButton>
       </DialogTitle>
 
@@ -89,10 +89,10 @@ const AddContractPage: React.FC<Props> = ({ open, onClose }) => {
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 2 }}>
           <TextField
             fullWidth
-            size="small"
-            label="Title"
-            placeholder="Fixed-term Contract"
-            name="title"
+            size='small'
+            label='Title'
+            placeholder='Fixed-term Contract'
+            name='title'
             value={formData.title}
             onChange={handleChange}
             InputLabelProps={{ sx: { fontSize: 12 } }}
@@ -101,10 +101,10 @@ const AddContractPage: React.FC<Props> = ({ open, onClose }) => {
 
           <TextField
             fullWidth
-            size="small"
-            label="Description"
-            placeholder="Contract for a specific duration, usually for project-based or seasonal roles."
-            name="description"
+            size='small'
+            label='Description'
+            placeholder='Contract for a specific duration, usually for project-based or seasonal roles.'
+            name='description'
             value={formData.description}
             onChange={handleChange}
             multiline
@@ -122,10 +122,10 @@ const AddContractPage: React.FC<Props> = ({ open, onClose }) => {
             }}
           >
             <Button
-              variant="outlined"
-              component="label"
-              size="small"
-              startIcon={<UploadFileOutlinedIcon fontSize="small" />}
+              variant='outlined'
+              component='label'
+              size='small'
+              startIcon={<UploadFileOutlinedIcon fontSize='small' />}
               sx={{
                 textTransform: 'none',
                 borderRadius: 1.5,
@@ -133,11 +133,11 @@ const AddContractPage: React.FC<Props> = ({ open, onClose }) => {
               }}
             >
               {formData.documentName || 'Upload Document (optional)'}
-              <input type="file" hidden onChange={handleFileChange} />
+              <input type='file' hidden onChange={handleFileChange} />
             </Button>
 
             <Typography
-              variant="body2"
+              variant='body2'
               sx={{
                 fontSize: 12,
                 color: '#6B7280',
@@ -160,7 +160,7 @@ const AddContractPage: React.FC<Props> = ({ open, onClose }) => {
         }}
       >
         <Button
-          variant="contained"
+          variant='contained'
           fullWidth
           onClick={handleSave}
           sx={{

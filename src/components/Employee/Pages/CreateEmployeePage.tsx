@@ -99,7 +99,9 @@ const CreateEmployeePage = () => {
   const updatePersonal = useEmployeeCreateStore(state => state.updatePersonal);
   const updateWork = useEmployeeCreateStore(state => state.updateWork);
   const updateSalary = useEmployeeCreateStore(state => state.updateSalary);
-  const updateDocuments = useEmployeeCreateStore(state => state.updateDocuments);
+  const updateDocuments = useEmployeeCreateStore(
+    state => state.updateDocuments
+  );
   const updatePassword = useEmployeeCreateStore(state => state.updatePassword);
 
   const INITIAL_FORM_STATE: FormDataType = {
@@ -184,73 +186,110 @@ const CreateEmployeePage = () => {
           setLoadingEmployee(true);
           const data = await getEmployeeById(id);
           // Normalize possible backend shapes:
-          const hasNewShape = !!(data.workInfo || data.addressInfo || data.bankDetails || data.salaryInfo);
+          const hasNewShape = !!(
+            data.workInfo ||
+            data.addressInfo ||
+            data.bankDetails ||
+            data.salaryInfo
+          );
 
-          const personalSrc: any = hasNewShape ? {
-            employeeId: data.employeeCode || data.id,
-            fullName: data.name,
-            name: data.name,
-            email: data.email || data.workInfo?.workEmail || '',
-            gender: typeof data.gender === 'object'
-              ? (mode === 'view'
-                  ? (data.gender?.name || '')
-                  : (data.gender?.id != null ? String(data.gender.id) : ''))
-              : (data.gender != null ? String(data.gender) : ''),
-            dob: data.dateOfBirth || data.dob || '',
-            nationality: data.nationality || '',
-            bloodGroup: data.bloodGroup || '',
-            maritalStatus: data.maritalStatus || '',
-            religion: data.religion || '',
-            mobile: data.mobileNumber || data.mobile || '',
-            emergency: data.emergencyNumber || data.emergency || '',
-            permanentAddress: data.addressInfo?.permanent_address || '',
-            currentAddress: data.addressInfo?.current_address || '',
-            pincode: data.addressInfo?.pincode ? String(data.addressInfo.pincode) : '',
-            bankName: data.bankDetails?.bank_name || '',
-            branchName: data.bankDetails?.branch_name || '',
-            accountNo: data.bankDetails?.account_no || '',
-            ifsc: data.bankDetails?.ifsc_code || '',
-            profilePic: data.profilePic || data.profile_pic || '',
-          } : (data.personal ?? data);
-
-          const workSrc: any = hasNewShape ? {
-            department: data.workInfo?.department?.id ? String(data.workInfo.department.id) : (data.workInfo?.department || ''),
-            designation: data.workInfo?.designation?.id ? String(data.workInfo.designation.id) : (data.workInfo?.designation || ''),
-            role: data.workInfo?.role?.id ? String(data.workInfo.role.id) : (data.workInfo?.role || ''),
-            workLocation: (() => {
-              // Primary sources from backend
-              const fromApi = data.workInfo?.work_location || data.workInfo?.workLocation || data.workInfo?.work_type || '';
-              if (fromApi) return fromApi;
-              // Fallback to local cache saved after create
-              try {
-                const cache = JSON.parse(localStorage.getItem('employeeWorkLocationCache') || '{}');
-                const cached = cache[data.id] || cache[data.employeeCode];
-                return cached || '';
-              } catch {
-                return '';
+          const personalSrc: any = hasNewShape
+            ? {
+                employeeId: data.employeeCode || data.id,
+                fullName: data.name,
+                name: data.name,
+                email: data.email || data.workInfo?.workEmail || '',
+                gender:
+                  typeof data.gender === 'object'
+                    ? mode === 'view'
+                      ? data.gender?.name || ''
+                      : data.gender?.id != null
+                        ? String(data.gender.id)
+                        : ''
+                    : data.gender != null
+                      ? String(data.gender)
+                      : '',
+                dob: data.dateOfBirth || data.dob || '',
+                nationality: data.nationality || '',
+                bloodGroup: data.bloodGroup || '',
+                maritalStatus: data.maritalStatus || '',
+                religion: data.religion || '',
+                mobile: data.mobileNumber || data.mobile || '',
+                emergency: data.emergencyNumber || data.emergency || '',
+                permanentAddress: data.addressInfo?.permanent_address || '',
+                currentAddress: data.addressInfo?.current_address || '',
+                pincode: data.addressInfo?.pincode
+                  ? String(data.addressInfo.pincode)
+                  : '',
+                bankName: data.bankDetails?.bank_name || '',
+                branchName: data.bankDetails?.branch_name || '',
+                accountNo: data.bankDetails?.account_no || '',
+                ifsc: data.bankDetails?.ifsc_code || '',
+                profilePic: data.profilePic || data.profile_pic || '',
               }
-            })(),
-            shift: data.workInfo?.shift?.id || data.workInfo?.shift || '',
-            joiningDate: data.workInfo?.joining_date || data.joiningDate || '',
-            workType: data.workInfo?.work_type || '',
-          } : (data.work ?? data);
+            : (data.personal ?? data);
 
-          const salarySrc: any = hasNewShape ? {
-            paymentCycle: data.salaryInfo?.payment_cycle || '',
-            basicSalary: data.salaryInfo?.basic_salary ? String(data.salaryInfo.basic_salary) : '',
-            probationStart: '',
-            probationEnd: data.salaryInfo?.probation_period || '',
-            hra: data.salaryInfo?.hra ? String(data.salaryInfo.hra) : '',
-            allowances: (data.allowances || []).map((a: any) => ({
-              name: a.allowance_name,
-              amount: String(a.allowance_amount ?? ''),
-              description: a.allowance_description ?? '',
-            })),
-          } : (data.salary ?? data);
+          const workSrc: any = hasNewShape
+            ? {
+                department: data.workInfo?.department?.id
+                  ? String(data.workInfo.department.id)
+                  : data.workInfo?.department || '',
+                designation: data.workInfo?.designation?.id
+                  ? String(data.workInfo.designation.id)
+                  : data.workInfo?.designation || '',
+                role: data.workInfo?.role?.id
+                  ? String(data.workInfo.role.id)
+                  : data.workInfo?.role || '',
+                workLocation: (() => {
+                  // Primary sources from backend
+                  const fromApi =
+                    data.workInfo?.work_location ||
+                    data.workInfo?.workLocation ||
+                    data.workInfo?.work_type ||
+                    '';
+                  if (fromApi) return fromApi;
+                  // Fallback to local cache saved after create
+                  try {
+                    const cache = JSON.parse(
+                      localStorage.getItem('employeeWorkLocationCache') || '{}'
+                    );
+                    const cached = cache[data.id] || cache[data.employeeCode];
+                    return cached || '';
+                  } catch {
+                    return '';
+                  }
+                })(),
+                shift: data.workInfo?.shift?.id || data.workInfo?.shift || '',
+                joiningDate:
+                  data.workInfo?.joining_date || data.joiningDate || '',
+                workType: data.workInfo?.work_type || '',
+              }
+            : (data.work ?? data);
+
+          const salarySrc: any = hasNewShape
+            ? {
+                paymentCycle: data.salaryInfo?.payment_cycle || '',
+                basicSalary: data.salaryInfo?.basic_salary
+                  ? String(data.salaryInfo.basic_salary)
+                  : '',
+                probationStart: '',
+                probationEnd: data.salaryInfo?.probation_period || '',
+                hra: data.salaryInfo?.hra ? String(data.salaryInfo.hra) : '',
+                allowances: (data.allowances || []).map((a: any) => ({
+                  name: a.allowance_name,
+                  amount: String(a.allowance_amount ?? ''),
+                  description: a.allowance_description ?? '',
+                })),
+              }
+            : (data.salary ?? data);
 
           const documentsSrc: any[] = hasNewShape
-            ? Array.isArray(data.documents) ? data.documents : []
-            : (Array.isArray(data.documents) ? data.documents : []);
+            ? Array.isArray(data.documents)
+              ? data.documents
+              : []
+            : Array.isArray(data.documents)
+              ? data.documents
+              : [];
 
           const normalizedDocuments: UploadedDoc[] = documentsSrc.map(
             (doc: any) => ({
@@ -262,16 +301,8 @@ const CreateEmployeePage = () => {
           setFormData({
             personal: {
               employeeId: personalSrc.employeeId || data.id || '',
-              name:
-                personalSrc.fullName ||
-                personalSrc.name ||
-                data.name ||
-                '',
-              email:
-                personalSrc.email ||
-                data.email ||
-                data.workEmail ||
-                '',
+              name: personalSrc.fullName || personalSrc.name || data.name || '',
+              email: personalSrc.email || data.email || data.workEmail || '',
               gender: personalSrc.gender || '',
               dob: personalSrc.dob || '',
               nationality: personalSrc.nationality || '',
@@ -310,12 +341,11 @@ const CreateEmployeePage = () => {
               probationStart: salarySrc.probationStart || '',
               probationEnd: salarySrc.probationEnd || '',
               hra: salarySrc.hra || '',
-              allowances:
-                salarySrc.allowances?.map((a: any) => ({
-                  name: a.name,
-                  amount: a.amount,
-                  description: a.description ?? '',
-                })) || [{ name: '', amount: '', description: '' }],
+              allowances: salarySrc.allowances?.map((a: any) => ({
+                name: a.name,
+                amount: a.amount,
+                description: a.description ?? '',
+              })) || [{ name: '', amount: '', description: '' }],
             },
             documents: normalizedDocuments,
             password: { password: '', confirmPassword: '' },
@@ -345,7 +375,8 @@ const CreateEmployeePage = () => {
         try {
           const parsed = JSON.parse(saved);
           const now = Date.now();
-          const savedAt = typeof parsed?.savedAt === 'number' ? parsed.savedAt : 0;
+          const savedAt =
+            typeof parsed?.savedAt === 'number' ? parsed.savedAt : 0;
           const maxAgeMs = 24 * 60 * 60 * 1000; // 24 hours
           if (savedAt && now - savedAt <= maxAgeMs && parsed?.data) {
             setFormData(parsed.data);
@@ -437,8 +468,14 @@ const CreateEmployeePage = () => {
         <Button
           variant='contained'
           size='small'
-          onClick={() => navigate(`/employees/create/${section}?mode=edit&id=${id}`)}
-          sx={{ textTransform: 'none', backgroundColor: '#1e1a55', '&:hover': { backgroundColor: '#14113d' } }}
+          onClick={() =>
+            navigate(`/employees/create/${section}?mode=edit&id=${id}`)
+          }
+          sx={{
+            textTransform: 'none',
+            backgroundColor: '#1e1a55',
+            '&:hover': { backgroundColor: '#14113d' },
+          }}
         >
           Edit
         </Button>
@@ -534,12 +571,27 @@ const CreateEmployeePage = () => {
                   if (isUpdating) return;
                   (async () => {
                     setIsUpdating(true);
-                    const res = await useEmployeeCreateStore.getState().updateEmployeeSectionAction(id, 'personal');
+                    const res = await useEmployeeCreateStore
+                      .getState()
+                      .updateEmployeeSectionAction(id, 'personal');
                     if (res.success) {
-                      Swal.fire({ icon: 'success', title: 'Updated', text: 'Personal info updated', timer: 1200, showConfirmButton: false });
-                      navigate(`/employees/create/personal?mode=view&id=${id}`, { replace: true });
+                      Swal.fire({
+                        icon: 'success',
+                        title: 'Updated',
+                        text: 'Personal info updated',
+                        timer: 1200,
+                        showConfirmButton: false,
+                      });
+                      navigate(
+                        `/employees/create/personal?mode=view&id=${id}`,
+                        { replace: true }
+                      );
                     } else {
-                      Swal.fire({ icon: 'error', title: 'Update failed', text: res.message || 'Try again' });
+                      Swal.fire({
+                        icon: 'error',
+                        title: 'Update failed',
+                        text: res.message || 'Try again',
+                      });
                     }
                     setIsUpdating(false);
                   })();
@@ -576,12 +628,26 @@ const CreateEmployeePage = () => {
                   if (isUpdating) return;
                   (async () => {
                     setIsUpdating(true);
-                    const res = await useEmployeeCreateStore.getState().updateEmployeeSectionAction(id, 'work');
+                    const res = await useEmployeeCreateStore
+                      .getState()
+                      .updateEmployeeSectionAction(id, 'work');
                     if (res.success) {
-                      Swal.fire({ icon: 'success', title: 'Updated', text: 'Work info updated', timer: 1200, showConfirmButton: false });
-                      navigate(`/employees/create/work?mode=view&id=${id}`, { replace: true });
+                      Swal.fire({
+                        icon: 'success',
+                        title: 'Updated',
+                        text: 'Work info updated',
+                        timer: 1200,
+                        showConfirmButton: false,
+                      });
+                      navigate(`/employees/create/work?mode=view&id=${id}`, {
+                        replace: true,
+                      });
                     } else {
-                      Swal.fire({ icon: 'error', title: 'Update failed', text: res.message || 'Try again' });
+                      Swal.fire({
+                        icon: 'error',
+                        title: 'Update failed',
+                        text: res.message || 'Try again',
+                      });
                     }
                     setIsUpdating(false);
                   })();
@@ -634,12 +700,26 @@ const CreateEmployeePage = () => {
                   if (isUpdating) return;
                   (async () => {
                     setIsUpdating(true);
-                    const res = await useEmployeeCreateStore.getState().updateEmployeeSectionAction(id, 'salary');
+                    const res = await useEmployeeCreateStore
+                      .getState()
+                      .updateEmployeeSectionAction(id, 'salary');
                     if (res.success) {
-                      Swal.fire({ icon: 'success', title: 'Updated', text: 'Salary details updated', timer: 1200, showConfirmButton: false });
-                      navigate(`/employees/create/salary?mode=view&id=${id}`, { replace: true });
+                      Swal.fire({
+                        icon: 'success',
+                        title: 'Updated',
+                        text: 'Salary details updated',
+                        timer: 1200,
+                        showConfirmButton: false,
+                      });
+                      navigate(`/employees/create/salary?mode=view&id=${id}`, {
+                        replace: true,
+                      });
                     } else {
-                      Swal.fire({ icon: 'error', title: 'Update failed', text: res.message || 'Try again' });
+                      Swal.fire({
+                        icon: 'error',
+                        title: 'Update failed',
+                        text: res.message || 'Try again',
+                      });
                     }
                     setIsUpdating(false);
                   })();
@@ -657,7 +737,9 @@ const CreateEmployeePage = () => {
               values={formData.documents}
               onChange={updatedDocs => {
                 setFormData(prev => ({ ...prev, documents: updatedDocs }));
-                updateDocuments(updatedDocs.map(d => ({ name: d.name, url: d.url })));
+                updateDocuments(
+                  updatedDocs.map(d => ({ name: d.name, url: d.url }))
+                );
               }}
               onBack={handleBack}
               onContinue={() => {
@@ -668,12 +750,27 @@ const CreateEmployeePage = () => {
                   if (isUpdating) return;
                   (async () => {
                     setIsUpdating(true);
-                    const res = await useEmployeeCreateStore.getState().updateEmployeeSectionAction(id, 'documents');
+                    const res = await useEmployeeCreateStore
+                      .getState()
+                      .updateEmployeeSectionAction(id, 'documents');
                     if (res.success) {
-                      Swal.fire({ icon: 'success', title: 'Updated', text: 'Documents updated', timer: 1200, showConfirmButton: false });
-                      navigate(`/employees/create/documents?mode=view&id=${id}`, { replace: true });
+                      Swal.fire({
+                        icon: 'success',
+                        title: 'Updated',
+                        text: 'Documents updated',
+                        timer: 1200,
+                        showConfirmButton: false,
+                      });
+                      navigate(
+                        `/employees/create/documents?mode=view&id=${id}`,
+                        { replace: true }
+                      );
                     } else {
-                      Swal.fire({ icon: 'error', title: 'Update failed', text: res.message || 'Try again' });
+                      Swal.fire({
+                        icon: 'error',
+                        title: 'Update failed',
+                        text: res.message || 'Try again',
+                      });
                     }
                     setIsUpdating(false);
                   })();
@@ -693,7 +790,10 @@ const CreateEmployeePage = () => {
               values={formData.password}
               onChange={values => {
                 setFormData(prev => ({ ...prev, password: values }));
-                updatePassword({ password: values.password, confirmPassword: values.confirmPassword });
+                updatePassword({
+                  password: values.password,
+                  confirmPassword: values.confirmPassword,
+                });
               }}
               onBack={handleBack}
               onContinue={async () => {
@@ -703,21 +803,44 @@ const CreateEmployeePage = () => {
                   if (!id) return;
                   if (isUpdating) return;
                   setIsUpdating(true);
-                  const res = await useEmployeeCreateStore.getState().updateEmployeeSectionAction(id, 'password');
+                  const res = await useEmployeeCreateStore
+                    .getState()
+                    .updateEmployeeSectionAction(id, 'password');
                   if (res.success) {
-                    Swal.fire({ icon: 'success', title: 'Updated', text: 'Password updated', timer: 1200, showConfirmButton: false });
-                    navigate(`/employees/create/password?mode=view&id=${id}`, { replace: true });
+                    Swal.fire({
+                      icon: 'success',
+                      title: 'Updated',
+                      text: 'Password updated',
+                      timer: 1200,
+                      showConfirmButton: false,
+                    });
+                    navigate(`/employees/create/password?mode=view&id=${id}`, {
+                      replace: true,
+                    });
                   } else {
-                    Swal.fire({ icon: 'error', title: 'Update failed', text: res.message || 'Try again' });
+                    Swal.fire({
+                      icon: 'error',
+                      title: 'Update failed',
+                      text: res.message || 'Try again',
+                    });
                   }
                   setIsUpdating(false);
                 } else {
-                  const sections: EmployeeStep[] = ['personal', 'work', 'salary', 'documents', 'password'];
-                  const allValid = sections.every(section => validateSection(section));
+                  const sections: EmployeeStep[] = [
+                    'personal',
+                    'work',
+                    'salary',
+                    'documents',
+                    'password',
+                  ];
+                  const allValid = sections.every(section =>
+                    validateSection(section)
+                  );
                   if (allValid && !isSubmitting) {
                     setIsSubmitting(true);
                     // Send complete form data to API
-                    const { success, message, employeeId } = await createEmployeeAction();
+                    const { success, message, employeeId } =
+                      await createEmployeeAction();
                     if (success) {
                       localStorage.removeItem(STORAGE_KEY);
                       Swal.fire({
@@ -741,7 +864,9 @@ const CreateEmployeePage = () => {
                       Swal.fire({
                         icon: 'error',
                         title: 'Creation Failed',
-                        text: message || 'Something went wrong while creating the employee.',
+                        text:
+                          message ||
+                          'Something went wrong while creating the employee.',
                         confirmButtonColor: '#E53935',
                       });
                     }

@@ -38,17 +38,24 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({
 }) => {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
-  const [errors, setErrors] = useState<Partial<Record<keyof typeof initialPersonalInfo, string>>>({});
+  const [errors, setErrors] = useState<
+    Partial<Record<keyof typeof initialPersonalInfo, string>>
+  >({});
 
   const { genders, fetchGenders, isLoading } = useGenderStore();
 
   // ---------- Field Validation ----------
   const personalSchema = employeeSchema.shape.personal;
 
-  const validateField = (field: keyof typeof initialPersonalInfo, value: string) => {
+  const validateField = (
+    field: keyof typeof initialPersonalInfo,
+    value: string
+  ) => {
     const result = personalSchema.safeParse({ ...values, [field]: value });
     if (!result.success) {
-      const err = result.error.issues.find((e: ZodIssue) => e.path[0] === field);
+      const err = result.error.issues.find(
+        (e: ZodIssue) => e.path[0] === field
+      );
       setErrors(prev => ({ ...prev, [field]: err?.message || '' }));
     } else {
       setErrors(prev => ({ ...prev, [field]: '' }));
@@ -56,11 +63,13 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({
   };
 
   // ---------- Handlers ----------
-  const handleChange = (field: keyof typeof initialPersonalInfo) => (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value;
-    onChange({ ...values, [field]: value });
-    validateField(field, value);
-  };
+  const handleChange =
+    (field: keyof typeof initialPersonalInfo) =>
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      const value = e.target.value;
+      onChange({ ...values, [field]: value });
+      validateField(field, value);
+    };
 
   const handleGenderChange = (e: SelectChangeEvent<string>) => {
     const value = e.target.value;
@@ -94,7 +103,9 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({
       setErrors({});
       onContinue();
     } else {
-      const fieldErrors: Partial<Record<keyof typeof initialPersonalInfo, string>> = {};
+      const fieldErrors: Partial<
+        Record<keyof typeof initialPersonalInfo, string>
+      > = {};
       result.error.issues.forEach(err => {
         const key = err.path[0] as keyof typeof initialPersonalInfo;
         fieldErrors[key] = err.message;
@@ -106,7 +117,11 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({
   const isFormValid = personalSchema.safeParse(values).success;
 
   // ---------- Render helpers ----------
-  const renderTextField = (field: keyof typeof initialPersonalInfo, label: string, type: string = 'text') => (
+  const renderTextField = (
+    field: keyof typeof initialPersonalInfo,
+    label: string,
+    type: string = 'text'
+  ) => (
     <TextField
       label={label}
       placeholder={`Enter ${label}`}
@@ -122,7 +137,11 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({
     />
   );
 
-  const renderSelectField = (field: keyof typeof initialPersonalInfo, label: string, options: string[]) => (
+  const renderSelectField = (
+    field: keyof typeof initialPersonalInfo,
+    label: string,
+    options: string[]
+  ) => (
     <TextField
       label={label}
       select
@@ -158,7 +177,9 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({
     }
     return (
       <FormControl fullWidth sx={fieldStyle}>
-        <InputLabel id='gender-label' sx={{ fontSize: '0.85rem', top: '-2px' }}>Gender</InputLabel>
+        <InputLabel id='gender-label' sx={{ fontSize: '0.85rem', top: '-2px' }}>
+          Gender
+        </InputLabel>
         <Select
           labelId='gender-label'
           value={values.gender || ''}
@@ -168,9 +189,15 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({
           sx={{
             height: 44,
             fontSize: '0.85rem',
-            '& .MuiSelect-select': { display: 'flex', alignItems: 'center', paddingX: 1.2 },
+            '& .MuiSelect-select': {
+              display: 'flex',
+              alignItems: 'center',
+              paddingX: 1.2,
+            },
             '& .MuiOutlinedInput-notchedOutline': { borderColor: '#e0e0e0' },
-            '&.Mui-focused .MuiOutlinedInput-notchedOutline': { borderColor: '#1e1a55' },
+            '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+              borderColor: '#1e1a55',
+            },
           }}
         >
           <MenuItem value=''>Select Gender</MenuItem>
@@ -180,21 +207,46 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({
             </MenuItem>
           ) : (
             genders.map(g => (
-              <MenuItem key={g.id} value={String(g.id)}>{g.name}</MenuItem>
+              <MenuItem key={g.id} value={String(g.id)}>
+                {g.name}
+              </MenuItem>
             ))
           )}
         </Select>
-        {errors.gender && <Typography variant='caption' color='error' sx={{ mt: 0.5 }}>{errors.gender}</Typography>}
+        {errors.gender && (
+          <Typography variant='caption' color='error' sx={{ mt: 0.5 }}>
+            {errors.gender}
+          </Typography>
+        )}
       </FormControl>
     );
   };
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', maxWidth: 1200, margin: '0 auto', paddingBottom: 2 }}>
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        maxWidth: 1200,
+        margin: '0 auto',
+        paddingBottom: 2,
+      }}
+    >
       {/* Profile Avatar */}
-      <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 3, mb: 4, flexWrap: isMobile ? 'wrap' : 'nowrap' }}>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'flex-start',
+          gap: 3,
+          mb: 4,
+          flexWrap: isMobile ? 'wrap' : 'nowrap',
+        }}
+      >
         <Box sx={{ width: 120, height: 120 }}>
-          <AvatarUploader onUpload={handleAvatarUpload} initialUrl={values.profilePic} />
+          <AvatarUploader
+            onUpload={handleAvatarUpload}
+            initialUrl={values.profilePic}
+          />
         </Box>
       </Box>
 
@@ -206,8 +258,17 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({
           {renderGenderField()}
           {renderTextField('dob', 'Date of Birth', 'date')}
           {renderSelectField('nationality', 'Nationality', ['Indian', 'Other'])}
-          {renderSelectField('bloodGroup', 'Blood Group', ['O+', 'A+', 'B+', 'AB+', 'O-'])}
-          {renderSelectField('maritalStatus', 'Marital Status', ['Single', 'Married'])}
+          {renderSelectField('bloodGroup', 'Blood Group', [
+            'O+',
+            'A+',
+            'B+',
+            'AB+',
+            'O-',
+          ])}
+          {renderSelectField('maritalStatus', 'Marital Status', [
+            'Single',
+            'Married',
+          ])}
           {renderTextField('religion', 'Religion')}
         </ResponsiveGrid>
       </Section>
@@ -235,7 +296,15 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({
       </Section>
 
       {/* Action Buttons */}
-      <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2, mt: 5, flexWrap: isMobile ? 'wrap' : 'nowrap' }}>
+      <Box
+        sx={{
+          display: 'flex',
+          justifyContent: 'flex-end',
+          gap: 2,
+          mt: 5,
+          flexWrap: isMobile ? 'wrap' : 'nowrap',
+        }}
+      >
         {mode !== 'view' && (
           <>
             <Button
@@ -275,19 +344,33 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({
 export default PersonalInfoForm;
 
 // ---------- Helper Components ----------
-const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
+const Section = ({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) => (
   <Box sx={{ mt: 4 }}>
-    <Typography variant='subtitle1' fontWeight={700} mb={2}>{title}</Typography>
+    <Typography variant='subtitle1' fontWeight={700} mb={2}>
+      {title}
+    </Typography>
     {children}
   </Box>
 );
 
 const ResponsiveGrid = ({ children }: { children: React.ReactNode }) => (
-  <Box sx={{
-    display: 'grid',
-    gap: 2.5,
-    gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' },
-  }}>
+  <Box
+    sx={{
+      display: 'grid',
+      gap: 2.5,
+      gridTemplateColumns: {
+        xs: '1fr',
+        sm: 'repeat(2, 1fr)',
+        md: 'repeat(3, 1fr)',
+      },
+    }}
+  >
     {children}
   </Box>
 );
@@ -295,9 +378,18 @@ const ResponsiveGrid = ({ children }: { children: React.ReactNode }) => (
 // ---------- Field Styles ----------
 const fieldStyle = {
   borderRadius: 1,
-  '& .MuiInputBase-root': { backgroundColor: '#f5f5f5', height: 44, paddingX: 1.2, fontSize: '0.85rem' },
+  '& .MuiInputBase-root': {
+    backgroundColor: '#f5f5f5',
+    height: 44,
+    paddingX: 1.2,
+    fontSize: '0.85rem',
+  },
   '& .MuiOutlinedInput-notchedOutline': { borderColor: '#e0e0e0' },
   '& .Mui-focused .MuiOutlinedInput-notchedOutline': { borderColor: '#1e1a55' },
   '& .MuiInputLabel-root': { fontSize: '0.85rem', color: '#7c7c7cff' },
-  '& .MuiFormHelperText-root': { fontSize: '0.75rem', color: '#d32f2f', marginTop: '4px' },
+  '& .MuiFormHelperText-root': {
+    fontSize: '0.75rem',
+    color: '#d32f2f',
+    marginTop: '4px',
+  },
 };

@@ -38,7 +38,7 @@ const EditWorkLocationPage: React.FC<Props> = ({ open, onClose }) => {
     <Dialog
       open={open}
       onClose={onClose}
-      maxWidth="sm"
+      maxWidth='sm'
       fullWidth
       PaperProps={{
         sx: {
@@ -64,8 +64,8 @@ const EditWorkLocationPage: React.FC<Props> = ({ open, onClose }) => {
         }}
       >
         Edit Work Location
-        <IconButton onClick={onClose} size="small" sx={{ color: '#FFFFFF' }}>
-          <CloseRoundedIcon fontSize="small" />
+        <IconButton onClick={onClose} size='small' sx={{ color: '#FFFFFF' }}>
+          <CloseRoundedIcon fontSize='small' />
         </IconButton>
       </DialogTitle>
 
@@ -80,10 +80,10 @@ const EditWorkLocationPage: React.FC<Props> = ({ open, onClose }) => {
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 2 }}>
           <TextField
             fullWidth
-            size="small"
-            label="Location Name"
-            placeholder="Adyar"
-            name="locationName"
+            size='small'
+            label='Location Name'
+            placeholder='Adyar'
+            name='locationName'
             value={formData.locationName}
             onChange={handleChange}
             InputLabelProps={{
@@ -103,10 +103,10 @@ const EditWorkLocationPage: React.FC<Props> = ({ open, onClose }) => {
           >
             <TextField
               fullWidth
-              size="small"
-              label="Altitude"
-              placeholder="12.9791"
-              name="altitude"
+              size='small'
+              label='Altitude'
+              placeholder='12.9791'
+              name='altitude'
               value={formData.altitude}
               onChange={handleChange}
               InputLabelProps={{
@@ -118,10 +118,10 @@ const EditWorkLocationPage: React.FC<Props> = ({ open, onClose }) => {
             />
             <TextField
               fullWidth
-              size="small"
-              label="Latitude"
-              placeholder="80.2180"
-              name="latitude"
+              size='small'
+              label='Latitude'
+              placeholder='80.2180'
+              name='latitude'
               value={formData.latitude}
               onChange={handleChange}
               InputLabelProps={{
@@ -157,9 +157,9 @@ const EditWorkLocationPage: React.FC<Props> = ({ open, onClose }) => {
               }}
             >
               <TextField
-                variant="outlined"
-                size="small"
-                placeholder="Search by location"
+                variant='outlined'
+                size='small'
+                placeholder='Search by location'
                 fullWidth
                 sx={{
                   backgroundColor: '#FFFFFF',
@@ -170,13 +170,16 @@ const EditWorkLocationPage: React.FC<Props> = ({ open, onClose }) => {
                 }}
                 InputProps={{
                   startAdornment: (
-                    <SearchIcon fontSize="small" sx={{ color: '#6B7280', mr: 1 }} />
+                    <SearchIcon
+                      fontSize='small'
+                      sx={{ color: '#6B7280', mr: 1 }}
+                    />
                   ),
                 }}
               />
               <Button
-                variant="outlined"
-                size="small"
+                variant='outlined'
+                size='small'
                 startIcon={<MyLocationIcon />}
                 sx={{
                   textTransform: 'none',
@@ -216,10 +219,10 @@ const EditWorkLocationPage: React.FC<Props> = ({ open, onClose }) => {
           >
             <TextField
               fullWidth
-              size="small"
-              label="Street Name"
+              size='small'
+              label='Street Name'
               placeholder='Kamaraj nagar'
-              name="street"
+              name='street'
               value={formData.street}
               onChange={handleChange}
               InputLabelProps={{
@@ -231,10 +234,10 @@ const EditWorkLocationPage: React.FC<Props> = ({ open, onClose }) => {
             />
             <TextField
               fullWidth
-              size="small"
-              label="Pincode"
-              placeholder="761003"
-              name="pincode"
+              size='small'
+              label='Pincode'
+              placeholder='761003'
+              name='pincode'
               value={formData.pincode}
               onChange={handleChange}
               InputLabelProps={{
@@ -249,10 +252,10 @@ const EditWorkLocationPage: React.FC<Props> = ({ open, onClose }) => {
           <TextField
             select
             fullWidth
-            size="small"
-            label="Select Country"
-            placeholder="India"
-            name="country"
+            size='small'
+            label='Select Country'
+            placeholder='India'
+            name='country'
             value={formData.country}
             onChange={handleChange}
             InputLabelProps={{
@@ -262,15 +265,15 @@ const EditWorkLocationPage: React.FC<Props> = ({ open, onClose }) => {
               '& .MuiInputBase-input': { fontSize: 12 },
             }}
           >
-            <MenuItem value="India">India</MenuItem>
+            <MenuItem value='India'>India</MenuItem>
           </TextField>
           <TextField
             select
             fullWidth
-            size="small"
-            label="Select State"
-            placeholder="Tamil Nadu"
-            name="state"
+            size='small'
+            label='Select State'
+            placeholder='Tamil Nadu'
+            name='state'
             value={formData.state}
             onChange={handleChange}
             InputLabelProps={{
@@ -280,15 +283,15 @@ const EditWorkLocationPage: React.FC<Props> = ({ open, onClose }) => {
               '& .MuiInputBase-input': { fontSize: 12 },
             }}
           >
-            <MenuItem value="Tamil Nadu">Tamil Nadu</MenuItem>
+            <MenuItem value='Tamil Nadu'>Tamil Nadu</MenuItem>
           </TextField>
           <TextField
             select
             fullWidth
-            size="small"
-            label="Select City"
-            placeholder="Chennai"
-            name="city"
+            size='small'
+            label='Select City'
+            placeholder='Chennai'
+            name='city'
             value={formData.city}
             onChange={handleChange}
             InputLabelProps={{
@@ -298,7 +301,7 @@ const EditWorkLocationPage: React.FC<Props> = ({ open, onClose }) => {
               '& .MuiInputBase-input': { fontSize: 12 },
             }}
           >
-            <MenuItem value="Chennai">Chennai</MenuItem>
+            <MenuItem value='Chennai'>Chennai</MenuItem>
           </TextField>
         </Box>
       </DialogContent>
@@ -313,7 +316,7 @@ const EditWorkLocationPage: React.FC<Props> = ({ open, onClose }) => {
         }}
       >
         <Button
-          variant="contained"
+          variant='contained'
           fullWidth
           onClick={onClose}
           sx={{
@@ -334,5 +337,3 @@ const EditWorkLocationPage: React.FC<Props> = ({ open, onClose }) => {
 };
 
 export default EditWorkLocationPage;
-
-

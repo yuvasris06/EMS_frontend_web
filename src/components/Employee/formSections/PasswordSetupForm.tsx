@@ -18,9 +18,7 @@ import { ZodIssue } from 'zod';
 import { toast } from 'react-toastify';
 
 import { passwordSchema } from '../../Schema/employeeFormSchema';
-import {
-  PasswordInfo,
-} from '../../Schema/employeeInitialStates';
+import { PasswordInfo } from '../../Schema/employeeInitialStates';
 
 interface PasswordSetupProps {
   values: PasswordInfo;
@@ -41,7 +39,9 @@ const PasswordSetup: React.FC<PasswordSetupProps> = ({
   const isTablet = useMediaQuery(theme.breakpoints.between('sm', 'md'));
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
-  const [passwordMode, setPasswordMode] = useState<'google' | 'manual'>('google');
+  const [passwordMode, setPasswordMode] = useState<'google' | 'manual'>(
+    'google'
+  );
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [showValidation, setShowValidation] = useState(false);
@@ -52,13 +52,18 @@ const PasswordSetup: React.FC<PasswordSetupProps> = ({
     upper: false,
     lower: false,
   });
-  const [errors, setErrors] = useState<{ password?: string; confirmPassword?: string }>({});
+  const [errors, setErrors] = useState<{
+    password?: string;
+    confirmPassword?: string;
+  }>({});
 
   // Strong password generator
   const generateStrongPassword = () => {
-    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@#$%&*!';
+    const chars =
+      'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@#$%&*!';
     let result = 'EMP@';
-    for (let i = 0; i < 8; i++) result += chars.charAt(Math.floor(Math.random() * chars.length));
+    for (let i = 0; i < 8; i++)
+      result += chars.charAt(Math.floor(Math.random() * chars.length));
     result += '#A!';
     return result;
   };
@@ -87,7 +92,10 @@ const PasswordSetup: React.FC<PasswordSetupProps> = ({
       setValidation(newValidation);
 
       if (values.confirmPassword && values.confirmPassword !== value) {
-        setErrors(prev => ({ ...prev, confirmPassword: "Passwords don't match" }));
+        setErrors(prev => ({
+          ...prev,
+          confirmPassword: "Passwords don't match",
+        }));
       } else {
         setErrors(prev => ({ ...prev, confirmPassword: undefined }));
       }
@@ -101,7 +109,10 @@ const PasswordSetup: React.FC<PasswordSetupProps> = ({
     onChange({ ...values, confirmPassword: value });
 
     if (values.password !== value) {
-      setErrors(prev => ({ ...prev, confirmPassword: "Passwords don't match" }));
+      setErrors(prev => ({
+        ...prev,
+        confirmPassword: "Passwords don't match",
+      }));
     } else {
       setErrors(prev => ({ ...prev, confirmPassword: undefined }));
     }
@@ -110,7 +121,13 @@ const PasswordSetup: React.FC<PasswordSetupProps> = ({
   const handleChooseOwn = () => {
     onChange({ password: '', confirmPassword: '' });
     setPasswordMode('manual');
-    setValidation({ length: false, number: false, special: false, upper: false, lower: false });
+    setValidation({
+      length: false,
+      number: false,
+      special: false,
+      upper: false,
+      lower: false,
+    });
     setShowValidation(false);
     setErrors({});
   };
@@ -125,7 +142,13 @@ const PasswordSetup: React.FC<PasswordSetupProps> = ({
   const handleResetPassword = () => {
     onChange({ password: '', confirmPassword: '' });
     setPasswordMode('manual');
-    setValidation({ length: false, number: false, special: false, upper: false, lower: false });
+    setValidation({
+      length: false,
+      number: false,
+      special: false,
+      upper: false,
+      lower: false,
+    });
     setShowValidation(false);
     setErrors({});
   };
@@ -140,7 +163,8 @@ const PasswordSetup: React.FC<PasswordSetupProps> = ({
       parsed.error.issues.forEach((issue: ZodIssue) => {
         const pathKey = String(issue.path[0] ?? '');
         if (pathKey === 'password') errMap.password = issue.message;
-        if (pathKey === 'confirmPassword') errMap.confirmPassword = issue.message;
+        if (pathKey === 'confirmPassword')
+          errMap.confirmPassword = issue.message;
         if (issue.message?.toLowerCase().includes("passwords don't match")) {
           errMap.confirmPassword = issue.message;
         }
@@ -178,7 +202,10 @@ const PasswordSetup: React.FC<PasswordSetupProps> = ({
         }}
       >
         <LockIcon sx={{ fontSize: isMobile ? 20 : 22 }} />
-        <Typography variant={isMobile ? 'subtitle2' : 'subtitle1'} sx={{ fontWeight: 600 }}>
+        <Typography
+          variant={isMobile ? 'subtitle2' : 'subtitle1'}
+          sx={{ fontWeight: 600 }}
+        >
           Create Password
         </Typography>
       </Box>
@@ -194,7 +221,15 @@ const PasswordSetup: React.FC<PasswordSetupProps> = ({
       >
         {/* CREATE PASSWORD FIELD */}
         <Box>
-          <Typography variant='subtitle2' sx={{ fontWeight: 600, mb: 0.8, color: '#1A165B', fontSize: isMobile ? 13.5 : 15 }}>
+          <Typography
+            variant='subtitle2'
+            sx={{
+              fontWeight: 600,
+              mb: 0.8,
+              color: '#1A165B',
+              fontSize: isMobile ? 13.5 : 15,
+            }}
+          >
             Create new password
           </Typography>
 
@@ -204,7 +239,10 @@ const PasswordSetup: React.FC<PasswordSetupProps> = ({
             placeholder='Enter new password'
             value={values.password}
             onChange={e => handlePasswordChange(e.target.value)}
-            sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2 }, '& input': { fontSize: isMobile ? 13 : 15 } }}
+            sx={{
+              '& .MuiOutlinedInput-root': { borderRadius: 2 },
+              '& input': { fontSize: isMobile ? 13 : 15 },
+            }}
             InputProps={{
               endAdornment: (
                 <InputAdornment position='end'>
@@ -216,22 +254,53 @@ const PasswordSetup: React.FC<PasswordSetupProps> = ({
             }}
             disabled={mode === 'view'}
           />
-          {errors.password && <Typography color='error' sx={{ mt: 0.5, fontSize: 13 }}>{errors.password}</Typography>}
+          {errors.password && (
+            <Typography color='error' sx={{ mt: 0.5, fontSize: 13 }}>
+              {errors.password}
+            </Typography>
+          )}
 
           {passwordMode === 'google' && mode !== 'view' && (
-            <Box sx={{ mt: 1.5, backgroundColor: '#F9F9FF', border: '1px solid #E0E0FF', borderRadius: 2, p: isMobile ? 1.5 : 2 }}>
-              <Typography variant='body2' sx={{ color: '#1A165B', fontWeight: 500, mb: 1, fontSize: isMobile ? 13 : 14 }}>
-                Google Password Manager created a strong password for this employee.
+            <Box
+              sx={{
+                mt: 1.5,
+                backgroundColor: '#F9F9FF',
+                border: '1px solid #E0E0FF',
+                borderRadius: 2,
+                p: isMobile ? 1.5 : 2,
+              }}
+            >
+              <Typography
+                variant='body2'
+                sx={{
+                  color: '#1A165B',
+                  fontWeight: 500,
+                  mb: 1,
+                  fontSize: isMobile ? 13 : 14,
+                }}
+              >
+                Google Password Manager created a strong password for this
+                employee.
               </Typography>
 
-              <Box sx={{ display: 'flex', flexDirection: isMobile ? 'column' : 'row', gap: 1 }}>
+              <Box
+                sx={{
+                  display: 'flex',
+                  flexDirection: isMobile ? 'column' : 'row',
+                  gap: 1,
+                }}
+              >
                 <Button
                   variant='contained'
                   color='primary'
                   size='small'
                   startIcon={<ContentCopyIcon />}
                   onClick={handleGenerateStrongPassword}
-                  sx={{ backgroundColor: '#1A165B', textTransform: 'none', '&:hover': { backgroundColor: '#120E44' } }}
+                  sx={{
+                    backgroundColor: '#1A165B',
+                    textTransform: 'none',
+                    '&:hover': { backgroundColor: '#120E44' },
+                  }}
                 >
                   Use strong password
                 </Button>
@@ -241,7 +310,15 @@ const PasswordSetup: React.FC<PasswordSetupProps> = ({
                   startIcon={<AutorenewIcon />}
                   size='small'
                   onClick={handleChooseOwn}
-                  sx={{ borderColor: '#1A165B', color: '#1A165B', textTransform: 'none', '&:hover': { borderColor: '#120E44', backgroundColor: '#F4F4FF' } }}
+                  sx={{
+                    borderColor: '#1A165B',
+                    color: '#1A165B',
+                    textTransform: 'none',
+                    '&:hover': {
+                      borderColor: '#120E44',
+                      backgroundColor: '#F4F4FF',
+                    },
+                  }}
                 >
                   Choose your own
                 </Button>
@@ -251,15 +328,40 @@ const PasswordSetup: React.FC<PasswordSetupProps> = ({
 
           {passwordMode === 'manual' && showValidation && mode !== 'view' && (
             <Box sx={{ mt: 1.5, pl: 1 }}>
-              <Typography variant='body2' sx={{ color: '#1A165B', fontWeight: 600, mb: 0.5, fontSize: isMobile ? 13 : 14 }}>
+              <Typography
+                variant='body2'
+                sx={{
+                  color: '#1A165B',
+                  fontWeight: 600,
+                  mb: 0.5,
+                  fontSize: isMobile ? 13 : 14,
+                }}
+              >
                 Password must include:
               </Typography>
-              <ul style={{ margin: 0, paddingLeft: '20px', color: '#333', fontSize: isMobile ? '13px' : '14px' }}>
-                <li style={{ color: validation.length ? 'green' : '#c00' }}>At least 8 characters</li>
-                <li style={{ color: validation.number ? 'green' : '#c00' }}>At least one number</li>
-                <li style={{ color: validation.special ? 'green' : '#c00' }}>At least one special character</li>
-                <li style={{ color: validation.upper ? 'green' : '#c00' }}>One uppercase letter</li>
-                <li style={{ color: validation.lower ? 'green' : '#c00' }}>One lowercase letter</li>
+              <ul
+                style={{
+                  margin: 0,
+                  paddingLeft: '20px',
+                  color: '#333',
+                  fontSize: isMobile ? '13px' : '14px',
+                }}
+              >
+                <li style={{ color: validation.length ? 'green' : '#c00' }}>
+                  At least 8 characters
+                </li>
+                <li style={{ color: validation.number ? 'green' : '#c00' }}>
+                  At least one number
+                </li>
+                <li style={{ color: validation.special ? 'green' : '#c00' }}>
+                  At least one special character
+                </li>
+                <li style={{ color: validation.upper ? 'green' : '#c00' }}>
+                  One uppercase letter
+                </li>
+                <li style={{ color: validation.lower ? 'green' : '#c00' }}>
+                  One lowercase letter
+                </li>
               </ul>
             </Box>
           )}
@@ -267,7 +369,15 @@ const PasswordSetup: React.FC<PasswordSetupProps> = ({
 
         {/* CONFIRM PASSWORD FIELD */}
         <Box>
-          <Typography variant='subtitle2' sx={{ fontWeight: 600, mb: 0.8, color: '#1A165B', fontSize: isMobile ? 13.5 : 15 }}>
+          <Typography
+            variant='subtitle2'
+            sx={{
+              fontWeight: 600,
+              mb: 0.8,
+              color: '#1A165B',
+              fontSize: isMobile ? 13.5 : 15,
+            }}
+          >
             Confirm Password
           </Typography>
 
@@ -277,7 +387,10 @@ const PasswordSetup: React.FC<PasswordSetupProps> = ({
             placeholder='Re-enter password'
             value={values.confirmPassword}
             onChange={e => handleConfirmChange(e.target.value)}
-            sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2 }, '& input': { fontSize: isMobile ? 13 : 15 } }}
+            sx={{
+              '& .MuiOutlinedInput-root': { borderRadius: 2 },
+              '& input': { fontSize: isMobile ? 13 : 15 },
+            }}
             InputProps={{
               endAdornment: (
                 <InputAdornment position='end'>
@@ -289,7 +402,11 @@ const PasswordSetup: React.FC<PasswordSetupProps> = ({
             }}
             disabled={mode === 'view'}
           />
-          {errors.confirmPassword && <Typography color='error' sx={{ mt: 0.5, fontSize: 13 }}>{errors.confirmPassword}</Typography>}
+          {errors.confirmPassword && (
+            <Typography color='error' sx={{ mt: 0.5, fontSize: 13 }}>
+              {errors.confirmPassword}
+            </Typography>
+          )}
         </Box>
 
         {mode !== 'view' && (
@@ -297,18 +414,41 @@ const PasswordSetup: React.FC<PasswordSetupProps> = ({
             fullWidth
             variant='contained'
             onClick={handleResetPassword}
-            sx={{ backgroundColor: '#2E7D32', '&:hover': { backgroundColor: '#1B5E20' }, py: isMobile ? 1 : 1.3, fontWeight: 600, fontSize: isMobile ? 13 : 15, textTransform: 'none' }}
+            sx={{
+              backgroundColor: '#2E7D32',
+              '&:hover': { backgroundColor: '#1B5E20' },
+              py: isMobile ? 1 : 1.3,
+              fontWeight: 600,
+              fontSize: isMobile ? 13 : 15,
+              textTransform: 'none',
+            }}
           >
             Reset Password
           </Button>
         )}
 
         {/* FOOTER BUTTONS */}
-        <Box sx={{ display: 'flex', flexDirection: isMobile ? 'column-reverse' : 'row', justifyContent: 'flex-end', alignItems: isMobile ? 'stretch' : 'center', gap: 1.5, mt: 1 }}>
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: isMobile ? 'column-reverse' : 'row',
+            justifyContent: 'flex-end',
+            alignItems: isMobile ? 'stretch' : 'center',
+            gap: 1.5,
+            mt: 1,
+          }}
+        >
           <Button
             variant='outlined'
             onClick={onBack}
-            sx={{ borderColor: '#BDBDBD', color: '#5F5F5F', textTransform: 'none', px: isMobile ? 2 : 3, fontSize: isMobile ? 13 : 15, '&:hover': { borderColor: '#999', backgroundColor: '#F4F4F4' } }}
+            sx={{
+              borderColor: '#BDBDBD',
+              color: '#5F5F5F',
+              textTransform: 'none',
+              px: isMobile ? 2 : 3,
+              fontSize: isMobile ? 13 : 15,
+              '&:hover': { borderColor: '#999', backgroundColor: '#F4F4F4' },
+            }}
           >
             Back
           </Button>
@@ -318,7 +458,13 @@ const PasswordSetup: React.FC<PasswordSetupProps> = ({
               variant='contained'
               onClick={validateAndContinue}
               disabled={!isPasswordValid}
-              sx={{ backgroundColor: '#1A165B', '&:hover': { backgroundColor: '#120E44' }, textTransform: 'none', px: isMobile ? 2 : 4, fontSize: isMobile ? 13 : 15 }}
+              sx={{
+                backgroundColor: '#1A165B',
+                '&:hover': { backgroundColor: '#120E44' },
+                textTransform: 'none',
+                px: isMobile ? 2 : 4,
+                fontSize: isMobile ? 13 : 15,
+              }}
             >
               Save
             </Button>

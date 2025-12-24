@@ -150,7 +150,7 @@ export function buildDepartmentTree(
   const usersByDept = new Map<string, User[]>();
 
   // Group users by department
-  users.forEach((user) => {
+  users.forEach(user => {
     if (!usersByDept.has(user.departmentId)) {
       usersByDept.set(user.departmentId, []);
     }
@@ -158,10 +158,10 @@ export function buildDepartmentTree(
   });
 
   // Initialize department nodes
-  departments.forEach((dept) => {
-    const deptHead = users.find((u) => u.id === dept.departmentHeadId);
+  departments.forEach(dept => {
+    const deptHead = users.find(u => u.id === dept.departmentHeadId);
     const deptUsers = usersByDept.get(dept.id) || [];
-    
+
     if (deptHead) {
       deptMap.set(dept.id, {
         id: dept.id,
@@ -170,7 +170,7 @@ export function buildDepartmentTree(
         parentDepartmentId: dept.parentDepartmentId,
         departmentHead: deptHead,
         children: [],
-        users: deptUsers.filter((u) => u.id !== dept.departmentHeadId), // Exclude head
+        users: deptUsers.filter(u => u.id !== dept.departmentHeadId), // Exclude head
         userCount: deptUsers.length,
       });
     }
@@ -179,7 +179,7 @@ export function buildDepartmentTree(
   // Build hierarchy
   let root: DepartmentNode | null = null;
 
-  departments.forEach((dept) => {
+  departments.forEach(dept => {
     const node = deptMap.get(dept.id);
     if (!node) return;
 
@@ -221,7 +221,7 @@ export function departmentTreeToEmployeeList(
     });
 
     // Add other users in this department (reporting to head)
-    node.users.forEach((user) => {
+    node.users.forEach(user => {
       employees.push({
         id: user.id,
         name: user.name,
@@ -233,7 +233,7 @@ export function departmentTreeToEmployeeList(
     });
 
     // Recursively add child departments
-    node.children.forEach((child) => {
+    node.children.forEach(child => {
       traverse(child, node.departmentHead.id);
     });
   }
@@ -246,14 +246,14 @@ export function departmentTreeToEmployeeList(
  * Get all users who can be managers (already assigned to org)
  */
 export function getAvailableManagers(users: User[]): User[] {
-  return users.filter((u) => u.isAssignedToOrg);
+  return users.filter(u => u.isAssignedToOrg);
 }
 
 /**
  * Get users available to be assigned (not yet in org structure)
  */
 export function getUnassignedUsers(users: User[]): User[] {
-  return users.filter((u) => !u.isAssignedToOrg);
+  return users.filter(u => !u.isAssignedToOrg);
 }
 
 /**
@@ -289,7 +289,9 @@ export function departmentTreeToOrgNodes(
         : '';
 
     // Find direct reports
-    const directReports = users.filter(u => u.managerId === userId && u.isAssignedToOrg);
+    const directReports = users.filter(
+      u => u.managerId === userId && u.isAssignedToOrg
+    );
 
     // Check if any direct reports are department heads (excluding Operations, Technology, Executive)
     const deptHeadReports = directReports.filter(report => {
@@ -300,10 +302,12 @@ export function departmentTreeToOrgNodes(
     // If this user has multiple department heads as direct reports, show department boxes
     if (deptHeadReports.length > 0) {
       // Calculate actual user count (department heads count as users)
-      const actualUserCount = deptHeadReports.length + directReports.filter(report => {
-        const dept = departments.find(d => d.departmentHeadId === report.id);
-        return !dept || excludedDeptNames.includes(dept.name);
-      }).length;
+      const actualUserCount =
+        deptHeadReports.length +
+        directReports.filter(report => {
+          const dept = departments.find(d => d.departmentHeadId === report.id);
+          return !dept || excludedDeptNames.includes(dept.name);
+        }).length;
 
       const userNode: any = {
         id: user.id,
@@ -349,7 +353,7 @@ export function departmentTreeToOrgNodes(
         const dept = departments.find(d => d.departmentHeadId === report.id);
         return !dept || excludedDeptNames.includes(dept.name);
       });
-      
+
       regularReports.forEach(report => {
         const reportNode = buildUserNode(report.id, userId);
         if (reportNode) {

@@ -86,29 +86,26 @@ export async function createAsset(
 
     // Backend extracts workspaceId from headers and createdBy from token
     // So we don't include them in the payload
-    const { success, message, data: respData } = await apiService.post(
-      API_ENDPOINTS.ASSETS.CREATE,
-      data,
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          'x-workspace-id': workspaceId,
-        },
-      }
-    );
+    const {
+      success,
+      message,
+      data: respData,
+    } = await apiService.post(API_ENDPOINTS.ASSETS.CREATE, data, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'x-workspace-id': workspaceId,
+      },
+    });
 
     // Backend returns: { assetId, assetTag, workspaceId, message, meta: { message } }
     const serverMessage =
-      message ||
-      (respData as any)?.message ||
-      (respData as any)?.meta?.message;
-    const createdId =
-      (respData as any)?.assetId ||
-      (respData as any)?.id;
-    
+      message || (respData as any)?.message || (respData as any)?.meta?.message;
+    const createdId = (respData as any)?.assetId || (respData as any)?.id;
+
     return { success, message: serverMessage, assetId: createdId };
   } catch (error: any) {
-    const errorMessage = error?.response?.data?.message || error?.message || 'Request failed';
+    const errorMessage =
+      error?.response?.data?.message || error?.message || 'Request failed';
     return { success: false, message: errorMessage };
   }
 }
@@ -117,11 +114,13 @@ export async function createAsset(
  * Get asset by ID
  * Backend returns: { employeeBasicDetails, images, ...assetDetails, allocationHistory }
  */
-export async function getAssetById(id: string): Promise<AssetViewResponse | null> {
+export async function getAssetById(
+  id: string
+): Promise<AssetViewResponse | null> {
   try {
     const token = localStorage.getItem(AUTH_CONFIG.TOKEN_KEY);
     const workspaceId = localStorage.getItem('workspaceId') ?? '';
-    
+
     if (!token || !workspaceId) {
       return null;
     }
@@ -131,7 +130,10 @@ export async function getAssetById(id: string): Promise<AssetViewResponse | null
       'x-workspace-id': workspaceId,
     };
 
-    const { data, success } = await apiService.get(API_ENDPOINTS.ASSETS.VIEW(id), { headers });
+    const { data, success } = await apiService.get(
+      API_ENDPOINTS.ASSETS.VIEW(id),
+      { headers }
+    );
 
     if (!success || !data) {
       return null;
@@ -163,20 +165,21 @@ export async function updateAsset(
       updatedBy: data.updatedBy || userId,
     };
 
-    const { success, message, data: resp } = await apiService.put(
-      API_ENDPOINTS.ASSETS.UPDATE(id),
-      payload,
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          'x-workspace-id': workspaceId,
-        },
-      }
-    );
+    const {
+      success,
+      message,
+      data: resp,
+    } = await apiService.put(API_ENDPOINTS.ASSETS.UPDATE(id), payload, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'x-workspace-id': workspaceId,
+      },
+    });
 
-    return { 
-      success, 
-      message: message || (resp as any)?.message || (resp as any)?.meta?.message 
+    return {
+      success,
+      message:
+        message || (resp as any)?.message || (resp as any)?.meta?.message,
     };
   } catch (error) {
     return { success: false, message: 'Request failed' };
@@ -216,8 +219,8 @@ export async function deleteAsset(id: string): Promise<boolean> {
 export async function fetchAssets(
   page = 1,
   limit = 10,
-  filters?: { 
-    search?: string; 
+  filters?: {
+    search?: string;
     sort?: string;
     category?: string;
     assetType?: string;
@@ -227,7 +230,7 @@ export async function fetchAssets(
   try {
     const token = localStorage.getItem(AUTH_CONFIG.TOKEN_KEY);
     const workspaceId = localStorage.getItem('workspaceId') ?? '';
-    
+
     if (!token || !workspaceId) {
       return {};
     }
@@ -238,7 +241,7 @@ export async function fetchAssets(
     const params = new URLSearchParams();
     params.set('offset', String(offset));
     params.set('limit', String(limit));
-    
+
     if (filters?.search) params.set('search', String(filters.search));
     if (filters?.sort) params.set('sort', String(filters.sort));
     if (filters?.category) params.set('category', String(filters.category));
@@ -247,15 +250,12 @@ export async function fetchAssets(
 
     const url = `${API_ENDPOINTS.ASSETS.LIST}?${params.toString()}`;
 
-    const { data, success } = await apiService.get(
-      url,
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          'x-workspace-id': workspaceId,
-        },
-      }
-    );
+    const { data, success } = await apiService.get(url, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'x-workspace-id': workspaceId,
+      },
+    });
 
     if (!success) {
       return {};
@@ -269,4 +269,3 @@ export async function fetchAssets(
     return {};
   }
 }
-
