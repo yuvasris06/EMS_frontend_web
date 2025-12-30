@@ -10,6 +10,8 @@ import {
   Breadcrumbs,
   Drawer,
   useTheme,
+  Select,
+  MenuItem,
 } from '@mui/material';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -17,19 +19,25 @@ import { useNavigate } from 'react-router-dom';
 import EmployeeFilterPanel from './EmployeeFilterPanel';
 import ExportDropdown from './ExportDropdown';
 import ImportModal from './ImportModal';
+import { useEmployeeFilterStore } from '../../../store/useEmployeeFilterStore';
 
 const EmployeeHeader = () => {
   const navigate = useNavigate();
   const [openImport, setOpenImport] = useState(false);
   const [showFilter, setShowFilter] = useState(false);
   const theme = useTheme();
+  const setFilters = useEmployeeFilterStore(s => s.setFilters);
+  const triggerFetch = useEmployeeFilterStore(s => s.triggerFetch);
+  const [searchInput, setSearchInput] = useState('');
+  const [sort, setSort] = useState('');
+  const [debounceTimer, setDebounceTimer] = useState<number | undefined>(undefined);
 
   const handleExportPDF = () => {
-    console.log('Exporting as PDF...');
+    // TODO: Implement PDF export functionality
   };
 
   const handleExportExcel = () => {
-    console.log('Exporting as Excel...');
+    // TODO: Implement Excel export functionality
   };
 
   return (
@@ -48,7 +56,7 @@ const EmployeeHeader = () => {
           },
         }}
       >
-        <EmployeeFilterPanel />
+        <EmployeeFilterPanel onClose={() => setShowFilter(false)} />
       </Drawer>
 
       {/* Header Layout */}
@@ -109,8 +117,9 @@ const EmployeeHeader = () => {
           }}
         >
           <TextField
-            placeholder='Search by EMP ID/name/email'
+            placeholder='Name / Email / Employee Code'
             size='small'
+            value={searchInput}
             sx={{
               height: 40,
               minWidth: 240,
@@ -130,7 +139,45 @@ const EmployeeHeader = () => {
                 height: 36,
               },
             }}
+            onChange={(e) => {
+              const val = e.target.value;
+              setSearchInput(val);
+              if (debounceTimer) window.clearTimeout(debounceTimer);
+              const t = window.setTimeout(() => {
+                setFilters({ search: val });
+                triggerFetch();
+              }, 350);
+              setDebounceTimer(t);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                if (debounceTimer) window.clearTimeout(debounceTimer);
+                triggerFetch();
+              }
+            }}
           />
+
+          <Select
+            size='small'
+            value={sort}
+            displayEmpty
+            onChange={(e) => {
+              setSort(e.target.value as string);
+              setFilters({ sort: e.target.value as string });
+              triggerFetch();
+            }}
+            sx={{
+              height: 40,
+              minWidth: 140,
+              backgroundColor: '#F5F5F5',
+              borderRadius: 1,
+              fontSize: 14,
+            }}
+          >
+            <MenuItem value=''>Sort</MenuItem>
+            <MenuItem value='asc'>Name A→Z</MenuItem>
+            <MenuItem value='desc'>Name Z→A</MenuItem>
+          </Select>
 
           <Button
             startIcon={<FileUploadIcon fontSize='small' />}

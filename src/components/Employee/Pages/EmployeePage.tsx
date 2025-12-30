@@ -8,9 +8,6 @@ const EmployeePage = () => {
   const isMobile = useMediaQuery((theme: Theme) =>
     theme.breakpoints.down('md')
   );
-
-  const HEADER_HEIGHT = 80;
-
   return (
     <Box
       sx={{

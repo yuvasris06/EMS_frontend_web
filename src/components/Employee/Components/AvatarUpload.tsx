@@ -9,86 +9,80 @@ import {
   Tooltip,
   useMediaQuery,
   useTheme,
+  CircularProgress,
 } from '@mui/material';
 import React, { useRef, useState, useEffect } from 'react';
+import { useFileStore } from '../../../store/useFileUploadStore';
 
-const AvatarUploader: React.FC = () => {
+interface AvatarUploaderProps {
+  onUpload?: (url: string) => void; // rename for clarity
+  initialUrl?: string;
+}
+
+const AvatarUploader: React.FC<AvatarUploaderProps> = ({ onUpload, initialUrl }) => {
   const [showActions, setShowActions] = useState(false);
-  const [imgUrl, setImgUrl] = useState<string | undefined>(undefined);
+  const [localPreview, setLocalPreview] = useState<string | null>(initialUrl || null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const actionBoxRef = useRef<HTMLDivElement>(null);
 
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
-  // Handle outside click to close action box
+  const { uploadedFiles, uploadFileAction, removeFile, isLoading } = useFileStore();
+  const displayedImage = uploadedFiles['photo']?.fileURL || localPreview || '';
+
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (
-        actionBoxRef.current &&
-        !actionBoxRef.current.contains(event.target as Node)
-      ) {
+      if (actionBoxRef.current && !actionBoxRef.current.contains(event.target as Node)) {
         setShowActions(false);
       }
     };
-
-    if (showActions) {
-      document.addEventListener('mousedown', handleClickOutside);
-    }
-
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
+    if (showActions) document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [showActions]);
 
-  const handleCameraClick = () => {
-    fileInputRef.current?.click();
-    setShowActions(false);
-  };
+  const handleCameraClick = () => fileInputRef.current?.click();
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      const url = URL.createObjectURL(file);
-      setImgUrl(url);
+    if (!file) return;
+
+    setLocalPreview(URL.createObjectURL(file));
+
+    const res = await uploadFileAction(file, 'photo');
+    if (res?.fileURL) {
+      onUpload?.(res.fileURL);
+      setLocalPreview(res.fileURL);
     }
   };
 
   const handleDelete = () => {
-    setImgUrl(undefined);
-    setShowActions(false);
+    removeFile('photo');
+    setLocalPreview(null);
+    onUpload?.('');
   };
 
   return (
-    <Box
-      sx={{
-        position: 'relative',
-        width: isMobile ? 100 : 140,
-        height: isMobile ? 100 : 140,
-      }}
-    >
-      {/* Avatar */}
+    <Box sx={{ position: 'relative', width: isMobile ? 100 : 140, height: isMobile ? 100 : 140 }}>
       <Avatar
-        src={imgUrl}
-        alt='User profile image'
+        src={displayedImage}
+        alt="User profile image"
         sx={{
           width: '100%',
           height: '100%',
           bgcolor: '#e0e0e0',
           fontSize: 48,
           border: '2px solid #ddd',
-          transition: 'box-shadow 0.3s ease',
-          '&:hover': {
-            boxShadow: '0 0 0 3px rgba(0,0,0,0.1)',
-          },
+          overflow: 'hidden',
+          '&:hover': { boxShadow: '0 0 0 3px rgba(0,0,0,0.1)' },
         }}
-      />
+      >
+        {isLoading && <CircularProgress size={40} />}
+      </Avatar>
 
-      {/* Plus Icon */}
-      {!showActions && (
-        <Tooltip title='Edit avatar'>
+      {!showActions && !isLoading && (
+        <Tooltip title="Edit avatar">
           <IconButton
-            aria-label='Edit avatar'
             onClick={() => setShowActions(true)}
             sx={{
               position: 'absolute',
@@ -96,21 +90,16 @@ const AvatarUploader: React.FC = () => {
               right: 10,
               padding: 0.5,
               color: '#555',
-              backgroundColor: '#f5f5f5ff',
+              backgroundColor: '#f5f5f5',
               borderRadius: '50%',
-              boxShadow: 2,
-              '&:hover': {
-                backgroundColor: '#f5f5f5ff',
-                transform: 'scale(1.1)',
-              },
+              '&:hover': { transform: 'scale(1.1)' },
             }}
           >
-            <AddIcon fontSize='small' />
+            <AddIcon fontSize="small" />
           </IconButton>
         </Tooltip>
       )}
 
-      {/* Camera & Delete Icons */}
       <Fade in={showActions}>
         <Box
           ref={actionBoxRef}
@@ -127,34 +116,23 @@ const AvatarUploader: React.FC = () => {
             alignItems: 'center',
           }}
         >
-          <Tooltip title='Upload image'>
-            <IconButton
-              aria-label='Upload image'
-              size='small'
-              onClick={handleCameraClick}
-            >
-              <PhotoCameraIcon fontSize='small' />
+          <Tooltip title="Upload image">
+            <IconButton size="small" onClick={handleCameraClick}>
+              <PhotoCameraIcon fontSize="small" />
             </IconButton>
           </Tooltip>
-          <Tooltip title='Delete image'>
-            <IconButton
-              aria-label='Delete image'
-              size='small'
-              color='error'
-              sx={{ padding: '4px' }}
-              onClick={handleDelete}
-            >
-              <DeleteIcon fontSize='small' />
+          <Tooltip title="Delete image">
+            <IconButton size="small" color="error" onClick={handleDelete}>
+              <DeleteIcon fontSize="small" />
             </IconButton>
           </Tooltip>
         </Box>
       </Fade>
 
-      {/* Hidden file input */}
       <input
         ref={fileInputRef}
-        type='file'
-        accept='image/*'
+        type="file"
+        accept="image/*"
         style={{ display: 'none' }}
         onChange={handleFileChange}
       />

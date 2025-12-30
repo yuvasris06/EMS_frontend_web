@@ -10,12 +10,15 @@ import {
   Collapse,
   FormGroup,
 } from '@mui/material';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
-import { useDepartmentStore } from '../../../store/useDepartmentStore';
-import { useDesignationStore } from '../../../store/useDesignationStore';
+import { useRoleStore } from '../../../store/useRoleStore';
+import { useEmployeeFilterStore } from '../../../store/useEmployeeFilterStore';
+import { useWorkspaceMasterStore } from '../../../store/useWorkspaceMasterStore';
 
-const EmployeeFilterPanel = () => {
+type Props = { onClose?: () => void };
+
+const EmployeeFilterPanel: React.FC<Props> = ({ onClose }) => {
   const [showDeptList, setShowDeptList] = useState(false);
   const [showDesigList, setShowDesigList] = useState(false);
   const [selectedDepartments, setSelectedDepartments] = useState<string[]>([]);
@@ -24,38 +27,71 @@ const EmployeeFilterPanel = () => {
   );
   const [selectedRole, setSelectedRole] = useState('');
 
-  const [hasFetchedDepartments, setHasFetchedDepartments] = useState(false);
-  const [hasFetchedDesignations, setHasFetchedDesignations] = useState(false);
+  const [hasFetchedRoles, setHasFetchedRoles] = useState(false);
+  const [hasFetchedDepartmentsOnce, setHasFetchedDepartmentsOnce] = useState(false);
+  const [hasFetchedDesignationsOnce, setHasFetchedDesignationsOnce] = useState(false);
 
-  const { departments, fetchDepartments } = useDepartmentStore();
-  const { designations, fetchDesignations } = useDesignationStore();
+  const {
+    departments,
+    designations,
+    isLoadingDepartments,
+    isLoadingDesignations,
+    fetchWorkspaceDepartments,
+    fetchWorkspaceDesignations,
+  } = useWorkspaceMasterStore();
+  const { roles, fetchRoles } = useRoleStore();
+  const {
+    departments: activeDepartments,
+    designations: activeDesignations,
+    roles: activeRoles,
+    setFilters,
+    triggerFetch,
+  } = useEmployeeFilterStore();
+
+  useEffect(() => {
+    setSelectedDepartments(activeDepartments.map(id => id.toString()));
+  }, [activeDepartments]);
+
+  useEffect(() => {
+    setSelectedDesignations(activeDesignations.map(id => id.toString()));
+  }, [activeDesignations]);
+
+  useEffect(() => {
+    setSelectedRole(activeRoles[0] != null ? activeRoles[0].toString() : '');
+  }, [activeRoles]);
 
   const toggleSelection = (list: string[], value: string) =>
     list.includes(value)
       ? list.filter(item => item !== value)
       : [...list, value];
 
-  const handleToggleDept = async () => {
-    setShowDeptList(prev => {
-      const newState = !prev;
-      if (newState) setShowDesigList(false);
-      return newState;
-    });
-    if (!hasFetchedDepartments) {
-      await fetchDepartments({ offset: 0, limit: 100 });
-      setHasFetchedDepartments(true);
+  const handleToggleDept = () => {
+    const nextState = !showDeptList;
+    setShowDeptList(nextState);
+    if (nextState) {
+      setShowDesigList(false);
+      const shouldFetch =
+        (!hasFetchedDepartmentsOnce || !departments.length) &&
+        !isLoadingDepartments;
+      if (shouldFetch) {
+        if (!hasFetchedDepartmentsOnce) setHasFetchedDepartmentsOnce(true);
+        void fetchWorkspaceDepartments({ force: true });
+      }
     }
   };
 
-  const handleToggleDesig = async () => {
-    setShowDesigList(prev => {
-      const newState = !prev;
-      if (newState) setShowDeptList(false);
-      return newState;
-    });
-    if (!hasFetchedDesignations) {
-      await fetchDesignations({ offset: 0, limit: 100 });
-      setHasFetchedDesignations(true);
+  const handleToggleDesig = () => {
+    const nextState = !showDesigList;
+    setShowDesigList(nextState);
+    if (nextState) {
+      setShowDeptList(false);
+      const shouldFetch =
+        (!hasFetchedDesignationsOnce || !designations.length) &&
+        !isLoadingDesignations;
+      if (shouldFetch) {
+        if (!hasFetchedDesignationsOnce) setHasFetchedDesignationsOnce(true);
+        void fetchWorkspaceDesignations({ force: true });
+      }
     }
   };
 
@@ -124,6 +160,11 @@ const EmployeeFilterPanel = () => {
             }}
           >
             <FormGroup>
+              {isLoadingDepartments && departments.length === 0 && (
+                <Typography fontSize='0.75rem' color='text.secondary'>
+                  Loading departments…
+                </Typography>
+              )}
               {departments.map(dept => (
                 <FormControlLabel
                   key={dept.id}
@@ -187,6 +228,11 @@ const EmployeeFilterPanel = () => {
             }}
           >
             <FormGroup>
+              {isLoadingDesignations && designations.length === 0 && (
+                <Typography fontSize='0.75rem' color='text.secondary'>
+                  Loading designations…
+                </Typography>
+              )}
               {designations.map(desig => (
                 <FormControlLabel
                   key={desig.id}
@@ -231,11 +277,21 @@ const EmployeeFilterPanel = () => {
             display: 'flex',
             alignItems: 'center',
           }}
+          onOpen={async () => {
+            // Ensure only one "drop" open at a time
+            setShowDeptList(false);
+            setShowDesigList(false);
+            // First open → fetch roles
+            if (!hasFetchedRoles) {
+              await fetchRoles();
+              setHasFetchedRoles(true);
+            }
+          }}
         >
           <MenuItem value=''>Select role</MenuItem>
-          <MenuItem value='Admin'>Admin</MenuItem>
-          <MenuItem value='HR'>HR</MenuItem>
-          <MenuItem value='Employee'>Employee</MenuItem>
+          {roles.map(r => (
+            <MenuItem key={r.id} value={String(r.id)}>{r.name}</MenuItem>
+          ))}
         </Select>
 
         {/* Action Buttons */}
@@ -249,11 +305,12 @@ const EmployeeFilterPanel = () => {
               px: 2,
             }}
             onClick={() => {
-              setSelectedDepartments([]);
-              setSelectedDesignations([]);
-              setSelectedRole('');
+              setSelectedDepartments(activeDepartments.map(id => id.toString()));
+              setSelectedDesignations(activeDesignations.map(id => id.toString()));
+              setSelectedRole(activeRoles[0] != null ? activeRoles[0].toString() : '');
               setShowDeptList(false);
               setShowDesigList(false);
+              onClose?.();
             }}
           >
             Cancel
@@ -272,11 +329,16 @@ const EmployeeFilterPanel = () => {
               },
             }}
             onClick={() => {
-              console.log('Apply filters:', {
-                departments: selectedDepartments,
-                designations: selectedDesignations,
-                role: selectedRole,
+              setFilters({
+                departments: selectedDepartments.map(Number),
+                designations: selectedDesignations.map(Number),
+                roles: selectedRole ? [Number(selectedRole)] : [],
               });
+              // Explicitly trigger list refresh only on Apply
+              triggerFetch();
+              setShowDeptList(false);
+              setShowDesigList(false);
+              onClose?.();
             }}
           >
             Apply

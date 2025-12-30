@@ -78,7 +78,7 @@ function CommonTable<T extends { id: React.Key }>({
         <tbody>
           {data.map((row, rowIndex) => (
             <tr
-              key={row.id}
+              key={`${row.id}-${rowIndex}`}
               onClick={onRowClick ? () => onRowClick(row) : undefined}
               style={{
                 cursor: onRowClick ? 'pointer' : 'default',

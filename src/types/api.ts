@@ -16,6 +16,8 @@ export interface RequestConfig {
   headers?: Record<string, string>;
   timeout?: number;
   withCredentials?: boolean;
+  params?: any;
+  signal?: AbortSignal;
 }
 
 export interface ApiConfig {

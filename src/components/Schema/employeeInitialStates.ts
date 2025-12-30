@@ -8,10 +8,18 @@ export type SalaryInfoData = z.infer<typeof employeeSchema>['salary'];
 export type DocumentInfo = z.infer<typeof employeeSchema>['documents'];
 export type PasswordInfo = z.infer<typeof employeeSchema>['password'];
 
+// Uploaded document type
+export type UploadedDoc = {
+  name: string;
+  url: string;
+};
+
+
 // ✅ Shared initial state (kept consistent for all components)
 export const initialPersonalInfo: PersonalInfoData = {
   employeeId: '',
-  fullName: '',
+  name: '',
+  email: '',
   gender: '',
   dob: '',
   nationality: '',
@@ -27,13 +35,20 @@ export const initialPersonalInfo: PersonalInfoData = {
   branchName: '',
   accountNo: '',
   ifsc: '',
+  profilePic: '',
 };
+
+// Extended PersonalInfo with fullName for service layer compatibility
+export const createPersonalInfo = (data: PersonalInfoData): import('../../services/employeeService').PersonalInfo => ({
+  ...data,
+  fullName: data.name || '',
+  name: data.name,
+});
 
 export const initialWorkInfo: WorkInfoData = {
   department: '',
   designation: '',
   role: '',
-  workMail: '',
   workLocation: '',
   shift: '',
   joiningDate: '',
@@ -55,6 +70,8 @@ export const initialDocumentInfo: DocumentInfo = [
     url: '',
   },
 ];
+
+
 export const initialPasswordInfo: PasswordInfo = {
   password: '',
   confirmPassword: '',

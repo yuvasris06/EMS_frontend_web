@@ -3,7 +3,7 @@ import { z } from 'zod';
 // Personal Info Schema
 export const personalSchema = z.object({
   employeeId: z.string().min(1, 'Employee ID is required'),
-  fullName: z
+  name: z
     .string()
     .min(1, 'Full name is required')
     .regex(
@@ -11,6 +11,7 @@ export const personalSchema = z.object({
       'Name must be in capital letters and contain only letters'
     )
     .transform(val => val.toUpperCase()),
+  email: z.string().email('Enter a valid email address'),
   gender: z.string().min(1, 'Gender is required'),
   dob: z
     .string()
@@ -31,6 +32,7 @@ export const personalSchema = z.object({
     .min(8, 'Account number is too short')
     .max(20, 'Account number is too long'),
   ifsc: z.string().regex(/^[A-Z]{4}0[A-Z0-9]{6}$/, 'Invalid IFSC code'),
+  profilePic: z.string().optional().default(''),
 });
 
 // Work Info Schema
@@ -38,7 +40,6 @@ export const workInfoSchema = z.object({
   department: z.string().nonempty('Department is required'),
   designation: z.string().nonempty('Designation is required'),
   role: z.string().nonempty('Role is required'),
-  workMail: z.string().email('Enter a valid email address'),
   workLocation: z.string().nonempty('Work location is required'),
   shift: z.string().nonempty('Shift is required'),
   joiningDate: z.string().nonempty('Joining date is required'),
