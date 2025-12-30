@@ -55,7 +55,31 @@ const FilteredEmployeesPage: React.FC = () => {
         sort,
       });
       const list = Array.isArray(data?.page) ? data.page : [];
-      const mapped: Row[] = list.map((e: any, idx: number) => {
+      interface EmployeeData {
+        id?: string;
+        employeeId?: string;
+        employeeCode?: string;
+        name?: string;
+        fullName?: string;
+        department?: string | { name?: string };
+        email?: string;
+        workEmail?: string;
+        mobile_number?: string;
+        phone?: string;
+        mobile?: string;
+        joiningDate?: string;
+        createdAt?: string;
+        work?: {
+          workMail?: string;
+          joiningDate?: string;
+        };
+        personal?: {
+          email?: string;
+          mobile?: string;
+          fullName?: string;
+        };
+      }
+      const mapped: Row[] = list.map((e: EmployeeData, idx: number) => {
         const departmentName =
           (e?.department && typeof e.department === 'object'
             ? e.department?.name

@@ -20,7 +20,7 @@ interface SidebarNavProps {
   disableRandomAccess?: boolean;
 }
 
-const SidebarNav: React.FC<SidebarNavProps> = ({
+const SidebarNav: React.FC<SidebarNavProps> = React.memo(({
   active,
   completedSteps,
   onSectionClick,
@@ -151,6 +151,8 @@ const SidebarNav: React.FC<SidebarNavProps> = ({
       })}
     </Box>
   );
-};
+});
+
+SidebarNav.displayName = 'SidebarNav';
 
 export default SidebarNav;

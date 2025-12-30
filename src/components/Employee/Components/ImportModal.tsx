@@ -29,7 +29,6 @@ const ImportModal: React.FC<Props> = ({ open, onClose }) => {
     const file = event.target.files?.[0];
     if (file) {
       setSelectedFile(file);
-      console.log('Selected file:', file.name);
     }
   };
 
@@ -39,7 +38,6 @@ const ImportModal: React.FC<Props> = ({ open, onClose }) => {
     const file = event.dataTransfer.files?.[0];
     if (file) {
       setSelectedFile(file);
-      console.log('Dropped file:', file.name);
     }
   };
 

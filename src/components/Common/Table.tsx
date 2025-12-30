@@ -121,7 +121,7 @@ function CommonTable<T extends { id: React.Key }>({
 
             return (
             <tr
-              key={row.id}
+              key={`${row.id}-${rowIndex}`}
               onClick={onRowClick ? () => onRowClick(row) : undefined}
               style={computedRowStyle}
               onMouseEnter={e =>

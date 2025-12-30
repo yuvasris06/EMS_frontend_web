@@ -9,9 +9,8 @@ import {
   CircularProgress,
   Button,
 } from '@mui/material';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import { z } from 'zod';
 import Swal from 'sweetalert2';
 
 import {
@@ -19,8 +18,7 @@ import {
   EmployeeStep,
 } from '../../../constants/employeeSteps';
 import { getEmployeeById } from '../../../services/employeeService';
-import { employeeSchema } from '../../Schema/employeeFormSchema';
-import { initialPersonalInfo } from '../../Schema/employeeInitialStates';
+import { initialPersonalInfo, initialWorkInfo, initialSalaryInfo, initialPasswordInfo } from '../../Schema/employeeInitialStates';
 import SidebarNav from '../Components/SidebarNav';
 import DocumentUploadForm from '../formSections/DocumentsForm';
 import PasswordSetup from '../formSections/PasswordSetupForm';
@@ -30,61 +28,19 @@ import WorkInfoForm from '../formSections/WorkInfoForm';
 import { DocumentInfo } from '../../../types/employee';
 import { useEmployeeCreateStore } from '../../../store/employeeCreateStore';
 import { useAuthStore } from '../../../store/authStore';
-import { ROLE_MAP } from '../../../constants/roles';
-
-type UploadedDoc = {
-  name: string;
-  url: string;
-};
-
-type PersonalData = {
-  employeeId: string;
-  name: string;
-  email: string;
-  gender: string;
-  dob: string;
-  nationality: string;
-  bloodGroup: string;
-  maritalStatus: string;
-  religion: string;
-  mobile: string;
-  emergency: string;
-  permanentAddress: string;
-  currentAddress: string;
-  pincode: string;
-  bankName: string;
-  branchName: string;
-  accountNo: string;
-  ifsc: string;
-  profilePic: string;
-};
-
-type WorkData = {
-  department: string;
-  designation: string;
-  role: string;
-  workLocation: string;
-  shift: string;
-  joiningDate: string;
-  workType: string;
-};
+import { PersonalInfo, WorkInfo, SalaryInfo, PasswordInfo } from '../../../services/employeeService';
+import { EMPLOYEE_STORAGE_KEYS, EMPLOYEE_DRAFT_CONFIG } from '../../../utils/employeeConstants';
+import { canEditEmployeeSection } from '../../../utils/employeePermissions';
+import { normalizeEmployeeData } from '../../../utils/employeeDataNormalizer';
+import { validateAllSections } from '../../../utils/employeeValidation';
 
 type FormDataType = {
-  personal: typeof initialPersonalInfo;
-  work: WorkData;
-  salary: {
-    paymentCycle: string;
-    basicSalary: string;
-    probationStart: string;
-    probationEnd: string;
-    hra: string;
-    allowances: { name: string; amount: string; description: string }[];
-  };
-  documents: UploadedDoc[];
-  password: { password: string; confirmPassword: string };
+  personal: PersonalInfo;
+  work: WorkInfo;
+  salary: SalaryInfo;
+  documents: DocumentInfo[];
+  password: PasswordInfo;
 };
-
-const STORAGE_KEY = 'ems_employee_draft_data';
 
 const CreateEmployeePage = () => {
   const navigate = useNavigate();
@@ -93,56 +49,31 @@ const CreateEmployeePage = () => {
   const theme = useTheme();
   const isMobileOrTablet = useMediaQuery(theme.breakpoints.down('md'));
 
-  const createEmployeeAction = useEmployeeCreateStore(
-    state => state.createEmployeeAction
-  );
+  // Optimized store selectors - memoized to prevent infinite loops
+  // Use separate selectors for each action to avoid getSnapshot caching issues
+  const createEmployeeAction = useEmployeeCreateStore(state => state.createEmployeeAction);
   const updatePersonal = useEmployeeCreateStore(state => state.updatePersonal);
   const updateWork = useEmployeeCreateStore(state => state.updateWork);
   const updateSalary = useEmployeeCreateStore(state => state.updateSalary);
   const updateDocuments = useEmployeeCreateStore(state => state.updateDocuments);
   const updatePassword = useEmployeeCreateStore(state => state.updatePassword);
+  const updateEmployeeSectionAction = useEmployeeCreateStore(state => state.updateEmployeeSectionAction);
 
   const INITIAL_FORM_STATE: FormDataType = {
     personal: {
-      employeeId: '',
-      name: '',
-      email: '',
-      gender: '',
-      dob: '',
-      nationality: '',
-      bloodGroup: '',
-      maritalStatus: '',
-      religion: '',
-      mobile: '',
-      emergency: '',
-      permanentAddress: '',
-      currentAddress: '',
-      pincode: '',
-      bankName: '',
-      branchName: '',
-      accountNo: '',
-      ifsc: '',
-      profilePic: '',
+      ...initialPersonalInfo,
+      fullName: initialPersonalInfo.name || '',
     },
-    work: {
-      department: '',
-      designation: '',
-      role: '',
-      workLocation: '',
-      shift: '',
-      joiningDate: '',
-      workType: '',
-    },
+    work: initialWorkInfo,
     salary: {
-      paymentCycle: '',
-      basicSalary: '',
-      probationStart: '',
-      probationEnd: '',
-      hra: '',
-      allowances: [{ name: '', amount: '', description: '' }],
+      ...initialSalaryInfo,
+      allowances: initialSalaryInfo.allowances.map(a => ({
+        ...a,
+        description: a.description ?? '',
+      })),
     },
     documents: [],
-    password: { password: '', confirmPassword: '' },
+    password: initialPasswordInfo,
   };
   const [formData, setFormData] = useState<FormDataType>(INITIAL_FORM_STATE);
 
@@ -150,15 +81,35 @@ const CreateEmployeePage = () => {
   const [loadingEmployee, setLoadingEmployee] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
-  const lastLoadedIdRef = React.useRef<string>('');
+  const [dataLoadKey, setDataLoadKey] = useState(0); // Force re-render when data loads
+  const lastLoadedIdRef = useRef<string>('');
+  const isFetchingRef = useRef(false); // Track if fetch is in progress to prevent duplicate calls
+  const abortControllerRef = useRef<AbortController | null>(null);
+  const hasDataLoadedRef = useRef(false); // Track if data has been successfully loaded to prevent infinite loops // AbortController to cancel previous requests
+  const isUpdatingRef = useRef(false); // Track if update is in progress to prevent duplicate calls
+  const currentUpdateRequestIdRef = useRef<string | null>(null); // Track current update request ID to prevent duplicates
+  const isSubmittingRef = useRef(false); // Track if create is in progress to prevent duplicate calls
+  const currentCreateRequestIdRef = useRef<string | null>(null); // Track current create request ID to prevent duplicates
   const roleId = useAuthStore(s => s.decodedToken?.roleId);
 
-  // Active section
-  const activeSection: EmployeeStep = EMPLOYEE_CREATION_STEPS.includes(
-    step as EmployeeStep
-  )
-    ? (step as EmployeeStep)
-    : 'personal';
+  // Memoize URL params
+  const urlParams = useMemo(() => new URLSearchParams(location.search), [location.search]);
+  const employeeId = useMemo(() => urlParams.get('id') || '', [urlParams]);
+  const mode = useMemo<'create' | 'edit' | 'view'>(() => {
+    const modeParam = urlParams.get('mode');
+    return modeParam === 'edit' || modeParam === 'view' ? modeParam : 'create';
+  }, [urlParams]);
+
+
+  // Type guard for step validation
+  const isValidStep = useCallback((s: string | undefined): s is EmployeeStep => {
+    return s !== undefined && EMPLOYEE_CREATION_STEPS.includes(s as EmployeeStep);
+  }, []);
+
+  // Active section with proper type guard
+  const activeSection: EmployeeStep = useMemo(() => {
+    return isValidStep(step) ? step : 'personal';
+  }, [step, isValidStep]);
 
   useEffect(() => {
     if (!EMPLOYEE_CREATION_STEPS.includes(activeSection)) {
@@ -166,285 +117,533 @@ const CreateEmployeePage = () => {
     }
   }, [activeSection, navigate]);
 
-  const mode = useMemo<'create' | 'edit' | 'view'>(() => {
-    const q = new URLSearchParams(location.search).get('mode');
-    return q === 'edit' || q === 'view' ? q : 'create';
-  }, [location.search]);
-
   // Load employee for edit/view
   useEffect(() => {
-    const q = new URLSearchParams(location.search);
-    const id = q.get('id');
-    if (mode !== 'create' && id) {
-      const cacheKey = `${mode}-${id}`;
-      if (lastLoadedIdRef.current === cacheKey) return;
-      lastLoadedIdRef.current = cacheKey;
-      (async () => {
-        try {
-          setLoadingEmployee(true);
-          const data = await getEmployeeById(id);
-          // Normalize possible backend shapes:
-          const hasNewShape = !!(data.workInfo || data.addressInfo || data.bankDetails || data.salaryInfo);
-
-          const personalSrc: any = hasNewShape ? {
-            employeeId: data.employeeCode || data.id,
-            fullName: data.name,
-            name: data.name,
-            email: data.email || data.workInfo?.workEmail || '',
-            gender: typeof data.gender === 'object'
-              ? (mode === 'view'
-                  ? (data.gender?.name || '')
-                  : (data.gender?.id != null ? String(data.gender.id) : ''))
-              : (data.gender != null ? String(data.gender) : ''),
-            dob: data.dateOfBirth || data.dob || '',
-            nationality: data.nationality || '',
-            bloodGroup: data.bloodGroup || '',
-            maritalStatus: data.maritalStatus || '',
-            religion: data.religion || '',
-            mobile: data.mobileNumber || data.mobile || '',
-            emergency: data.emergencyNumber || data.emergency || '',
-            permanentAddress: data.addressInfo?.permanent_address || '',
-            currentAddress: data.addressInfo?.current_address || '',
-            pincode: data.addressInfo?.pincode ? String(data.addressInfo.pincode) : '',
-            bankName: data.bankDetails?.bank_name || '',
-            branchName: data.bankDetails?.branch_name || '',
-            accountNo: data.bankDetails?.account_no || '',
-            ifsc: data.bankDetails?.ifsc_code || '',
-            profilePic: data.profilePic || data.profile_pic || '',
-          } : (data.personal ?? data);
-
-          const workSrc: any = hasNewShape ? {
-            department: data.workInfo?.department?.id ? String(data.workInfo.department.id) : (data.workInfo?.department || ''),
-            designation: data.workInfo?.designation?.id ? String(data.workInfo.designation.id) : (data.workInfo?.designation || ''),
-            role: data.workInfo?.role?.id ? String(data.workInfo.role.id) : (data.workInfo?.role || ''),
-            workLocation: (() => {
-              // Primary sources from backend
-              const fromApi = data.workInfo?.work_location || data.workInfo?.workLocation || data.workInfo?.work_type || '';
-              if (fromApi) return fromApi;
-              // Fallback to local cache saved after create
-              try {
-                const cache = JSON.parse(localStorage.getItem('employeeWorkLocationCache') || '{}');
-                const cached = cache[data.id] || cache[data.employeeCode];
-                return cached || '';
-              } catch {
-                return '';
-              }
-            })(),
-            shift: data.workInfo?.shift?.id || data.workInfo?.shift || '',
-            joiningDate: data.workInfo?.joining_date || data.joiningDate || '',
-            workType: data.workInfo?.work_type || '',
-          } : (data.work ?? data);
-
-          const salarySrc: any = hasNewShape ? {
-            paymentCycle: data.salaryInfo?.payment_cycle || '',
-            basicSalary: data.salaryInfo?.basic_salary ? String(data.salaryInfo.basic_salary) : '',
-            probationStart: '',
-            probationEnd: data.salaryInfo?.probation_period || '',
-            hra: data.salaryInfo?.hra ? String(data.salaryInfo.hra) : '',
-            allowances: (data.allowances || []).map((a: any) => ({
-              name: a.allowance_name,
-              amount: String(a.allowance_amount ?? ''),
-              description: a.allowance_description ?? '',
-            })),
-          } : (data.salary ?? data);
-
-          const documentsSrc: any[] = hasNewShape
-            ? Array.isArray(data.documents) ? data.documents : []
-            : (Array.isArray(data.documents) ? data.documents : []);
-
-          const normalizedDocuments: UploadedDoc[] = documentsSrc.map(
-            (doc: any) => ({
-              name: doc.name ?? doc.meta_data?.type ?? '',
-              url: doc.url ?? doc.documentUrl ?? doc.document_url ?? '',
-            })
-          );
-
-          setFormData({
-            personal: {
-              employeeId: personalSrc.employeeId || data.id || '',
-              name:
-                personalSrc.fullName ||
-                personalSrc.name ||
-                data.name ||
-                '',
-              email:
-                personalSrc.email ||
-                data.email ||
-                data.workEmail ||
-                '',
-              gender: personalSrc.gender || '',
-              dob: personalSrc.dob || '',
-              nationality: personalSrc.nationality || '',
-              bloodGroup: personalSrc.bloodGroup || '',
-              maritalStatus: personalSrc.maritalStatus || '',
-              religion: personalSrc.religion || '',
-              mobile: personalSrc.mobile || data.mobile_number || '',
-              emergency: personalSrc.emergency || '',
-              permanentAddress: personalSrc.permanentAddress || '',
-              currentAddress: personalSrc.currentAddress || '',
-              pincode: personalSrc.pincode || '',
-              bankName: personalSrc.bankName || '',
-              branchName: personalSrc.branchName || '',
-              accountNo: personalSrc.accountNo || '',
-              ifsc: personalSrc.ifsc || '',
-              profilePic: personalSrc.profilePic || data.profile_pic || '',
-            },
-            work: {
-              department:
-                workSrc.department?.id?.toString?.() ||
-                workSrc.department ||
-                '',
-              designation:
-                workSrc.designation?.id?.toString?.() ||
-                workSrc.designation ||
-                '',
-              role: workSrc.role?.id?.toString?.() || workSrc.role || '',
-              workLocation: workSrc.workLocation || '',
-              shift: workSrc.shift || '',
-              joiningDate: workSrc.joiningDate || data.joiningDate || '',
-              workType: workSrc.workType || '',
-            },
-            salary: {
-              paymentCycle: salarySrc.paymentCycle || '',
-              basicSalary: salarySrc.basicSalary || '',
-              probationStart: salarySrc.probationStart || '',
-              probationEnd: salarySrc.probationEnd || '',
-              hra: salarySrc.hra || '',
-              allowances:
-                salarySrc.allowances?.map((a: any) => ({
-                  name: a.name,
-                  amount: a.amount,
-                  description: a.description ?? '',
-                })) || [{ name: '', amount: '', description: '' }],
-            },
-            documents: normalizedDocuments,
-            password: { password: '', confirmPassword: '' },
-          });
-        } catch (err: any) {
-          Swal.fire({
-            icon: 'error',
-            title: 'Failed to load employee',
-            text: err?.message || 'Please try again later.',
-            confirmButtonColor: '#E53935',
-          });
-          navigate('/employees', { replace: true });
-        } finally {
-          setLoadingEmployee(false);
-        }
-      })();
-    } else if (!id) {
-      lastLoadedIdRef.current = '';
-    }
-  }, [location.search, mode]);
-
-  // Local storage draft
-  useEffect(() => {
-    if (mode === 'create') {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        try {
-          const parsed = JSON.parse(saved);
-          const now = Date.now();
-          const savedAt = typeof parsed?.savedAt === 'number' ? parsed.savedAt : 0;
-          const maxAgeMs = 24 * 60 * 60 * 1000; // 24 hours
-          if (savedAt && now - savedAt <= maxAgeMs && parsed?.data) {
-            setFormData(parsed.data);
-          } else {
-            localStorage.removeItem(STORAGE_KEY);
-          }
-        } catch (err) {
-          console.error('Failed to parse saved draft:', err);
-        }
+    // Early return if not in view/edit mode or no employeeId
+    if (mode === 'create' || !employeeId) {
+      if (mode === 'create') {
+        lastLoadedIdRef.current = '';
+        isFetchingRef.current = false;
+        hasDataLoadedRef.current = false; // Reset when entering create mode
       }
+      return;
     }
-  }, [mode]);
 
+    const cacheKey = `${mode}-${employeeId}`;
+    
+    // Reset cache if employeeId or mode changed (navigating to different employee/mode)
+    // This ensures we fetch new data when switching between employees or modes
+    const cacheChanged = lastLoadedIdRef.current && lastLoadedIdRef.current !== cacheKey;
+    if (cacheChanged) {
+      lastLoadedIdRef.current = '';
+      isFetchingRef.current = false;
+      hasDataLoadedRef.current = false; // Reset data loaded flag when switching employees/modes
+    }
+    
+    // CRITICAL: Check if already fetching BEFORE setting the flag
+    // This prevents React StrictMode from causing duplicate calls
+    // BUT: If cache changed, we need to fetch new data, so don't block
+    if (isFetchingRef.current && !cacheChanged) {
+      return;
+    }
+    
+    // CRITICAL: Check cache ONLY if we've loaded THIS exact employee in THIS exact mode
+    // Use ref to track loaded state instead of reading formData (which causes infinite loops)
+    // Only skip API call if:
+    // 1. Cache key matches (same employee UUID, same mode)
+    // 2. Not currently fetching (or cache changed, which means we need new data)
+    // 3. Data has been loaded (tracked by ref, not formData state)
+    // 4. Cache hasn't changed (we're not switching employees/modes)
+    if (!cacheChanged && lastLoadedIdRef.current === cacheKey && !isFetchingRef.current && hasDataLoadedRef.current) {
+      setLoadingEmployee(false);
+      return; // Skip API call - data already loaded for this employee
+    }
+    
+    // Cancel any previous request
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+      abortControllerRef.current = null;
+    }
+
+    // Create new AbortController for this request
+    const abortController = new AbortController();
+    abortControllerRef.current = abortController;
+    
+    let cancelled = false;
+    isFetchingRef.current = true; // Mark as fetching IMMEDIATELY to prevent duplicates
+    setLoadingEmployee(true); // Set loading immediately
+
+    (async () => {
+      try {
+        // Check if request was cancelled before making API call
+        if (abortController.signal.aborted || cancelled) {
+          return;
+        }
+        
+        // Call the get employee API with abort signal
+        const data = await getEmployeeById(employeeId, abortController.signal);
+        
+        // Check if request was cancelled after API call
+        if (abortController.signal.aborted || cancelled) {
+          return;
+        }
+
+        // Use utility function for normalization
+        const normalized = normalizeEmployeeData(data, mode);
+
+        // Get workLocation from cache if missing
+        if (!normalized.work.workLocation) {
+          try {
+            const cache = JSON.parse(
+              localStorage.getItem(EMPLOYEE_STORAGE_KEYS.WORK_LOCATION_CACHE) || '{}'
+            ) as Record<string, string>;
+            const cached = (data.id && cache[data.id]) || (data.employeeCode && cache[data.employeeCode]);
+            if (cached) {
+              normalized.work.workLocation = cached;
+            }
+          } catch {
+            // Ignore cache errors
+          }
+        }
+
+        // Ensure all required fields are present with proper defaults
+        const loadedFormData = {
+          personal: {
+            employeeId: normalized.personal.employeeId ?? '',
+            fullName: normalized.personal.fullName || normalized.personal.name || '',
+            name: normalized.personal.name ?? normalized.personal.fullName ?? '',
+            email: normalized.personal.email ?? '',
+            gender: normalized.personal.gender ?? '',
+            dob: normalized.personal.dob ?? '',
+            nationality: normalized.personal.nationality ?? '',
+            bloodGroup: normalized.personal.bloodGroup ?? '',
+            maritalStatus: normalized.personal.maritalStatus ?? '',
+            religion: normalized.personal.religion ?? '',
+            mobile: normalized.personal.mobile ?? '',
+            emergency: normalized.personal.emergency ?? '',
+            permanentAddress: normalized.personal.permanentAddress ?? '',
+            currentAddress: normalized.personal.currentAddress ?? '',
+            pincode: normalized.personal.pincode ?? '',
+            bankName: normalized.personal.bankName ?? '',
+            branchName: normalized.personal.branchName ?? '',
+            accountNo: normalized.personal.accountNo ?? '',
+            ifsc: normalized.personal.ifsc ?? '',
+            profilePic: normalized.personal.profilePic ?? '',
+          },
+          work: normalized.work,
+          salary: {
+            ...normalized.salary,
+            allowances: normalized.salary.allowances.map(a => ({
+              ...a,
+              description: a.description ?? '',
+            })),
+          },
+          documents: normalized.documents,
+          password: initialPasswordInfo,
+        };
+        
+          // Batch all state updates together to prevent multiple re-renders
+          if (!cancelled && !abortController.signal.aborted) {
+            // Mark this employee as loaded FIRST to prevent re-runs
+            lastLoadedIdRef.current = cacheKey;
+            isFetchingRef.current = false; // Clear fetch flag BEFORE state updates
+            hasDataLoadedRef.current = true; // Mark that data has been loaded
+            
+            // Update form data
+            setFormData({
+              personal: { ...loadedFormData.personal },
+              work: { ...loadedFormData.work },
+              salary: { ...loadedFormData.salary },
+              documents: [...loadedFormData.documents],
+              password: { ...loadedFormData.password },
+            });
+            
+            // Update store (these are Zustand actions, they won't trigger useEffect re-runs)
+            updatePersonal({
+              employeeId: loadedFormData.personal.employeeId,
+              fullName: loadedFormData.personal.name,
+              name: loadedFormData.personal.name,
+              email: loadedFormData.personal.email,
+              gender: loadedFormData.personal.gender,
+              dob: loadedFormData.personal.dob,
+              nationality: loadedFormData.personal.nationality,
+              bloodGroup: loadedFormData.personal.bloodGroup,
+              maritalStatus: loadedFormData.personal.maritalStatus,
+              religion: loadedFormData.personal.religion,
+              mobile: loadedFormData.personal.mobile,
+              emergency: loadedFormData.personal.emergency,
+              permanentAddress: loadedFormData.personal.permanentAddress,
+              currentAddress: loadedFormData.personal.currentAddress,
+              pincode: loadedFormData.personal.pincode,
+              bankName: loadedFormData.personal.bankName,
+              branchName: loadedFormData.personal.branchName,
+              accountNo: loadedFormData.personal.accountNo,
+              ifsc: loadedFormData.personal.ifsc,
+              profilePic: loadedFormData.personal.profilePic,
+            });
+            updateWork(loadedFormData.work);
+            updateSalary(loadedFormData.salary);
+            updateDocuments(loadedFormData.documents);
+            updatePassword(loadedFormData.password);
+            
+            abortControllerRef.current = null; // Clear abort controller
+            
+            // Clear loading state last
+            setLoadingEmployee(false);
+          }
+      } catch (err) {
+        // Don't handle errors if request was aborted
+        if (cancelled || abortController.signal.aborted) {
+          return;
+        }
+        
+        // Check if error is due to abort
+        if (err instanceof Error && err.name === 'AbortError') {
+          return;
+        }
+        
+        isFetchingRef.current = false; // Clear fetch flag on error
+        hasDataLoadedRef.current = false; // Reset data loaded flag on error
+        abortControllerRef.current = null; // Clear abort controller
+        
+        const errorMessage = err instanceof Error ? err.message : 'Please try again later.';
+        Swal.fire({
+          icon: 'error',
+          title: 'Failed to load employee',
+          text: errorMessage,
+          confirmButtonColor: '#E53935',
+        });
+        setLoadingEmployee(false);
+        navigate('/employees', { replace: true });
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+      // Abort the request if component unmounts or dependencies change
+      if (abortControllerRef.current) {
+        abortControllerRef.current.abort();
+        abortControllerRef.current = null;
+      }
+      isFetchingRef.current = false; // Clear fetch flag on cleanup
+      // Don't reset hasDataLoadedRef here - it should persist across re-renders
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode, employeeId, navigate]); // Store functions are stable, don't include them
+
+  // Local storage draft loading - only when entering create mode fresh
+  const hasCheckedDraftRef = useRef(false);
+  const initialFormStateRef = useRef(INITIAL_FORM_STATE);
+  
+  useEffect(() => {
+    // Only run in create mode and only once
+    if (mode !== 'create') {
+      // Reset draft check flag when leaving create mode
+      hasCheckedDraftRef.current = false;
+      return;
+    }
+
+    // Prevent multiple runs
+    if (hasCheckedDraftRef.current) {
+      return;
+    }
+
+    hasCheckedDraftRef.current = true;
+    const saved = localStorage.getItem(EMPLOYEE_STORAGE_KEYS.DRAFT_DATA);
+    
+    // Use a single batch update to prevent multiple re-renders
+    const resetForm = () => {
+      setFormData(initialFormStateRef.current);
+      updatePersonal({} as PersonalInfo);
+      updateWork({} as WorkInfo);
+      updateSalary({} as SalaryInfo);
+      updateDocuments([]);
+      updatePassword({ password: '', confirmPassword: '' });
+    };
+    
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        const now = Date.now();
+        const savedAt = typeof parsed?.savedAt === 'number' ? parsed.savedAt : 0;
+        
+        if (savedAt && now - savedAt <= EMPLOYEE_DRAFT_CONFIG.MAX_AGE_MS && parsed?.data) {
+          // Ask user before loading draft
+          Swal.fire({
+            title: 'Restore draft?',
+            text: 'You have unsaved changes. Would you like to restore them?',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: 'Restore',
+            cancelButtonText: 'Discard',
+          }).then((result) => {
+            if (result.isConfirmed) {
+              setFormData(parsed.data);
+              // Update store after setting form data
+              updatePersonal(parsed.data.personal || ({} as PersonalInfo));
+              updateWork(parsed.data.work || ({} as WorkInfo));
+              updateSalary(parsed.data.salary || ({} as SalaryInfo));
+              updateDocuments(parsed.data.documents || []);
+              updatePassword(parsed.data.password || { password: '', confirmPassword: '' });
+            } else {
+              localStorage.removeItem(EMPLOYEE_STORAGE_KEYS.DRAFT_DATA);
+              resetForm();
+            }
+          });
+        } else {
+          localStorage.removeItem(EMPLOYEE_STORAGE_KEYS.DRAFT_DATA);
+          resetForm();
+        }
+      } catch (err) {
+        localStorage.removeItem(EMPLOYEE_STORAGE_KEYS.DRAFT_DATA);
+        resetForm();
+      }
+    } else {
+      // No draft - ensure form is reset
+      resetForm();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode]); // Only depend on mode, store functions are stable
+
+  // Local storage draft saving
   useEffect(() => {
     if (mode === 'create') {
       const timeout = setTimeout(() => {
         try {
           localStorage.setItem(
-            STORAGE_KEY,
+            EMPLOYEE_STORAGE_KEYS.DRAFT_DATA,
             JSON.stringify({
               savedAt: Date.now(),
               data: {
                 ...formData,
                 // Never persist passwords in drafts
-                password: { password: '', confirmPassword: '' },
+                password: initialPasswordInfo,
               },
             })
           );
         } catch (e) {
-          // ignore quota errors
+          if (e instanceof DOMException && e.name === 'QuotaExceededError') {
+            Swal.fire({
+              icon: 'warning',
+              title: 'Storage Full',
+              text: 'Unable to save draft. Please clear browser storage.',
+              timer: 3000,
+              showConfirmButton: false,
+            });
+          }
         }
-      }, 800);
+      }, EMPLOYEE_DRAFT_CONFIG.DEBOUNCE_MS);
       return () => clearTimeout(timeout);
     }
   }, [formData, mode]);
 
-  // Step navigation
-  const handleContinue = () => {
+  // Step navigation with useCallback
+  const handleContinue = useCallback(() => {
     const currentIndex = EMPLOYEE_CREATION_STEPS.indexOf(activeSection);
     const nextStep = EMPLOYEE_CREATION_STEPS[currentIndex + 1];
     if (!completedSteps.includes(activeSection)) {
-      setCompletedSteps([...completedSteps, activeSection]);
+      setCompletedSteps(prev => [...prev, activeSection]);
     }
     if (nextStep) navigate(`/employees/create/${nextStep}${location.search}`);
-  };
+  }, [activeSection, completedSteps, location.search, navigate]);
 
-  const handleBack = () => {
+  const handleBack = useCallback(() => {
     const currentIndex = EMPLOYEE_CREATION_STEPS.indexOf(activeSection);
     const prevStep = EMPLOYEE_CREATION_STEPS[currentIndex - 1];
     if (prevStep) navigate(`/employees/create/${prevStep}${location.search}`);
-  };
+  }, [activeSection, location.search, navigate]);
 
-  const validateSection = (section: EmployeeStep) => {
-    try {
-      const schema = employeeSchema.shape[section] as z.ZodTypeAny;
-      schema.parse(formData[section]);
-      return true;
-    } catch (err: any) {
-      const message = err.errors?.[0]?.message || 'Validation failed';
+  // Validation helper
+  const validateSection = useCallback((section: EmployeeStep): boolean => {
+    const result = validateAllSections([section], formData);
+    if (!result.isValid) {
       Swal.fire({
         icon: 'error',
         title: 'Validation Error',
-        text: message,
+        html: result.errors.map(e => `<p>${e}</p>`).join(''),
         confirmButtonColor: '#E53935',
       });
-    }
     return false;
-  };
-
-  // ------------------------
-  // Section rendering
-  // ------------------------
-  const canEdit = (section: EmployeeStep): boolean => {
-    if (!roleId) return false;
-    // Password: Admin only
-    if (section === 'password') {
-      return roleId === ROLE_MAP.Admin;
     }
-    // Other sections: Admin or HR
-    return roleId === ROLE_MAP.Admin || roleId === ROLE_MAP.HR;
-  };
+    return true;
+  }, [formData]);
 
-  const renderEditButton = (section: EmployeeStep) => {
-    const q = new URLSearchParams(location.search);
-    const id = q.get('id') || '';
-    if (mode !== 'view' || !canEdit(section) || !id) return null;
+  // Edit button renderer with memoized employeeId
+  const renderEditButton = useCallback((section: EmployeeStep) => {
+    if (mode !== 'view' || !canEditEmployeeSection(section, roleId) || !employeeId) return null;
     return (
       <Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: 1 }}>
         <Button
           variant='contained'
           size='small'
-          onClick={() => navigate(`/employees/create/${section}?mode=edit&id=${id}`)}
+          onClick={() => navigate(`/employees/create/${section}?mode=edit&id=${employeeId}`)}
           sx={{ textTransform: 'none', backgroundColor: '#1e1a55', '&:hover': { backgroundColor: '#14113d' } }}
         >
           Edit
         </Button>
       </Box>
     );
-  };
+  }, [mode, roleId, employeeId, navigate]);
+
+  // Memoized onChange handlers to prevent infinite loops
+  const handlePersonalChange = useCallback((values: typeof initialPersonalInfo) => {
+    // Use functional update to prevent unnecessary re-renders
+    setFormData(prev => {
+      // Deep comparison - normalize values for comparison (handle undefined vs empty string)
+      const normalize = (val: string | undefined): string => (val ?? '').trim();
+      const prevPersonal = prev.personal;
+      // Ensure fullName is set
+      const personalWithFullName = {
+        ...values,
+        fullName: values.name || prevPersonal.fullName || '',
+      };
+      
+      // Compare all fields - if nothing changed, return previous state
+      const fieldsToCompare: (keyof typeof initialPersonalInfo)[] = [
+        'employeeId', 'name', 'email', 'gender', 'dob', 'nationality',
+        'bloodGroup', 'maritalStatus', 'religion', 'mobile', 'emergency',
+        'permanentAddress', 'currentAddress', 'pincode', 'bankName',
+        'branchName', 'accountNo', 'ifsc', 'profilePic'
+      ];
+      
+      const hasChanged = fieldsToCompare.some(
+        key => normalize(prevPersonal[key]) !== normalize(values[key])
+      );
+      
+      // If nothing changed, return previous state to prevent re-render
+      if (!hasChanged) {
+        return prev;
+      }
+      
+      return { 
+        ...prev, 
+        personal: {
+          ...values,
+          fullName: values.name || prev.personal.fullName || '',
+        },
+      };
+    });
+    
+    // Update store (this is separate from local state)
+    updatePersonal({
+      employeeId: values.employeeId,
+      fullName: values.name || '',
+      name: values.name || '',
+      email: values.email,
+      gender: values.gender,
+      dob: values.dob,
+      nationality: values.nationality,
+      bloodGroup: values.bloodGroup,
+      maritalStatus: values.maritalStatus,
+      religion: values.religion,
+      mobile: values.mobile,
+      emergency: values.emergency,
+      permanentAddress: values.permanentAddress,
+      currentAddress: values.currentAddress,
+      pincode: values.pincode,
+      bankName: values.bankName,
+      branchName: values.branchName,
+      accountNo: values.accountNo,
+      ifsc: values.ifsc,
+      profilePic: values.profilePic,
+    });
+  }, [updatePersonal]);
+
+  const handleWorkChange = useCallback((values: typeof initialWorkInfo) => {
+    setFormData(prev => ({ ...prev, work: values }));
+    updateWork({
+      department: values.department,
+      designation: values.designation,
+      role: values.role,
+      workLocation: values.workLocation,
+      shift: values.shift,
+      joiningDate: values.joiningDate,
+      workType: values.workType,
+    });
+  }, [updateWork]);
+
+  const handleSalaryChange = useCallback((values: typeof initialSalaryInfo) => {
+    setFormData(prev => ({
+      ...prev,
+      salary: {
+        ...values,
+        probationStart: values.probationStart ?? '',
+        probationEnd: values.probationEnd ?? '',
+        hra: values.hra ?? '',
+        allowances: values.allowances.map(a => ({
+          name: a.name,
+          amount: a.amount,
+          description: a.description ?? '',
+        })),
+      },
+    }));
+    updateSalary({
+      paymentCycle: values.paymentCycle,
+      basicSalary: values.basicSalary,
+      probationStart: values.probationStart ?? '',
+      probationEnd: values.probationEnd ?? '',
+      hra: values.hra ?? '',
+      allowances: values.allowances.map(a => ({
+        name: a.name,
+        amount: a.amount,
+        description: a.description ?? '',
+      })),
+    });
+  }, [updateSalary]);
+
+  const handleDocumentsChange = useCallback((updatedDocs: DocumentInfo[]) => {
+    setFormData(prev => ({ ...prev, documents: updatedDocs }));
+    updateDocuments(updatedDocs.map(d => ({ name: d.name, url: d.url })));
+  }, [updateDocuments]);
+
+  const handlePasswordChange = useCallback((values: typeof initialPasswordInfo) => {
+    setFormData(prev => ({ ...prev, password: values }));
+    updatePassword({ password: values.password, confirmPassword: values.confirmPassword });
+  }, [updatePassword]);
+  // Memoize personal form values to prevent infinite loops
+  const personalFormValues = useMemo(() => ({
+    employeeId: formData.personal.employeeId,
+    name: formData.personal.name || formData.personal.fullName || '',
+    email: formData.personal.email || '',
+    gender: formData.personal.gender,
+    dob: formData.personal.dob,
+    nationality: formData.personal.nationality,
+    bloodGroup: formData.personal.bloodGroup,
+    maritalStatus: formData.personal.maritalStatus,
+    religion: formData.personal.religion,
+    mobile: formData.personal.mobile,
+    emergency: formData.personal.emergency,
+    permanentAddress: formData.personal.permanentAddress,
+    currentAddress: formData.personal.currentAddress,
+    pincode: formData.personal.pincode,
+    bankName: formData.personal.bankName,
+    branchName: formData.personal.branchName,
+    accountNo: formData.personal.accountNo,
+    ifsc: formData.personal.ifsc,
+    profilePic: formData.personal.profilePic || '',
+  }), [
+    formData.personal.employeeId,
+    formData.personal.name,
+    formData.personal.fullName,
+    formData.personal.email,
+    formData.personal.gender,
+    formData.personal.dob,
+    formData.personal.nationality,
+    formData.personal.bloodGroup,
+    formData.personal.maritalStatus,
+    formData.personal.religion,
+    formData.personal.mobile,
+    formData.personal.emergency,
+    formData.personal.permanentAddress,
+    formData.personal.currentAddress,
+    formData.personal.pincode,
+    formData.personal.bankName,
+    formData.personal.branchName,
+    formData.personal.accountNo,
+    formData.personal.ifsc,
+    formData.personal.profilePic,
+  ]);
+
   const renderSection = () => {
     switch (activeSection) {
       case 'personal':
@@ -452,37 +651,16 @@ const CreateEmployeePage = () => {
           <>
             {renderEditButton('personal')}
             <PersonalInfoForm
-              values={formData.personal}
-              onChange={values => {
-                setFormData(prev => ({ ...prev, personal: values }));
-                updatePersonal({
-                  employeeId: values.employeeId,
-                  fullName: values.name,
-                  name: values.name,
-                  email: values.email,
-                  gender: values.gender,
-                  dob: values.dob,
-                  nationality: values.nationality,
-                  bloodGroup: values.bloodGroup,
-                  maritalStatus: values.maritalStatus,
-                  religion: values.religion,
-                  mobile: values.mobile,
-                  emergency: values.emergency,
-                  permanentAddress: values.permanentAddress,
-                  currentAddress: values.currentAddress,
-                  pincode: values.pincode,
-                  bankName: values.bankName,
-                  branchName: values.branchName,
-                  accountNo: values.accountNo,
-                  ifsc: values.ifsc,
-                  profilePic: values.profilePic,
-                });
-              }}
+              key={`personal-${employeeId}-${mode}-${dataLoadKey}`}
+              values={personalFormValues}
+              onChange={handlePersonalChange}
               onCancel={() => {
                 // Clear draft and reset form
                 try {
-                  localStorage.removeItem(STORAGE_KEY);
-                } catch {}
+                  localStorage.removeItem(EMPLOYEE_STORAGE_KEYS.DRAFT_DATA);
+                } catch {
+                  // Ignore errors
+                }
                 setFormData(INITIAL_FORM_STATE);
                 updatePersonal({
                   employeeId: '',
@@ -526,24 +704,78 @@ const CreateEmployeePage = () => {
                 updateDocuments([]);
                 updatePassword({ password: '', confirmPassword: '' });
               }}
-              onContinue={() => {
+              onContinue={async () => {
                 if (mode === 'edit') {
-                  const q = new URLSearchParams(location.search);
-                  const id = q.get('id') || '';
-                  if (!id) return;
-                  if (isUpdating) return;
-                  (async () => {
-                    setIsUpdating(true);
-                    const res = await useEmployeeCreateStore.getState().updateEmployeeSectionAction(id, 'personal');
+                  // Generate unique request ID for this update attempt
+                  const requestId = `personal-${Date.now()}-${Math.random()}`;
+                  
+                  // CRITICAL: Check if update is already in progress
+                  if (!employeeId || isUpdating || isUpdatingRef.current) {
+                    return;
+                  }
+                  
+                  // CRITICAL: Set refs IMMEDIATELY and atomically to prevent duplicate calls
+                  isUpdatingRef.current = true;
+                  currentUpdateRequestIdRef.current = requestId;
+                  setIsUpdating(true);
+                  
+                  try {
+                    // CRITICAL: Sync formData to store before updating
+                    // This ensures the store has the latest values from the form
+                    updatePersonal({
+                      employeeId: formData.personal.employeeId,
+                      fullName: formData.personal.fullName || formData.personal.name || '',
+                      name: formData.personal.name || '',
+                      email: formData.personal.email,
+                      gender: formData.personal.gender,
+                      dob: formData.personal.dob,
+                      nationality: formData.personal.nationality,
+                      bloodGroup: formData.personal.bloodGroup,
+                      maritalStatus: formData.personal.maritalStatus,
+                      religion: formData.personal.religion,
+                      mobile: formData.personal.mobile,
+                      emergency: formData.personal.emergency,
+                      permanentAddress: formData.personal.permanentAddress,
+                      currentAddress: formData.personal.currentAddress,
+                      pincode: formData.personal.pincode,
+                      bankName: formData.personal.bankName,
+                      branchName: formData.personal.branchName,
+                      accountNo: formData.personal.accountNo,
+                      ifsc: formData.personal.ifsc,
+                      profilePic: formData.personal.profilePic,
+                    });
+                    
+                    // Double-check request ID hasn't changed (another request started)
+                    if (currentUpdateRequestIdRef.current !== requestId) {
+                      return;
+                    }
+                    
+                    const res = await updateEmployeeSectionAction(employeeId, 'personal');
+                    
+                    // Triple-check request ID before processing result
+                    if (currentUpdateRequestIdRef.current !== requestId) {
+                      return;
+                    }
+                    
                     if (res.success) {
                       Swal.fire({ icon: 'success', title: 'Updated', text: 'Personal info updated', timer: 1200, showConfirmButton: false });
-                      navigate(`/employees/create/personal?mode=view&id=${id}`, { replace: true });
+                      navigate(`/employees/create/personal?mode=view&id=${employeeId}`, { replace: true });
                     } else {
                       Swal.fire({ icon: 'error', title: 'Update failed', text: res.message || 'Try again' });
                     }
-                    setIsUpdating(false);
-                  })();
-                } else if (validateSection('personal')) handleContinue();
+                  } catch (error) {
+                    Swal.fire({ icon: 'error', title: 'Error', text: 'An unexpected error occurred' });
+                  } finally {
+                    // Only clear if this is still the current request
+                    if (currentUpdateRequestIdRef.current === requestId) {
+                      isUpdatingRef.current = false;
+                      currentUpdateRequestIdRef.current = null;
+                      setIsUpdating(false);
+                    }
+                  }
+                } else if (validateSection('personal')) {
+                  handleContinue();
+                }
               }}
               mode={mode}
             />
@@ -554,38 +786,68 @@ const CreateEmployeePage = () => {
           <>
             {renderEditButton('work')}
             <WorkInfoForm
+              key={`work-${employeeId}-${mode}-${dataLoadKey}`}
               values={formData.work}
-              onChange={values => {
-                setFormData(prev => ({ ...prev, work: values }));
-                updateWork({
-                  department: values.department,
-                  designation: values.designation,
-                  role: values.role,
-                  workLocation: values.workLocation,
-                  shift: values.shift,
-                  joiningDate: values.joiningDate,
-                  workType: values.workType,
-                });
-              }}
+              onChange={handleWorkChange}
               onBack={handleBack}
-              onContinue={() => {
+              onContinue={async () => {
                 if (mode === 'edit') {
-                  const q = new URLSearchParams(location.search);
-                  const id = q.get('id') || '';
-                  if (!id) return;
-                  if (isUpdating) return;
-                  (async () => {
-                    setIsUpdating(true);
-                    const res = await useEmployeeCreateStore.getState().updateEmployeeSectionAction(id, 'work');
+                  // Generate unique request ID for this update attempt
+                  const requestId = `work-${Date.now()}-${Math.random()}`;
+                  
+                  // CRITICAL: Check if update is already in progress
+                  if (!employeeId || isUpdating || isUpdatingRef.current) {
+                    return;
+                  }
+                  
+                  // CRITICAL: Set refs IMMEDIATELY and atomically to prevent duplicate calls
+                  isUpdatingRef.current = true;
+                  currentUpdateRequestIdRef.current = requestId;
+                  setIsUpdating(true);
+                  
+                  try {
+                    // CRITICAL: Sync formData to store before updating
+                    updateWork({
+                      department: formData.work.department,
+                      designation: formData.work.designation,
+                      role: formData.work.role,
+                      workLocation: formData.work.workLocation,
+                      shift: formData.work.shift,
+                      joiningDate: formData.work.joiningDate,
+                      workType: formData.work.workType,
+                    });
+                    
+                    // Double-check request ID hasn't changed (another request started)
+                    if (currentUpdateRequestIdRef.current !== requestId) {
+                      return;
+                    }
+                    
+                    const res = await updateEmployeeSectionAction(employeeId, 'work');
+                    
+                    // Triple-check request ID before processing result
+                    if (currentUpdateRequestIdRef.current !== requestId) {
+                      return;
+                    }
+                    
                     if (res.success) {
                       Swal.fire({ icon: 'success', title: 'Updated', text: 'Work info updated', timer: 1200, showConfirmButton: false });
-                      navigate(`/employees/create/work?mode=view&id=${id}`, { replace: true });
+                      navigate(`/employees/create/work?mode=view&id=${employeeId}`, { replace: true });
                     } else {
                       Swal.fire({ icon: 'error', title: 'Update failed', text: res.message || 'Try again' });
                     }
-                    setIsUpdating(false);
-                  })();
-                } else if (validateSection('work')) handleContinue();
+                  } catch (error) {
+                    Swal.fire({ icon: 'error', title: 'Error', text: 'An unexpected error occurred' });
+                  } finally {
+                    // Only clear if this is still the current request
+                    if (currentUpdateRequestIdRef.current === requestId) {
+                      isUpdatingRef.current = false;
+                      currentUpdateRequestIdRef.current = null;
+                      setIsUpdating(false);
+                    }
+                  }
+                } else if (validateSection('work')) {
+                  handleContinue();
+                }
               }}
               mode={mode}
             />
@@ -597,53 +859,77 @@ const CreateEmployeePage = () => {
             {renderEditButton('salary')}
             <SalaryDetailsForm
               values={formData.salary}
-              onChange={values => {
-                setFormData(prev => ({
-                  ...prev,
-                  salary: {
-                    ...values,
-                    probationStart: values.probationStart ?? '',
-                    probationEnd: values.probationEnd ?? '',
-                    hra: values.hra ?? '',
-                    allowances: values.allowances.map(a => ({
-                      name: a.name,
-                      amount: a.amount,
-                      description: a.description ?? '',
-                    })),
-                  },
-                }));
-                updateSalary({
-                  paymentCycle: values.paymentCycle,
-                  basicSalary: values.basicSalary,
-                  probationStart: values.probationStart ?? '',
-                  probationEnd: values.probationEnd ?? '',
-                  hra: values.hra ?? '',
-                  allowances: values.allowances.map(a => ({
-                    name: a.name,
-                    amount: a.amount,
-                    description: a.description ?? '',
-                  })),
-                });
-              }}
+              onChange={handleSalaryChange}
               onBack={handleBack}
-              onContinue={() => {
+              onContinue={async () => {
                 if (mode === 'edit') {
-                  const q = new URLSearchParams(location.search);
-                  const id = q.get('id') || '';
-                  if (!id) return;
-                  if (isUpdating) return;
-                  (async () => {
-                    setIsUpdating(true);
-                    const res = await useEmployeeCreateStore.getState().updateEmployeeSectionAction(id, 'salary');
+                  // Generate unique request ID for this update attempt
+                  const requestId = `salary-${Date.now()}-${Math.random()}`;
+                  
+                  // CRITICAL: Check if update is already in progress
+                  if (!employeeId || isUpdating || isUpdatingRef.current) {
+                    return;
+                  }
+                  
+                  // CRITICAL: Set refs IMMEDIATELY and atomically to prevent duplicate calls
+                  isUpdatingRef.current = true;
+                  currentUpdateRequestIdRef.current = requestId;
+                  setIsUpdating(true);
+                  
+                  try {
+                    // CRITICAL: Sync formData to store before updating
+                    updateSalary({
+                      paymentCycle: formData.salary.paymentCycle,
+                      basicSalary: formData.salary.basicSalary,
+                      probationStart: formData.salary.probationStart,
+                      probationEnd: formData.salary.probationEnd,
+                      hra: formData.salary.hra,
+                      allowances: formData.salary.allowances.map(a => ({
+                        name: a.name,
+                        amount: a.amount,
+                        description: a.description ?? '',
+                      })),
+                    });
+                    // Also sync personal data for bank details
+                    updatePersonal({
+                      ...useEmployeeCreateStore.getState().personal,
+                      bankName: formData.personal.bankName,
+                      branchName: formData.personal.branchName,
+                      accountNo: formData.personal.accountNo,
+                      ifsc: formData.personal.ifsc,
+                    });
+                    
+                    // Double-check request ID hasn't changed (another request started)
+                    if (currentUpdateRequestIdRef.current !== requestId) {
+                      return;
+                    }
+                    
+                    const res = await updateEmployeeSectionAction(employeeId, 'salary');
+                    
+                    // Triple-check request ID before processing result
+                    if (currentUpdateRequestIdRef.current !== requestId) {
+                      return;
+                    }
+                    
                     if (res.success) {
                       Swal.fire({ icon: 'success', title: 'Updated', text: 'Salary details updated', timer: 1200, showConfirmButton: false });
-                      navigate(`/employees/create/salary?mode=view&id=${id}`, { replace: true });
+                      navigate(`/employees/create/salary?mode=view&id=${employeeId}`, { replace: true });
                     } else {
                       Swal.fire({ icon: 'error', title: 'Update failed', text: res.message || 'Try again' });
                     }
-                    setIsUpdating(false);
-                  })();
-                } else if (validateSection('salary')) handleContinue();
+                  } catch (error) {
+                    Swal.fire({ icon: 'error', title: 'Error', text: 'An unexpected error occurred' });
+                  } finally {
+                    // Only clear if this is still the current request
+                    if (currentUpdateRequestIdRef.current === requestId) {
+                      isUpdatingRef.current = false;
+                      currentUpdateRequestIdRef.current = null;
+                      setIsUpdating(false);
+                    }
+                  }
+                } else if (validateSection('salary')) {
+                  handleContinue();
+                }
               }}
               mode={mode}
             />
@@ -655,28 +941,55 @@ const CreateEmployeePage = () => {
             {renderEditButton('documents')}
             <DocumentUploadForm
               values={formData.documents}
-              onChange={updatedDocs => {
-                setFormData(prev => ({ ...prev, documents: updatedDocs }));
-                updateDocuments(updatedDocs.map(d => ({ name: d.name, url: d.url })));
-              }}
+              onChange={handleDocumentsChange}
               onBack={handleBack}
-              onContinue={() => {
+              onContinue={async () => {
                 if (mode === 'edit') {
-                  const q = new URLSearchParams(location.search);
-                  const id = q.get('id') || '';
-                  if (!id) return;
-                  if (isUpdating) return;
-                  (async () => {
-                    setIsUpdating(true);
-                    const res = await useEmployeeCreateStore.getState().updateEmployeeSectionAction(id, 'documents');
+                  // Generate unique request ID for this update attempt
+                  const requestId = `documents-${Date.now()}-${Math.random()}`;
+                  
+                  // CRITICAL: Check if update is already in progress
+                  if (!employeeId || isUpdating || isUpdatingRef.current) {
+                    return;
+                  }
+                  
+                  // CRITICAL: Set refs IMMEDIATELY and atomically to prevent duplicate calls
+                  isUpdatingRef.current = true;
+                  currentUpdateRequestIdRef.current = requestId;
+                  setIsUpdating(true);
+                  
+                  try {
+                    // CRITICAL: Sync formData to store before updating
+                    updateDocuments(formData.documents);
+                    
+                    // Double-check request ID hasn't changed (another request started)
+                    if (currentUpdateRequestIdRef.current !== requestId) {
+                      return;
+                    }
+                    
+                    const res = await updateEmployeeSectionAction(employeeId, 'documents');
+                    
+                    // Triple-check request ID before processing result
+                    if (currentUpdateRequestIdRef.current !== requestId) {
+                      return;
+                    }
+                    
                     if (res.success) {
                       Swal.fire({ icon: 'success', title: 'Updated', text: 'Documents updated', timer: 1200, showConfirmButton: false });
-                      navigate(`/employees/create/documents?mode=view&id=${id}`, { replace: true });
+                      navigate(`/employees/create/documents?mode=view&id=${employeeId}`, { replace: true });
                     } else {
                       Swal.fire({ icon: 'error', title: 'Update failed', text: res.message || 'Try again' });
                     }
-                    setIsUpdating(false);
-                  })();
+                  } catch (error) {
+                    Swal.fire({ icon: 'error', title: 'Error', text: 'An unexpected error occurred' });
+                  } finally {
+                    // Only clear if this is still the current request
+                    if (currentUpdateRequestIdRef.current === requestId) {
+                      isUpdatingRef.current = false;
+                      currentUpdateRequestIdRef.current = null;
+                      setIsUpdating(false);
+                    }
+                  }
                 } else {
                   handleContinue();
                 }
@@ -691,50 +1004,168 @@ const CreateEmployeePage = () => {
             {renderEditButton('password')}
             <PasswordSetup
               values={formData.password}
-              onChange={values => {
-                setFormData(prev => ({ ...prev, password: values }));
-                updatePassword({ password: values.password, confirmPassword: values.confirmPassword });
-              }}
+              onChange={handlePasswordChange}
               onBack={handleBack}
               onContinue={async () => {
                 if (mode === 'edit') {
-                  const q = new URLSearchParams(location.search);
-                  const id = q.get('id') || '';
-                  if (!id) return;
-                  if (isUpdating) return;
-                  setIsUpdating(true);
-                  const res = await useEmployeeCreateStore.getState().updateEmployeeSectionAction(id, 'password');
-                  if (res.success) {
-                    Swal.fire({ icon: 'success', title: 'Updated', text: 'Password updated', timer: 1200, showConfirmButton: false });
-                    navigate(`/employees/create/password?mode=view&id=${id}`, { replace: true });
-                  } else {
-                    Swal.fire({ icon: 'error', title: 'Update failed', text: res.message || 'Try again' });
+                  // Generate unique request ID for this update attempt
+                  const requestId = `password-${Date.now()}-${Math.random()}`;
+                  
+                  // CRITICAL: Check if update is already in progress
+                  if (!employeeId || isUpdating || isUpdatingRef.current) {
+                    return;
                   }
-                  setIsUpdating(false);
+                  
+                  // CRITICAL: Set refs IMMEDIATELY and atomically to prevent duplicate calls
+                  isUpdatingRef.current = true;
+                  currentUpdateRequestIdRef.current = requestId;
+                  setIsUpdating(true);
+                  
+                  try {
+                    // CRITICAL: Sync formData to store before updating
+                    updatePassword({
+                      password: formData.password.password,
+                      confirmPassword: formData.password.confirmPassword,
+                    });
+                    
+                    // Double-check request ID hasn't changed (another request started)
+                    if (currentUpdateRequestIdRef.current !== requestId) {
+                      return;
+                    }
+                    
+                    const res = await updateEmployeeSectionAction(employeeId, 'password');
+                    
+                    // Triple-check request ID before processing result
+                    if (currentUpdateRequestIdRef.current !== requestId) {
+                      return;
+                    }
+                    
+                    if (res.success) {
+                      Swal.fire({ icon: 'success', title: 'Updated', text: 'Password updated', timer: 1200, showConfirmButton: false });
+                      navigate(`/employees/create/password?mode=view&id=${employeeId}`, { replace: true });
+                    } else {
+                      Swal.fire({ icon: 'error', title: 'Update failed', text: res.message || 'Try again' });
+                    }
+                  } catch (error) {
+                    Swal.fire({ icon: 'error', title: 'Error', text: 'An unexpected error occurred' });
+                  } finally {
+                    // Only clear if this is still the current request
+                    if (currentUpdateRequestIdRef.current === requestId) {
+                      isUpdatingRef.current = false;
+                      currentUpdateRequestIdRef.current = null;
+                      setIsUpdating(false);
+                    }
+                  }
                 } else {
                   const sections: EmployeeStep[] = ['personal', 'work', 'salary', 'documents', 'password'];
-                  const allValid = sections.every(section => validateSection(section));
-                  if (allValid && !isSubmitting) {
-                    setIsSubmitting(true);
-                    // Send complete form data to API
-                    const { success, message, employeeId } = await createEmployeeAction();
+                  const validationResult = validateAllSections(sections, formData);
+                  
+                  if (!validationResult.isValid) {
+                    Swal.fire({
+                      icon: 'error',
+                      title: 'Validation Errors',
+                      html: validationResult.errors.map(e => `<p>${e}</p>`).join(''),
+                      confirmButtonColor: '#E53935',
+                    });
+                    return;
+                  }
+
+                  // Generate unique request ID for this create attempt
+                  const requestId = `create-${Date.now()}-${Math.random()}`;
+                  
+                  // CRITICAL: Check if create is already in progress
+                  if (isSubmitting || isSubmittingRef.current) {
+                    return;
+                  }
+                  
+                  // CRITICAL: Set refs IMMEDIATELY and atomically to prevent duplicate calls
+                  isSubmittingRef.current = true;
+                  currentCreateRequestIdRef.current = requestId;
+                  setIsSubmitting(true);
+                  
+                  try {
+                    // CRITICAL: Sync formData to store before creating employee
+                    // This ensures the store has the latest values from the form
+                    updatePersonal({
+                      employeeId: formData.personal.employeeId,
+                      fullName: formData.personal.fullName || formData.personal.name || '',
+                      name: formData.personal.name || '',
+                      email: formData.personal.email,
+                      gender: formData.personal.gender,
+                      dob: formData.personal.dob,
+                      nationality: formData.personal.nationality,
+                      bloodGroup: formData.personal.bloodGroup,
+                      maritalStatus: formData.personal.maritalStatus,
+                      religion: formData.personal.religion,
+                      mobile: formData.personal.mobile,
+                      emergency: formData.personal.emergency,
+                      permanentAddress: formData.personal.permanentAddress,
+                      currentAddress: formData.personal.currentAddress,
+                      pincode: formData.personal.pincode,
+                      bankName: formData.personal.bankName,
+                      branchName: formData.personal.branchName,
+                      accountNo: formData.personal.accountNo,
+                      ifsc: formData.personal.ifsc,
+                      profilePic: formData.personal.profilePic,
+                    });
+                    updateWork({
+                      department: formData.work.department,
+                      designation: formData.work.designation,
+                      role: formData.work.role,
+                      workLocation: formData.work.workLocation,
+                      shift: formData.work.shift,
+                      joiningDate: formData.work.joiningDate,
+                      workType: formData.work.workType,
+                    });
+                    updateSalary({
+                      paymentCycle: formData.salary.paymentCycle,
+                      basicSalary: formData.salary.basicSalary,
+                      probationStart: formData.salary.probationStart,
+                      probationEnd: formData.salary.probationEnd,
+                      hra: formData.salary.hra,
+                      allowances: formData.salary.allowances.map(a => ({
+                        name: a.name,
+                        amount: a.amount,
+                        description: a.description ?? '',
+                      })),
+                    });
+                    updateDocuments(formData.documents);
+                    updatePassword({
+                      password: formData.password.password,
+                      confirmPassword: formData.password.confirmPassword,
+                    });
+                    
+                    // Double-check request ID hasn't changed (another request started)
+                    if (currentCreateRequestIdRef.current !== requestId) {
+                      return;
+                    }
+                    
+                    const { success, message, employeeId: createdId } = await createEmployeeAction();
+                    
+                    // Triple-check request ID before processing result
+                    if (currentCreateRequestIdRef.current !== requestId) {
+                      return;
+                    }
+                    
                     if (success) {
-                      localStorage.removeItem(STORAGE_KEY);
+                      localStorage.removeItem(EMPLOYEE_STORAGE_KEYS.DRAFT_DATA);
                       Swal.fire({
                         icon: 'success',
                         title: 'Employee Created!',
                         text: 'Employee has been successfully created.',
                         confirmButtonColor: '#4CAF50',
                       });
-                      if (employeeId) {
-                        // Cache workLocation for view fallback if backend omits it
+                        
+                      // Cache workLocation for view fallback if backend omits it
+                      if (createdId && formData.work.workLocation) {
                         try {
-                          const cacheKey = 'employeeWorkLocationCache';
-                          const raw = localStorage.getItem(cacheKey);
+                          const raw = localStorage.getItem(EMPLOYEE_STORAGE_KEYS.WORK_LOCATION_CACHE);
                           const cache = raw ? JSON.parse(raw) : {};
-                          cache[employeeId] = formData.work.workLocation || '';
-                          localStorage.setItem(cacheKey, JSON.stringify(cache));
-                        } catch {}
+                          cache[createdId] = formData.work.workLocation;
+                          localStorage.setItem(EMPLOYEE_STORAGE_KEYS.WORK_LOCATION_CACHE, JSON.stringify(cache));
+                        } catch {
+                          // Ignore cache errors
+                        }
                       }
                       navigate('/employees');
                     } else {
@@ -745,7 +1176,19 @@ const CreateEmployeePage = () => {
                         confirmButtonColor: '#E53935',
                       });
                     }
-                    setIsSubmitting(false);
+                  } catch (error) {
+                    Swal.fire({
+                      icon: 'error',
+                      title: 'Error',
+                      text: 'An unexpected error occurred. Please try again.',
+                    });
+                  } finally {
+                    // Only clear if this is still the current request
+                    if (currentCreateRequestIdRef.current === requestId) {
+                      isSubmittingRef.current = false;
+                      currentCreateRequestIdRef.current = null;
+                      setIsSubmitting(false);
+                    }
                   }
                 }
               }}

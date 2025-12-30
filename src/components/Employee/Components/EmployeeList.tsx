@@ -1,6 +1,6 @@
 import DeleteIcon from '@mui/icons-material/Delete';
-import { Box, Link, IconButton, TablePagination } from '@mui/material';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Box, Link, IconButton, TablePagination, CircularProgress, Typography, Button } from '@mui/material';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import BooleanBadge from '../../Common/BooleanBadge';
 import StatusBadge from '../../Common/StatusBadge';
@@ -10,7 +10,7 @@ import { fetchEmployees, deleteEmployee } from '../../../services/employeeServic
 import { useEmployeeFilterStore } from '../../../store/useEmployeeFilterStore';
 import { useRoleStore } from '../../../store/useRoleStore';
 import { useWorkspaceMasterStore } from '../../../store/useWorkspaceMasterStore';
-import { CircularProgress, Typography } from '@mui/material';
+import { EMPLOYEE_PAGINATION, EMPTY_VALUE_PLACEHOLDER } from '../../../utils/employeeConstants';
 
 interface Employee {
   id: string;
@@ -35,10 +35,18 @@ const EmployeeList = () => {
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const rowsPerPage = 10;
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const rowsPerPage = EMPLOYEE_PAGINATION.DEFAULT_ROWS_PER_PAGE;
   const lastRequestKeyRef = useRef<string>('');
+  const isLoadingRef = useRef(false);
   // Keep list lightweight; no per-row detail calls
-  const { departments: fDepartments, designations: fDesignations, roles: fRoles, search: fSearch, sort: fSort, refreshKey } = useEmployeeFilterStore();
+  const { departments: fDepartments, designations: fDesignations, roles: fRoles, search: fSearch, sort: fSort, refreshKey, reset, triggerFetch } = useEmployeeFilterStore();
+  
+  // Memoize filter arrays to prevent unnecessary re-renders
+  const filterKey = useMemo(
+    () => `${JSON.stringify(fDepartments)}-${JSON.stringify(fDesignations)}-${JSON.stringify(fRoles)}`,
+    [fDepartments, fDesignations, fRoles]
+  );
   const workspaceDepartments = useWorkspaceMasterStore(s => s.departments);
   const workspaceDesignations = useWorkspaceMasterStore(s => s.designations);
   const roleStore = useRoleStore();
@@ -47,9 +55,10 @@ const EmployeeList = () => {
     setPage(newPage);
   };
  
-const handleDelete = (id: string) => {
-  if (!id) return;
-  Swal.fire({
+const handleDelete = useCallback(async (id: string) => {
+  if (!id || deletingId) return;
+  
+  const result = await Swal.fire({
     title: 'Are you sure?',
     text: 'This employee will be soft deleted (not permanently removed).',
     icon: 'warning',
@@ -64,13 +73,15 @@ const handleDelete = (id: string) => {
       cancelButton: 'custom-swal-cancel',
     },
     buttonsStyling: false,
-  }).then(async (result: SweetAlertResult) => {
-    if (!result.isConfirmed) return;
+  });
+
+  if (!result.isConfirmed) return;
+
+  setDeletingId(id);
+  try {
     const ok = await deleteEmployee(id);
     if (ok) {
-      setEmployees((prev: Employee[]) =>
-        prev.filter((emp: Employee) => emp.id !== id)
-      );
+      setEmployees(prev => prev.filter(emp => emp.id !== id));
       Swal.fire({
         icon: 'success',
         title: 'Deleted!',
@@ -98,8 +109,17 @@ const handleDelete = (id: string) => {
         buttonsStyling: false,
       });
     }
-  });
-};
+  } catch (err) {
+    Swal.fire({
+      icon: 'error',
+      title: 'Error',
+      text: err instanceof Error ? err.message : 'An unexpected error occurred',
+      confirmButtonText: 'OK',
+    });
+  } finally {
+    setDeletingId(null);
+  }
+}, []);
 
 
    const activeEmployees = employees.filter((emp) => !emp.isDeleted);
@@ -109,46 +129,59 @@ const handleDelete = (id: string) => {
   const paginatedData = useMemo(() => activeEmployees, [activeEmployees]);
 
   useEffect(() => {
+    let cancelled = false;
+    const abortController = new AbortController();
+    const currentRequestKey = `${page}-${rowsPerPage}-refresh-${refreshKey}`;
+    
     const load = async () => {
-      const requestKey = `${page}-${rowsPerPage}-refresh-${refreshKey}`;
-      // Guard against duplicate StrictMode/effect re-run with same params
-      if (lastRequestKeyRef.current === requestKey) return;
-      lastRequestKeyRef.current = requestKey;
+      // Skip if already loading the same request (prevents duplicate calls)
+      if (isLoadingRef.current && lastRequestKeyRef.current === currentRequestKey) {
+        return;
+      }
+      
+      // Mark as loading and store the request key
+      lastRequestKeyRef.current = currentRequestKey;
+      isLoadingRef.current = true;
       setLoading(true);
       setError(null);
       try {
         // helper to map rows
-        const mapRows = (list: any[], baseIndex = 0): Employee[] =>
-          (list as any[]).map((e: any, idx: number) => {
+        const mapRows = (list: unknown[], baseIndex = 0): Employee[] =>
+          list.map((e: any, idx: number) => {
           const recordId = e.id || e.employeeId || null;
           const departmentName =
             (e?.department && typeof e.department === 'object'
               ? e.department?.name
               : e?.department) ||
             e?.work?.department ||
-            '—';
+            EMPTY_VALUE_PLACEHOLDER;
           const designationName =
             (e?.designation && typeof e.designation === 'object'
               ? e.designation?.name
-              : e?.designation) || '—';
+              : e?.designation) || EMPTY_VALUE_PLACEHOLDER;
+          // Ensure unique ID by combining identifier with index to prevent duplicate keys
+          // This handles cases where multiple employees might have the same employee_code
+          // Use a combination that guarantees uniqueness: baseId + page + baseIndex + idx
+          const baseId = recordId || e.employee_code || e.employeeCode || `EMP`;
+          const uniqueId = `${baseId}-${page}-${baseIndex}-${idx}`;
+          
           return {
-            id: recordId || e.employee_code || e.employeeCode || `EMP-${page}-${baseIndex + idx}`,
+            id: uniqueId,
             recordId: recordId || undefined,
-            // Try multiple common keys for employee code/id for robust search/display
             displayId:
               e.employee_code ||
               e.employeeCode ||
-              '—',
-            name: e.name || e.fullName || e.personal?.fullName || '—',
+              EMPTY_VALUE_PLACEHOLDER,
+            name: e.name || e.fullName || e.personal?.fullName || EMPTY_VALUE_PLACEHOLDER,
             department: departmentName,
             email:
               e.email ||
               e.workEmail ||
               e.work?.workMail ||
               e.personal?.email ||
-              '—',
-            phone: e.mobile_number || e.phone || e.mobile || e.personal?.mobile || '—',
-            joiningDate: e.joiningDate || e.work?.joiningDate || e.createdAt || '—',
+              EMPTY_VALUE_PLACEHOLDER,
+            phone: e.mobile_number || e.phone || e.mobile || e.personal?.mobile || EMPTY_VALUE_PLACEHOLDER,
+            joiningDate: e.joiningDate || e.work?.joiningDate || e.createdAt || EMPTY_VALUE_PLACEHOLDER,
             status:
               e.is_active === false || e.status === 'Inactive'
                 ? 'Inactive'
@@ -159,13 +192,18 @@ const handleDelete = (id: string) => {
             roleId: e?.role?.id ?? e?.work?.role?.id ?? null,
           };
         });
-        const data = await fetchEmployees(page + 1, rowsPerPage, {
-          departments: fDepartments,
-          designations: fDesignations,
-          roles: fRoles,
-          search: fSearch,
-          sort: fSort,
-        });
+        const data = await fetchEmployees(
+          page + 1,
+          rowsPerPage,
+          {
+            departments: fDepartments,
+            designations: fDesignations,
+            roles: fRoles,
+            search: fSearch,
+            sort: fSort,
+          },
+          abortController.signal
+        );
         const list =
           data?.page ||
           data?.employees ||
@@ -178,19 +216,40 @@ const handleDelete = (id: string) => {
           data?.count ||
           (Array.isArray(list) ? list.length : 0);
         const mapped = mapRows(list);
-        setEmployees(mapped);
-        setTotal(count);
-        // No per-row enrichment; backend must include employee_code/employeeCode in list
+        if (!cancelled) {
+          setEmployees(mapped);
+          setTotal(count);
+        }
       } catch (err: any) {
-        setError(err?.message || 'Failed to load employees');
+        if (cancelled || err?.name === 'AbortError' || err?.code === 'ERR_CANCELED') {
+          return; // Request was cancelled, don't update state
+        }
+        const errorMessage = err instanceof Error 
+          ? err.message 
+          : err?.response?.data?.message 
+            ? err.response.data.message 
+            : 'Failed to load employees. Please try again.';
+        setError(errorMessage);
         setEmployees([]);
         setTotal(0);
       } finally {
-        setLoading(false);
+        if (!cancelled) {
+          isLoadingRef.current = false;
+          setLoading(false);
+        }
       }
     };
     load();
-  }, [page, refreshKey]);
+    return () => {
+      // Cancel request if dependencies changed (different request key)
+      // For StrictMode re-runs with same key, the new effect will see isLoadingRef and skip
+      if (lastRequestKeyRef.current !== currentRequestKey) {
+        cancelled = true;
+        abortController.abort();
+        isLoadingRef.current = false;
+      }
+    };
+  }, [page, rowsPerPage, refreshKey, filterKey, fSearch, fSort]);
 
   // Reset to first page when user explicitly triggers fetch (refreshKey changes)
   useEffect(() => {
@@ -198,42 +257,62 @@ const handleDelete = (id: string) => {
   }, [refreshKey]);
 
   // Filter chips visibility
-  const hasAnyFilter =
-    (fDepartments && fDepartments.length > 0) ||
-    (fDesignations && fDesignations.length > 0) ||
-    (fRoles && fRoles.length > 0);
-  // Backend handles filtering; also apply FE fallback to ensure UI shows only selected filters
-  const matchesFilters = (row: Employee) => {
-    const depOk =
-      !fDepartments.length ||
-      (row.deptId != null && fDepartments.includes(Number(row.deptId)));
-    const desigOk =
-      !fDesignations.length ||
-      (row.desigId != null && fDesignations.includes(Number(row.desigId)));
-    const roleOk =
-      !fRoles.length ||
-      row.roleId == null || // role not included in list payload; don't block FE filtering
-      fRoles.includes(Number(row.roleId));
-    return depOk && desigOk && roleOk;
-  };
-  let filteredRows = hasAnyFilter ? paginatedData.filter(matchesFilters) : paginatedData;
-  // Client-side search across name and email only (employee code excluded)
-  if (fSearch && fSearch.trim().length > 0) {
-    const q = fSearch.trim().toLowerCase();
-    filteredRows = filteredRows.filter(r => {
-      const nameMatch = (r.name || '').toLowerCase().includes(q);
-      const emailMatch = (r.email || '').toLowerCase().includes(q);
-      const codeMatch = (r.displayId || '').toString().toLowerCase().includes(q);
-      return nameMatch || emailMatch || codeMatch;
-    });
-  }
-  // Client-side sort by name if requested
-  if (fSort && (fSort === 'asc' || fSort === 'desc')) {
-    const dir = fSort === 'asc' ? 1 : -1;
-    filteredRows = filteredRows.slice().sort((a, b) =>
-      (a.name || '').localeCompare(b.name || '') * dir
-    );
-  }
+  const hasAnyFilter = useMemo(
+    () =>
+      (fDepartments && fDepartments.length > 0) ||
+      (fDesignations && fDesignations.length > 0) ||
+      (fRoles && fRoles.length > 0),
+    [fDepartments, fDesignations, fRoles]
+  );
+
+  // Memoized filter function
+  const matchesFilters = useCallback(
+    (row: Employee) => {
+      const depOk =
+        !fDepartments.length ||
+        (row.deptId != null && fDepartments.includes(Number(row.deptId)));
+      const desigOk =
+        !fDesignations.length ||
+        (row.desigId != null && fDesignations.includes(Number(row.desigId)));
+      const roleOk =
+        !fRoles.length ||
+        (row.roleId != null && fRoles.includes(Number(row.roleId)));
+      return depOk && desigOk && roleOk;
+    },
+    [fDepartments, fDesignations, fRoles]
+  );
+
+  // Optimized filtering, searching, and sorting with useMemo
+  const filteredRows = useMemo(() => {
+    let result = paginatedData;
+
+    // Apply filters
+    if (hasAnyFilter) {
+      result = result.filter(matchesFilters);
+    }
+
+    // Apply search
+    if (fSearch?.trim()) {
+      const q = fSearch.trim().toLowerCase();
+      result = result.filter(r => {
+        const name = (r.name ?? '').toLowerCase();
+        const email = (r.email ?? '').toLowerCase();
+        const code = (r.displayId ?? '').toString().toLowerCase();
+        return name.includes(q) || email.includes(q) || code.includes(q);
+      });
+    }
+
+    // Apply sort
+    if (fSort === 'asc' || fSort === 'desc') {
+      const dir = fSort === 'asc' ? 1 : -1;
+      result = [...result].sort((a, b) =>
+        (a.name ?? '').localeCompare(b.name ?? '') * dir
+      );
+    }
+
+    return result;
+  }, [paginatedData, hasAnyFilter, matchesFilters, fSearch, fSort]);
+
   const hasClientSideTransforms = hasAnyFilter || !!fSearch || !!fSort;
 
   const columns: Column<Employee>[] = [
@@ -287,7 +366,7 @@ const handleDelete = (id: string) => {
           <IconButton
             size='small'
             color='error'
-            disabled={!row.recordId}
+            disabled={!row.recordId || deletingId === row.recordId}
             onClick={() => row.recordId && handleDelete(row.recordId)}
           >
   <DeleteIcon fontSize='small' />
@@ -305,9 +384,29 @@ const handleDelete = (id: string) => {
         </Box>
       )}
       {error && (
-        <Typography color='error' sx={{ mb: 2 }} fontSize={13}>
-          {error}
-        </Typography>
+        <Box sx={{ mb: 2, p: 2, bgcolor: '#ffebee', borderRadius: 1, border: '1px solid #ef5350' }}>
+          <Typography color='error' sx={{ fontSize: 14, fontWeight: 500, mb: 0.5 }}>
+            ⚠️ Error Loading Employees
+          </Typography>
+          <Typography color='error' sx={{ fontSize: 13 }}>
+            {error}
+          </Typography>
+          <Button
+            variant='outlined'
+            size='small'
+            onClick={() => {
+              lastRequestKeyRef.current = '';
+              isLoadingRef.current = false;
+              setError(null);
+              setLoading(true);
+              // Trigger re-fetch by updating refreshKey
+              triggerFetch();
+            }}
+            sx={{ mt: 1, textTransform: 'none' }}
+          >
+            Retry
+          </Button>
+        </Box>
       )}
       {/* Selected filter chips and Clear All */}
       {hasAnyFilter && (
@@ -343,10 +442,9 @@ const handleDelete = (id: string) => {
             sx={{ ml: 1, color: '#d32f2f', fontSize: 12, cursor: 'pointer' }}
             onClick={() => {
               // Clear filters and reset page
-              const store = require('../../../store/useEmployeeFilterStore');
-              store.useEmployeeFilterStore.getState().reset();
+              reset();
               setPage(0);
-              store.useEmployeeFilterStore.getState().triggerFetch();
+              triggerFetch();
             }}
           >
             Clear All
