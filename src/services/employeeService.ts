@@ -745,3 +745,47 @@ export async function fetchEmployees(
     throw error; // Re-throw to allow proper error handling in component
   }
 }
+
+/**
+ * Assign an employee to a manager (for org structure)
+ * This updates the employee's managerId to create the hierarchy
+ */
+export async function assignEmployeeToManager(
+  employeeId: string,
+  managerId: string,
+  departmentId?: string
+): Promise<{ success: boolean; message?: string }> {
+  try {
+    const token = localStorage.getItem(AUTH_CONFIG.TOKEN_KEY);
+    const workspaceId = localStorage.getItem('workspaceId') ?? '';
+    
+    const payload: any = {
+      work: {
+        managerId: managerId, // This creates the org hierarchy
+      },
+    };
+
+    if (departmentId) {
+      payload.work.departmentId = Number(departmentId);
+    }
+
+    const { success, message } = await apiService.put(
+      API_ENDPOINTS.EMPLOYEES.UPDATE(employeeId),
+      payload,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'x-workspace-id': workspaceId,
+        },
+      }
+    );
+
+    return { success, message: message || 'Employee assigned successfully' };
+  } catch (error: any) {
+    console.error('Error assigning employee to manager:', error);
+    return { 
+      success: false, 
+      message: error?.response?.data?.message || 'Failed to assign employee' 
+    };
+  }
+}

@@ -1,6 +1,5 @@
 import { toast } from 'react-toastify';
 import { create } from 'zustand';
-import { persist, createJSONStorage } from 'zustand/middleware';
 
 import { API_ENDPOINTS } from '../constants/api';
 import { apiService } from '../services/api';
@@ -25,9 +24,7 @@ interface DepartmentState {
   ) => Promise<boolean>;
 }
 
-export const useDepartmentStore = create<DepartmentState>()(
-  persist(
-    (set, get) => ({
+export const useDepartmentStore = create<DepartmentState>((set, get) => ({
       departments: [],
       isLoading: false,
 
@@ -140,10 +137,5 @@ export const useDepartmentStore = create<DepartmentState>()(
           set({ isLoading: false });
         }
       },
-    }),
-    {
-      name: 'department-storage',
-      storage: createJSONStorage(() => localStorage),
-    }
-  )
+    })
 );

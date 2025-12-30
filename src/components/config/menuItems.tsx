@@ -11,15 +11,21 @@ import {
   Campaign,
   BarChart,
   Settings,
-  Money,
-  Folder,
+  AttachMoney,
+  Work,
 } from '@mui/icons-material';
 import React from 'react';
+
+export interface SubMenuItem {
+  text: string;
+  path: string;
+}
 
 export interface MenuItem {
   text: string;
   icon: React.ReactElement;
   path: string;
+  subItems?: SubMenuItem[];
 }
 
 export const menuItems: MenuItem[] = [
@@ -27,13 +33,21 @@ export const menuItems: MenuItem[] = [
   { text: 'Employees', icon: <People />, path: '/employees' },
   { text: 'Assets', icon: <Inventory />, path: '/assets' },
   { text: 'Org structure', icon: <AccountTree />, path: '/org-structure' },
-  { text: 'Masters', icon: <Business />, path: '/master' },
+  { text: 'Masters', icon: <Business />, path: '/masters' },
   { text: 'Attendance', icon: <CalendarMonth />, path: '/attendance' },
   { text: 'Request', icon: <Assignment />, path: '/requests' },
-  { text: 'Deductions', icon: <Money />, path: '/deductions' },
-  { text: 'Projects', icon: <Folder />, path: '/projects' },
+  { text: 'Deductions', icon: <AttachMoney />, path: '/deductions' },
+  { text: 'Projects', icon: <Work />, path: '/projects' },
   { text: 'Payroll', icon: <Payments />, path: '/payroll' },
   { text: 'Announcements', icon: <Campaign />, path: '/announcements' },
-  { text: 'Reports', icon: <BarChart />, path: '/reports' },
+  {
+    text: 'Reports',
+    icon: <BarChart />,
+    path: '/reports',
+    subItems: [
+      { text: 'Leave Report', path: '/reports/leave-report' },
+      { text: 'Performance Report', path: '/reports/performance-report' },
+    ],
+  },
   { text: 'Settings', icon: <Settings />, path: '/settings' },
 ];

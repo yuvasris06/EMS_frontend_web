@@ -18,6 +18,35 @@ const EmployeePage = lazy(() => import('../Employee/Pages/EmployeePage'));
 const CreateEmployeePage = lazy(
   () => import('../Employee/Pages/CreateEmployeePage')
 );
+const AssetPage = lazy(() => import('../Assets/Pages/AssetPage'));
+const ViewAssetPage = lazy(() => import('../Assets/Pages/ViewAssetPage'));
+const CreateAssetPage = lazy(() => import('../Assets/Pages/CreateAssetPage'));
+const MastersPage = lazy(() => import('../Masters/MastersPage'));
+const OrgStructurePage = lazy(
+  () => import('../OrgStructure/OrgStructurePage')
+);
+const AttendancePage = lazy(
+  () => import('../Attendance/Pages/AttendancePage')
+);
+const RequestPage = lazy(
+  () => import('../Request/Pages/RequestPage')
+);
+const DeductionPage = lazy(
+  () => import('../Deductions/Pages/DeductionPage')
+);
+const AnnouncementPage = lazy(
+  () => import('../Announcements/Pages/AnnouncementPage')
+);
+const SettingsPage = lazy(() => import('../Settings/SettingsPage'));
+const PayrollListPage = lazy(() => import('../Payroll/Pages/PayrollListPage'));
+const ViewPayrollPage = lazy(() => import('../Payroll/Pages/ViewPayrollPage'));
+const RunPayrollPage = lazy(() => import('../Payroll/Pages/RunPayrollPage'));
+const ProjectsPage = lazy(() => import('../Projects/Pages/ProjectsPage'));
+const AddProjectPage = lazy(() => import('../Projects/Pages/AddProjectPage'));
+const ViewProjectPage = lazy(() => import('../Projects/Pages/ViewProjectPage'));
+const ReportsPage = lazy(() => import('../Reports/ReportsPage'));
+const LeaveReportPage = lazy(() => import('../Reports/pages/LeaveReportPage'));
+const PerformanceReportPage = lazy(() => import('../Reports/pages/PerformanceReportPage'));
 
 const RouteLoadingSpinner = () => (
   <Box
@@ -146,6 +175,202 @@ const AppRouter = () => {
           path='/employees/create'
           element={<Navigate to='/employees/create/personal' replace />}
         />
+        <Route
+          path='/assets'
+          element={
+            <Suspense fallback={<RouteLoadingSpinner />}>
+              <AppLayout title='Assets'>
+                <AssetPage />
+              </AppLayout>
+            </Suspense>
+          }
+        />
+        <Route
+          path='/assets/create'
+          element={
+            <Suspense fallback={<RouteLoadingSpinner />}>
+              <AppLayout title='Add Asset'>
+                <CreateAssetPage />
+              </AppLayout>
+            </Suspense>
+          }
+        />
+        <Route
+          path='/assets/create/:step'
+          element={<Navigate to='/assets/create' replace />}
+        />
+        <Route
+          path='/assets/view/:assetId'
+          element={
+            <Suspense fallback={<RouteLoadingSpinner />}>
+              <AppLayout title='Asset Details'>
+                <ViewAssetPage />
+              </AppLayout>
+            </Suspense>
+          }
+        />
+     
+        <Route
+          path='/masters'
+          element={
+            <Suspense fallback={<RouteLoadingSpinner />}>
+              <AppLayout title='Masters'>
+                <MastersPage />
+              </AppLayout>
+            </Suspense>
+          }
+        />
+        <Route
+          path='/org-structure'
+          element={
+            <Suspense fallback={<RouteLoadingSpinner />}>
+              <AppLayout title='Org structure'>
+                <OrgStructurePage />
+              </AppLayout>
+            </Suspense>
+          }
+        />
+        <Route
+          path='/attendance'
+          element={
+            <Suspense fallback={<RouteLoadingSpinner />}>
+              <AppLayout title='Attendance'>
+                <AttendancePage />
+              </AppLayout>
+            </Suspense>
+          }
+        />
+        <Route
+          path='/requests'
+          element={
+            <Suspense fallback={<RouteLoadingSpinner />}>
+              <AppLayout title='Request'>
+                <RequestPage />
+              </AppLayout>
+            </Suspense>
+          }
+        />
+        <Route
+          path='/deductions'
+          element={
+            <Suspense fallback={<RouteLoadingSpinner />}>
+              <AppLayout title='Deductions'>
+                <DeductionPage />
+              </AppLayout>
+            </Suspense>
+          }
+        />
+        <Route
+          path='/projects'
+          element={
+            <Suspense fallback={<RouteLoadingSpinner />}>
+              <AppLayout title='Projects'>
+                <ProjectsPage />
+              </AppLayout>
+            </Suspense>
+          }
+        />
+        <Route
+          path='/projects/add'
+          element={
+            <Suspense fallback={<RouteLoadingSpinner />}>
+              <AppLayout title='Add Projects'>
+                <AddProjectPage />
+              </AppLayout>
+            </Suspense>
+          }
+        />
+        <Route
+          path='/projects/view/:projectId'
+          element={
+            <Suspense fallback={<RouteLoadingSpinner />}>
+              <AppLayout title='View Project'>
+                <ViewProjectPage />
+              </AppLayout>
+            </Suspense>
+          }
+        />
+        <Route
+          path='/announcements'
+          element={
+            <Suspense fallback={<RouteLoadingSpinner />}>
+              <AppLayout title='Announcements'>
+                <AnnouncementPage />
+              </AppLayout>
+            </Suspense>
+          }
+        />
+        <Route
+          path='/payroll'
+          element={
+            <Suspense fallback={<RouteLoadingSpinner />}>
+              <AppLayout title='Payroll'>
+                <PayrollListPage />
+              </AppLayout>
+            </Suspense>
+          }
+        />
+        <Route
+          path='/payroll/view/:payrollId'
+          element={
+            <Suspense fallback={<RouteLoadingSpinner />}>
+              <AppLayout title='View Payroll'>
+                <ViewPayrollPage />
+              </AppLayout>
+            </Suspense>
+          }
+        />
+        <Route
+          path='/payroll/run'
+          element={
+            <Suspense fallback={<RouteLoadingSpinner />}>
+              <AppLayout title='Run Payroll'>
+                <RunPayrollPage />
+              </AppLayout>
+            </Suspense>
+          }
+        />
+        <Route
+          path='/settings'
+          element={
+            <Suspense fallback={<RouteLoadingSpinner />}>
+              <AppLayout title='Settings'>
+                <SettingsPage />
+              </AppLayout>
+            </Suspense>
+          }
+        />
+        <Route
+          path='/reports'
+          element={
+            <Suspense fallback={<RouteLoadingSpinner />}>
+              <AppLayout title='Reports'>
+                <ReportsPage />
+              </AppLayout>
+            </Suspense>
+          }
+        />
+        <Route
+          path='/reports/leave-report'
+          element={
+            <Suspense fallback={<RouteLoadingSpinner />}>
+              <AppLayout title='Leave Report'>
+                <LeaveReportPage />
+              </AppLayout>
+            </Suspense>
+          }
+        />
+        <Route
+          path='/reports/performance-report'
+          element={
+            <Suspense fallback={<RouteLoadingSpinner />}>
+              <AppLayout title='Performance Report'>
+                <PerformanceReportPage />
+              </AppLayout>
+            </Suspense>
+          }
+        />
+    
         <Route path='*' element={<Navigate to='/dashboard' replace />} />
       </>
     ),

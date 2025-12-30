@@ -15,8 +15,14 @@ import {
   useMediaQuery,
   Theme,
 } from '@mui/material';
-import React, { useState } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
+import NotificationDropdown from '../Common/NotificationDropdown';
+import AnnouncementDropdown from '../Common/AnnouncementDropdown';
+import ViewAnnouncementModal from '../Announcements/Components/ViewAnnouncementModal';
+import { useNotificationStore } from '../../store/useNotificationStore';
+import { useAnnouncementStore } from '../../store/useAnnouncementStore';
+import { Announcement } from '../../types/announcement';
 
 interface HeaderProps {
   logout: () => void;
@@ -26,12 +32,47 @@ interface HeaderProps {
 
 const Header: React.FC<HeaderProps> = ({ logout, onMenuClick, isMobile }) => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const [notificationAnchorEl, setNotificationAnchorEl] = useState<null | HTMLElement>(null);
+  const [announcementAnchorEl, setAnnouncementAnchorEl] = useState<null | HTMLElement>(null);
+  const [showViewAnnouncement, setShowViewAnnouncement] = useState(false);
+  const [selectedAnnouncement, setSelectedAnnouncement] = useState<Announcement | null>(null);
   const open = Boolean(anchorEl);
+  const notificationOpen = Boolean(notificationAnchorEl);
+  const announcementOpen = Boolean(announcementAnchorEl);
   const navigate = useNavigate();
+  
+  const { unreadCount, fetchNotifications } = useNotificationStore();
+  const { announcements, fetchAnnouncements } = useAnnouncementStore();
+
+  // Fetch notifications and announcements on mount
+  useEffect(() => {
+    fetchNotifications();
+    fetchAnnouncements();
+  }, [fetchNotifications, fetchAnnouncements]);
 
   const handleMenuOpen = (event: React.MouseEvent<HTMLElement>) =>
     setAnchorEl(event.currentTarget);
   const handleMenuClose = () => setAnchorEl(null);
+
+  const handleNotificationOpen = (event: React.MouseEvent<HTMLElement>) => {
+    setNotificationAnchorEl(event.currentTarget);
+  };
+  const handleNotificationClose = () => {
+    setNotificationAnchorEl(null);
+  };
+
+  const handleAnnouncementOpen = (event: React.MouseEvent<HTMLElement>) => {
+    setAnnouncementAnchorEl(event.currentTarget);
+  };
+  const handleAnnouncementClose = () => {
+    setAnnouncementAnchorEl(null);
+  };
+
+  const handleViewAnnouncement = (announcement: Announcement) => {
+    setSelectedAnnouncement(announcement);
+    setShowViewAnnouncement(true);
+    handleAnnouncementClose();
+  };
 
   const handleProfile = () => {
     handleMenuClose();
@@ -55,6 +96,19 @@ const Header: React.FC<HeaderProps> = ({ logout, onMenuClick, isMobile }) => {
   const fontSize = isMobileScreen ? 14 : isTablet ? 15 : 16;
   const spacing = isMobileScreen ? 1.2 : 2;
   const buttonSize = isMobileScreen ? 44 : 40;
+
+  // Calculate today's announcement count
+  const todayAnnouncementCount = useMemo(() => {
+    const today = new Date();
+    return announcements.filter(ann => {
+      const annDate = new Date(ann.createdAt);
+      return (
+        annDate.getDate() === today.getDate() &&
+        annDate.getMonth() === today.getMonth() &&
+        annDate.getFullYear() === today.getFullYear()
+      );
+    }).length;
+  }, [announcements]);
 
   return (
     <Box
@@ -94,22 +148,51 @@ const Header: React.FC<HeaderProps> = ({ logout, onMenuClick, isMobile }) => {
       <Box sx={{ display: 'flex', alignItems: 'center', gap: spacing }}>
         {/* Announcement */}
         <IconButton
+          onClick={handleAnnouncementOpen}
           sx={{
             width: buttonSize,
             height: buttonSize,
+            position: 'relative',
             '&:focus-visible': {
               outline: '2px solid #2563eb',
               outlineOffset: 2,
             },
           }}
         >
-          <Badge badgeContent={2} color='primary'>
-            <CampaignIcon sx={{ fontSize: iconSize, color: '#616161' }} />
+          <Badge 
+            badgeContent={todayAnnouncementCount > 0 ? todayAnnouncementCount : undefined} 
+            color='primary'
+            sx={{
+              '& .MuiBadge-badge': {
+                pointerEvents: 'none',
+              },
+            }}
+          >
+            <CampaignIcon sx={{ fontSize: iconSize, color: '#616161', pointerEvents: 'none' }} />
           </Badge>
         </IconButton>
 
+        {/* Announcement Dropdown */}
+        <AnnouncementDropdown
+          anchorEl={announcementAnchorEl}
+          open={announcementOpen}
+          onClose={handleAnnouncementClose}
+          onViewAnnouncement={handleViewAnnouncement}
+        />
+
+        {/* View Announcement Modal */}
+        <ViewAnnouncementModal
+          open={showViewAnnouncement}
+          onClose={() => {
+            setShowViewAnnouncement(false);
+            setSelectedAnnouncement(null);
+          }}
+          announcement={selectedAnnouncement}
+        />
+
         {/* Notification */}
         <IconButton
+          onClick={handleNotificationOpen}
           sx={{
             width: buttonSize,
             height: buttonSize,
@@ -119,10 +202,17 @@ const Header: React.FC<HeaderProps> = ({ logout, onMenuClick, isMobile }) => {
             },
           }}
         >
-          <Badge badgeContent={3} color='error'>
+          <Badge badgeContent={unreadCount > 0 ? unreadCount : undefined} color='error'>
             <NotificationsIcon sx={{ fontSize: iconSize, color: '#616161' }} />
           </Badge>
         </IconButton>
+
+        {/* Notification Dropdown */}
+        <NotificationDropdown
+          anchorEl={notificationAnchorEl}
+          open={notificationOpen}
+          onClose={handleNotificationClose}
+        />
 
         {/* User Info */}
         <Box
