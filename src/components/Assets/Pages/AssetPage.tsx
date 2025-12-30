@@ -1,26 +1,70 @@
-import { Box, Paper } from '@mui/material';
-import React, { useMemo, useState, useCallback } from 'react';
+import { Box, Paper, CircularProgress, Typography } from '@mui/material';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 
-import { MOCK_ASSETS } from '../../../constants/mockAssets';
+import { fetchAssets } from '../../../services/assetService';
+import { AssetRecord } from '../../../types/asset';
 import AssetHeader from '../Components/AssetHeader';
 import AssetList from '../Components/AssetList';
 
 const AssetPage: React.FC = React.memo(() => {
   const [search, setSearch] = useState('');
+  const [assets, setAssets] = useState<AssetRecord[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [page, setPage] = useState(0);
+  const [totalCount, setTotalCount] = useState(0);
+  const rowsPerPage = 10;
+  const lastRequestKeyRef = useRef<string>('');
   const navigate = useNavigate();
 
-  const filteredAssets = useMemo(() => {
-    const query = search.trim().toLowerCase();
-    if (!query) return MOCK_ASSETS;
-    return MOCK_ASSETS.filter(asset => {
-      const composite = `${asset.name} ${asset.assetTag} ${asset.assignedTo || ''} ${
-        asset.department || ''
-      }`.toLowerCase();
-      return composite.includes(query);
-    });
-  }, [search]);
+  // Fetch assets from API
+  useEffect(() => {
+    const loadAssets = async () => {
+      const requestKey = `${page}-${rowsPerPage}-${search}`;
+      if (lastRequestKeyRef.current === requestKey) return;
+      lastRequestKeyRef.current = requestKey;
+
+      setLoading(true);
+      setError(null);
+      
+      try {
+        const data = await fetchAssets(page + 1, rowsPerPage, {
+          search: search || undefined,
+        });
+
+
+        // Handle different response structures
+        const assetsList =
+          data?.page ||
+          data?.assets ||
+          data?.data ||
+          data?.items ||
+          (Array.isArray(data) ? data : []);
+        
+        const count =
+          data?.totalCount ||
+          data?.total ||
+          data?.count ||
+          (Array.isArray(assetsList) ? assetsList.length : 0);
+
+        setAssets(assetsList);
+        setTotalCount(count);
+      } catch (err: any) {
+        setError(err?.message || 'Failed to load assets');
+        setAssets([]);
+        setTotalCount(0);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadAssets();
+  }, [page, rowsPerPage, search]);
+
+  // Filter assets client-side if needed (or use backend search)
+  const filteredAssets = assets;
 
   const handleAddAsset = useCallback(() => {
     navigate('/assets/create');
@@ -33,6 +77,17 @@ const AssetPage: React.FC = React.memo(() => {
       text: 'Asset export (CSV/PDF) will be available shortly.',
       confirmButtonText: 'Okay',
     });
+  }, []);
+
+  // Refresh assets list after deletion
+  const handleAssetDeleted = useCallback((assetId: string) => {
+    // Remove the deleted asset from local state immediately
+    setAssets(prev => prev.filter(asset => asset.id !== assetId));
+    setTotalCount(prev => Math.max(0, prev - 1));
+    
+    // Optionally, refetch from server to ensure consistency
+    // The useEffect will handle this automatically on next render
+    lastRequestKeyRef.current = ''; // Force refetch
   }, []);
 
   return (
@@ -78,7 +133,7 @@ const AssetPage: React.FC = React.memo(() => {
           <AssetHeader
             search={search}
             onSearchChange={setSearch}
-            totalAssets={filteredAssets.length}
+            totalAssets={totalCount}
             onExport={handleExportAssets}
             onAddAsset={handleAddAsset}
           />
@@ -92,12 +147,20 @@ const AssetPage: React.FC = React.memo(() => {
             border: 'none',
             padding: { xs: 1, md: 2 },
             margin: 0,
-            scrollbarWidth: 'none',
-            '&::-webkit-scrollbar': { display: 'none' },
-            overflowX: 'hidden',
+            minHeight: 0, // Important for flex scrolling
           }}
         >
-          <AssetList assets={filteredAssets} />
+          {loading ? (
+            <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '200px' }}>
+              <CircularProgress />
+            </Box>
+          ) : error ? (
+            <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '200px' }}>
+              <Typography color="error">{error}</Typography>
+            </Box>
+          ) : (
+            <AssetList assets={filteredAssets} onAssetDeleted={handleAssetDeleted} />
+          )}
         </Box>
       </Paper>
     </Box>

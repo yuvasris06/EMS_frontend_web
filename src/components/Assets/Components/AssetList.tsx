@@ -10,9 +10,10 @@ import {
 } from '@mui/material';
 import React, { useEffect, useMemo, useState, useCallback } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
-import Swal from 'sweetalert2';
+import Swal, { SweetAlertResult } from 'sweetalert2';
 
 import { AssetRecord, AssetStatus } from '../../../types/asset';
+import { deleteAsset } from '../../../services/assetService';
 import CommonTable, { Column } from '../../Common/Table';
 
 const statusStyles: Record<
@@ -75,9 +76,10 @@ const getAvatarColor = (name?: string) => {
 
 interface AssetListProps {
   assets: AssetRecord[];
+  onAssetDeleted?: (assetId: string) => void;
 }
 
-const AssetList: React.FC<AssetListProps> = React.memo(({ assets }) => {
+const AssetList: React.FC<AssetListProps> = React.memo(({ assets, onAssetDeleted }) => {
   const [page, setPage] = useState(0);
   const rowsPerPage = 10;
 
@@ -95,13 +97,62 @@ const AssetList: React.FC<AssetListProps> = React.memo(({ assets }) => {
   }, []);
 
   const handleDeleteAsset = useCallback((asset: AssetRecord) => {
-    void Swal.fire({
-      icon: 'info',
-      title: 'Action coming soon',
-      text: `Delete flow for ${asset.assetTag} will be available later.`,
-      confirmButtonText: 'Okay',
+    if (!asset.id) return;
+    
+    Swal.fire({
+      title: 'Are you sure?',
+      text: `Asset "${asset.assetTag || asset.name}" will be soft deleted (not permanently removed).`,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Delete',
+      cancelButtonText: 'Cancel',
+      customClass: {
+        popup: 'custom-swal-popup',
+        title: 'custom-swal-title',
+        htmlContainer: 'custom-swal-text',
+        confirmButton: 'custom-swal-confirm',
+        cancelButton: 'custom-swal-cancel',
+      },
+      buttonsStyling: false,
+    }).then(async (result: SweetAlertResult) => {
+      if (!result.isConfirmed) return;
+      
+      const success = await deleteAsset(asset.id);
+      if (success) {
+        // Notify parent to refresh the list
+        if (onAssetDeleted) {
+          onAssetDeleted(asset.id);
+        }
+        
+        Swal.fire({
+          icon: 'success',
+          title: 'Deleted!',
+          text: 'Asset soft deleted successfully.',
+          timer: 1500,
+          showConfirmButton: false,
+          customClass: {
+            popup: 'custom-swal-popup',
+            title: 'custom-swal-title',
+            htmlContainer: 'custom-swal-text',
+          },
+        });
+      } else {
+        Swal.fire({
+          icon: 'error',
+          title: 'Delete failed',
+          text: 'Could not delete the asset. Please try again.',
+          confirmButtonText: 'OK',
+          customClass: {
+            popup: 'custom-swal-popup',
+            title: 'custom-swal-title',
+            htmlContainer: 'custom-swal-text',
+            confirmButton: 'custom-swal-confirm',
+          },
+          buttonsStyling: false,
+        });
+      }
     });
-  }, []);
+  }, [onAssetDeleted]);
 
   const columns: Column<AssetRecord>[] = useMemo(() => [
     {
@@ -185,7 +236,7 @@ const AssetList: React.FC<AssetListProps> = React.memo(({ assets }) => {
   ], [page, handleDeleteAsset]);
 
   return (
-    <Box sx={{ flex: 1, overflow: 'auto', padding: 0, margin: 0 }}>
+    <Box sx={{ width: '100%', padding: 0, margin: 0 }}>
       <CommonTable
         columns={columns}
         data={paginatedAssets}
