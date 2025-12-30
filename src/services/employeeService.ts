@@ -119,7 +119,7 @@ export type CreateEmployeePayload = {
     updatedBy?: string;
   }[];
   documents: {
-    metaData: any;
+    metaData: Record<string, unknown>;
     documentUrl: string;
     updatedBy?: string;
   }[];
@@ -197,36 +197,103 @@ export interface RoleResponse {
 // =====================
 // 🔹 Employee API Calls
 // =====================
-export async function getEmployeeById(id: string): Promise<any> {
+
+// Backend employee response type
+export interface BackendEmployeeResponse {
+  id: string;
+  employeeCode?: string;
+  name?: string;
+  email?: string;
+  workEmail?: string;
+  mobile?: string;
+  mobileNumber?: string;
+  gender?: number | { id: number; name: string } | string;
+  dateOfBirth?: string;
+  dob?: string;
+  nationality?: string;
+  bloodGroup?: string;
+  maritalStatus?: string;
+  religion?: string;
+  emergency?: string;
+  emergencyNumber?: string;
+  profilePic?: string;
+  profile_pic?: string;
+  workInfo?: {
+    department?: number | { id: number; name: string } | string;
+    designation?: number | { id: number; name: string } | string;
+    role?: number | { id: number; name: string } | string;
+    work_location?: string;
+    workLocation?: string;
+    work_type?: string;
+    shift?: string | { id: string; name: string };
+    joining_date?: string;
+    joiningDate?: string;
+    workEmail?: string;
+    workMail?: string;
+  };
+  addressInfo?: {
+    permanent_address?: string;
+    current_address?: string;
+    pincode?: number | string;
+  };
+  bankDetails?: {
+    bank_name?: string;
+    branch_name?: string;
+    account_no?: string;
+    ifsc_code?: string;
+  };
+  salaryInfo?: {
+    payment_cycle?: string;
+    basic_salary?: number | string;
+    probation_period?: string;
+    hra?: number | string;
+  };
+  documents?: Array<{
+    name?: string;
+    url?: string;
+    documentUrl?: string;
+    document_url?: string;
+    meta_data?: { type?: string };
+  }>;
+  allowances?: Array<{
+    allowance_name?: string;
+    allowance_amount?: number | string;
+    allowance_description?: string;
+  }>;
+  personal?: PersonalInfo;
+  work?: WorkInfo;
+  salary?: SalaryInfo;
+}
+
+export async function getEmployeeById(id: string, signal?: AbortSignal): Promise<BackendEmployeeResponse> {
   const token = localStorage.getItem(AUTH_CONFIG.TOKEN_KEY);
   const workspaceId = localStorage.getItem('workspaceId') ?? '';
   const headers = {
     Authorization: `Bearer ${token}`,
     'x-workspace-id': workspaceId,
   };
-  // Try multiple common backend patterns defensively
-  const urls = [
-    API_ENDPOINTS.EMPLOYEES.VIEW(id),
-    `/api/v1/employees/view/${id}`,
-    `/api/v1/employees/view?employeeId=${encodeURIComponent(id)}`,
-    `/api/v1/employees/get/${id}`,
-    `/api/v1/employees/get?employeeId=${encodeURIComponent(id)}`,
-  ];
-  let lastError: any = null;
-  for (const url of urls) {
-    try {
-      const { data, success, message } = await apiService.get<any>(url, {
-        headers,
-      });
-      if (success && data) return data;
-      lastError = new Error(message || 'Failed to fetch employee');
-    } catch (err: any) {
-      lastError = err;
-      continue;
+
+  try {
+    const url = API_ENDPOINTS.EMPLOYEES.VIEW(id);
+    
+    const { data, success, message } = await apiService.get<BackendEmployeeResponse>(url, { headers, signal });
+    
+    if (!success || !data) {
+      const errorMsg = message || 'Failed to fetch employee';
+      throw new Error(errorMsg);
     }
+    
+    return data;
+  } catch (err) {
+    // Don't log or throw error if request was aborted (intentional cancellation)
+    if (err instanceof Error && err.name === 'AbortError') {
+      throw err; // Re-throw so caller can handle it
+    }
+    if (err instanceof Error) {
+      throw err;
+    }
+    throw new Error('Failed to fetch employee');
   }
-  console.error('❌ Failed to fetch employee with any known URL:', lastError);
-  throw lastError || new Error('Failed to fetch employee');
 }
 
 // (Mock removed)
@@ -239,7 +306,6 @@ export async function fetchGenders(): Promise<Gender[]> {
     const token = localStorage.getItem(AUTH_CONFIG.TOKEN_KEY);
     const workspaceId = localStorage.getItem('workspaceId') ?? '';
 
-    // const workspaceId = localStorage.getItem('workspaceId');
     const response = await apiService.get<GenderResponse>(
       API_ENDPOINTS.MASTER_DATA.GENDERS,
       {
@@ -250,10 +316,9 @@ export async function fetchGenders(): Promise<Gender[]> {
       }
     );
 
-    console.log('✅ Raw Genders API response:', response.data);
     return response?.data?.masterGenders || [];
-  } catch (error: any) {
-    console.error('❌ Failed to fetch genders:', error?.response || error);
+  } catch (error) {
+    // Silently return empty array on error
     return [];
   }
 }
@@ -307,7 +372,7 @@ export const fetchShifts = async (): Promise<Shift[]> => {
 
     return [];
   } catch (error: any) {
-    console.error(' Failed to fetch shifts:', error?.response || error);
+    console.error('Failed to fetch shifts:', error?.response || error);
     return [];
   }
 };
@@ -374,7 +439,7 @@ export async function uploadFile(
 
 export async function fetchRoles(): Promise<Role[]> {
   try {
-    const token = localStorage.getItem('token');
+    const token = localStorage.getItem(AUTH_CONFIG.TOKEN_KEY);
     const workspaceId = localStorage.getItem('workspaceId') ?? '';
 
     const response = await apiService.get<RoleResponse>(
@@ -399,6 +464,32 @@ export async function fetchRoles(): Promise<Role[]> {
 // =====================
 // 🔹 CRUD APIs
 // =====================
+interface CreateEmployeeResponse {
+  success: boolean;
+  message?: string;
+  data?: {
+    employeeId?: string;
+    id?: string;
+  };
+  meta?: {
+    message?: string;
+  };
+  employeeId?: string;
+  id?: string;
+}
+
+interface PartialUpdateEmployeeResponse {
+  success: boolean;
+  message?: string;
+  data?: {
+    employeeId?: string;
+    id?: string;
+  };
+  meta?: {
+    message?: string;
+  };
+}
+
 export async function createEmployee(
   data: CreateEmployeePayload
 ): Promise<{ success: boolean; message?: string; employeeId?: string }> {
@@ -406,27 +497,65 @@ export async function createEmployee(
     const token = localStorage.getItem(AUTH_CONFIG.TOKEN_KEY);
     const workspaceId = localStorage.getItem('workspaceId') ?? '';
 
-    const {
-      success,
-      message,
-      data: respData,
-    } = await apiService.post(API_ENDPOINTS.EMPLOYEES.CREATE, data, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'x-workspace-id': workspaceId,
-      },
-    });
+    const { success, message, data: respData } = await apiService.post<CreateEmployeeResponse>(
+      API_ENDPOINTS.EMPLOYEES.CREATE,
+      data,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'x-workspace-id': workspaceId,
+        },
+      }
+    );
 
+    // Check if backend returned an error response (even with 200 status)
+    interface ErrorResponse {
+      isError?: boolean;
+      message?: string;
+      error?: { message?: string };
+      meta?: { message?: string };
+    }
+    const errorResp = respData as CreateEmployeeResponse & ErrorResponse;
+    const isError = errorResp?.isError === true;
     const serverMessage =
-      message || (respData as any)?.message || (respData as any)?.meta?.message;
+      message ||
+      respData?.message ||
+      respData?.meta?.message ||
+      errorResp?.error?.message ||
+      errorResp?.message;
     const createdId =
-      (respData as any)?.employeeId ||
-      (respData as any)?.id ||
-      (respData as any)?.data?.id;
+      respData?.employeeId ||
+      respData?.id ||
+      respData?.data?.id ||
+      respData?.data?.employeeId;
+    
+    // If backend returned an error or API call failed
+    if (!success || isError) {
+      // Provide more helpful error messages for common database errors
+      let userFriendlyMessage = serverMessage || 'Failed to create employee';
+      if (userFriendlyMessage.includes('transaction is aborted')) {
+        userFriendlyMessage = 'Database error: A database transaction failed. Please check that all required fields are filled correctly and all selected options (department, designation, role, etc.) are valid, then try again.';
+      } else if (userFriendlyMessage.includes('violates foreign key constraint')) {
+        userFriendlyMessage = 'Invalid reference: Please ensure all selected options (department, designation, role, shift, etc.) are valid and exist in the system.';
+      } else if (userFriendlyMessage.includes('duplicate key value') || userFriendlyMessage.includes('unique constraint')) {
+        userFriendlyMessage = 'Duplicate entry: An employee with this employee code or email already exists. Please use a different code or email.';
+      } else if (userFriendlyMessage.includes('not null constraint')) {
+        userFriendlyMessage = 'Missing required field: Please ensure all required fields are filled.';
+      }
+      
+      return { success: false, message: userFriendlyMessage, employeeId: undefined };
+    }
+    
     return { success, message: serverMessage, employeeId: createdId };
   } catch (error) {
-    console.error('Error creating employee:', error);
-    return { success: false, message: 'Request failed' };
+    if (error instanceof Error) {
+      // Check for network errors
+      if (error.message.includes('Network Error') || error.message.includes('Failed to fetch')) {
+        return { success: false, message: 'Network error: Please check your internet connection and try again.' };
+      }
+      return { success: false, message: error.message };
+    }
+    return { success: false, message: 'Request failed. Please try again.' };
   }
 }
 
@@ -441,7 +570,6 @@ export async function updateEmployee(
     );
     return success;
   } catch (error) {
-    console.error('Error updating employee:', error);
     return false;
   }
 }
@@ -493,7 +621,7 @@ export type PartialUpdateEmployeePayload = {
     allowanceDescription?: string;
   }[];
   documents?: {
-    metaData: any;
+    metaData: Record<string, unknown>;
     documentUrl: string;
   }[];
   password?: string;
@@ -506,20 +634,71 @@ export async function updateEmployeePartial(
   try {
     const token = localStorage.getItem(AUTH_CONFIG.TOKEN_KEY);
     const workspaceId = localStorage.getItem('workspaceId') ?? '';
-    const {
-      success,
-      message,
-      data: resp,
-    } = await apiService.put(API_ENDPOINTS.EMPLOYEES.UPDATE(id), data, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'x-workspace-id': workspaceId,
-      },
-    });
-    return { success, message: message || (resp as any)?.message };
+    
+    const { success, message, data: resp } = await apiService.put(
+      API_ENDPOINTS.EMPLOYEES.UPDATE(id),
+      data,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'x-workspace-id': workspaceId,
+        },
+      }
+    );
+    
+    // Check if backend returned an error response (even with 200 status)
+    interface ErrorResponse {
+      isError?: boolean;
+      message?: string;
+      error?: { message?: string };
+      meta?: { message?: string };
+    }
+    const errorResp = resp as PartialUpdateEmployeeResponse & ErrorResponse;
+    const isError = errorResp?.isError === true;
+    const serverMessage =
+      message ||
+      errorResp?.message ||
+      errorResp?.meta?.message ||
+      errorResp?.error?.message;
+    
+    // If backend returned an error or API call failed
+    if (!success || isError) {
+      // Log the full error for debugging
+      console.error('Update employee error:', {
+        success,
+        isError,
+        serverMessage,
+        response: resp,
+        payload: data,
+      });
+      
+      // Provide more helpful error messages for common database errors
+      let userFriendlyMessage = serverMessage || 'Failed to update employee';
+      if (userFriendlyMessage.includes('transaction is aborted')) {
+        userFriendlyMessage = 'Database error: A database transaction failed. Please check that all required fields are filled correctly and all selected options (department, designation, role, etc.) are valid, then try again.';
+      } else if (userFriendlyMessage.includes('violates foreign key constraint')) {
+        userFriendlyMessage = 'Invalid reference: Please ensure all selected options (department, designation, role, shift, etc.) are valid and exist in the system.';
+      } else if (userFriendlyMessage.includes('duplicate key value') || userFriendlyMessage.includes('unique constraint')) {
+        userFriendlyMessage = 'Duplicate entry: An employee with this employee code or email already exists. Please use a different code or email.';
+      } else if (userFriendlyMessage.includes('not null constraint')) {
+        userFriendlyMessage = 'Missing required field: Please ensure all required fields are filled.';
+      } else if (userFriendlyMessage.includes('Employee update failed')) {
+        userFriendlyMessage = 'Update failed: Please check that all fields are valid and try again. If the problem persists, check the browser console for details.';
+      }
+      
+      return { success: false, message: userFriendlyMessage };
+    }
+    
+    return { success: true, message: serverMessage };
   } catch (error) {
-    console.error('Error updating employee (partial):', error);
-    return { success: false, message: 'Request failed' };
+    if (error instanceof Error) {
+      // Check for network errors
+      if (error.message.includes('Network Error') || error.message.includes('Failed to fetch')) {
+        return { success: false, message: 'Network error: Please check your internet connection and try again.' };
+      }
+      return { success: false, message: error.message };
+    }
+    return { success: false, message: 'Request failed. Please try again.' };
   }
 }
 export async function deleteEmployee(id: string): Promise<boolean> {
@@ -539,7 +718,6 @@ export async function deleteEmployee(id: string): Promise<boolean> {
     );
     return success || false;
   } catch (error) {
-    console.error('Error deleting employee:', error);
     return false;
   }
 }
@@ -547,13 +725,8 @@ export async function deleteEmployee(id: string): Promise<boolean> {
 export async function fetchEmployees(
   page = 1,
   limit = 10,
-  filters?: {
-    departments?: number[];
-    designations?: number[];
-    roles?: number[];
-    search?: string;
-    sort?: string;
-  }
+  filters?: { departments?: number[]; designations?: number[]; roles?: number[]; search?: string; sort?: string },
+  signal?: AbortSignal
 ): Promise<any> {
   try {
     const token = localStorage.getItem(AUTH_CONFIG.TOKEN_KEY);
@@ -578,19 +751,31 @@ export async function fetchEmployees(
     desigIds.forEach(id => params.append('filter[designations]', String(id)));
     roleIds.forEach(id => params.append('filter[roles]', String(id)));
 
-    const { data } = await apiService.get(
+    // Add timeout and abort signal support
+    const response = await apiService.get(
       `${API_ENDPOINTS.EMPLOYEES.LIST}?${params.toString()}`,
       {
         headers: {
           Authorization: `Bearer ${token}`,
           'x-workspace-id': workspaceId,
         },
+        timeout: 15000, // 15 second timeout for employee list
+        signal,
       }
     );
-    return data ?? [];
+    
+    // Check if the API call was successful
+    if (!response.success) {
+      const errorMessage = response.message || 'Failed to fetch employees';
+      throw new Error(errorMessage);
+    }
+    
+    return response.data ?? [];
   } catch (error) {
-    console.error('Error fetching employees:', error);
-    return [];
+    if (error instanceof Error && (error.name === 'AbortError' || (error as { code?: string }).code === 'ERR_CANCELED')) {
+      throw error; // Re-throw abort errors so caller knows it was cancelled
+    }
+    throw error; // Re-throw to allow proper error handling in component
   }
 }
 

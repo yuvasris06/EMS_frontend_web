@@ -46,12 +46,12 @@ const Header: React.FC<HeaderProps> = ({ logout, onMenuClick, isMobile }) => {
   const navigate = useNavigate();
 
   const { unreadCount, fetchNotifications } = useNotificationStore();
-  const { announcements, fetchAnnouncements } = useAnnouncementStore();
+  const { announcements } = useAnnouncementStore();
 
-  // Fetch notifications and announcements on mount (only once)
+  // Fetch notifications on mount (only once)
+  // Announcements are fetched when the dropdown is opened (in AnnouncementDropdown component)
   useEffect(() => {
     fetchNotifications();
-    fetchAnnouncements();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []); // Only run once on mount
 

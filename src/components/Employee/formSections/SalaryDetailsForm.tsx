@@ -16,7 +16,7 @@ import {
 } from '@mui/material';
 import { DateCalendar } from '@mui/x-date-pickers/DateCalendar';
 import dayjs, { Dayjs } from 'dayjs';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { z, ZodIssue } from 'zod';
 
 import { salarySchema } from '../../Schema/employeeFormSchema';
@@ -34,7 +34,7 @@ interface SalaryInfoFormProps {
   mode?: 'create' | 'edit' | 'view';
 }
 
-const SalaryInfoForm: React.FC<SalaryInfoFormProps> = ({
+const SalaryInfoForm: React.FC<SalaryInfoFormProps> = React.memo(({
   values = initialSalaryInfo, // ✅ ensures default initialization
   onChange,
   onContinue,
@@ -53,13 +53,25 @@ const SalaryInfoForm: React.FC<SalaryInfoFormProps> = ({
     end: values.probationEnd ? dayjs(values.probationEnd) : null,
   });
 
-  // ✅ Ensure the form always has the correct structure (even if partially empty)
+  // Use ref to store latest values to avoid dependency on values in callbacks
+  const valuesRef = useRef(values);
   useEffect(() => {
-    onChange({ ...initialSalaryInfo, ...values });
-  }, []);
+    valuesRef.current = values;
+  }, [values]);
 
-  const validateField = (field: keyof SalaryInfoData, value: string) => {
-    const result = salarySchema.safeParse({ ...values, [field]: value });
+  // ✅ Ensure the form always has the correct structure (even if partially empty)
+  // Only run once on mount, not on every values change
+  const hasInitializedRef = useRef(false);
+  useEffect(() => {
+    if (!hasInitializedRef.current) {
+      hasInitializedRef.current = true;
+    onChange({ ...initialSalaryInfo, ...values });
+    }
+  }, []); // Empty deps - only run once
+
+  const validateField = useCallback((field: keyof SalaryInfoData, value: string) => {
+    const currentValues = valuesRef.current;
+    const result = salarySchema.safeParse({ ...currentValues, [field]: value });
     if (!result.success) {
       const err = result.error.issues.find(
         (e: ZodIssue) => e.path[0] === field
@@ -68,15 +80,18 @@ const SalaryInfoForm: React.FC<SalaryInfoFormProps> = ({
     } else {
       setErrors(prev => ({ ...prev, [field]: '' }));
     }
-  };
+  }, []);
 
-  const handleChange =
+  const handleChange = useCallback(
     (field: keyof SalaryInfoData) =>
     (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
       const value = event.target.value;
-      onChange({ ...values, [field]: value });
+      const currentValues = valuesRef.current;
+      onChange({ ...currentValues, [field]: value });
       validateField(field, value);
-    };
+    },
+    [onChange, validateField]
+  );
 
   const handleContinueClick = () => {
     const result = salarySchema.safeParse(values);
@@ -651,7 +666,7 @@ const SalaryInfoForm: React.FC<SalaryInfoFormProps> = ({
       </Dialog>
     </Box>
   );
-};
+});
 
 const fieldStyle = {
   borderRadius: 1,
@@ -675,5 +690,7 @@ const fieldStyle = {
     color: '#d32f2f',
   },
 };
+
+SalaryInfoForm.displayName = 'SalaryInfoForm';
 
 export default SalaryInfoForm;

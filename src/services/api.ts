@@ -110,6 +110,7 @@ class ApiService {
         params: config?.params,
         timeout: config?.timeout,
         withCredentials: config?.withCredentials,
+        signal: config?.signal,
       };
 
       const response = await this.instance(axiosConfig);

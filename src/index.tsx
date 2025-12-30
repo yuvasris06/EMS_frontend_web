@@ -24,7 +24,12 @@ root.render(
       autoHideDuration={3000} // default duration (you can override per notification)
       anchorOrigin={{ vertical: 'top', horizontal: 'right' }} // position
     >
-      <BrowserRouter>
+      <BrowserRouter
+        future={{
+          v7_relativeSplatPath: true,
+          v7_startTransition: true,
+        }}
+      >
         <ThemeProvider theme={theme}>
           <LocalizationProvider dateAdapter={AdapterDayjs}>
             <App />
