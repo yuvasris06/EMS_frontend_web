@@ -33,7 +33,8 @@
   list-style-type: none;
   text-align: center;
   position: relative;
-  padding: var(--tree-line-height) var(--tree-node-padding) 0 var(--tree-node-padding);
+  padding: var(--tree-line-height) var(--tree-node-padding) 0
+    var(--tree-node-padding);
   display: inline-block;
   vertical-align: top;
 }
@@ -45,7 +46,8 @@
   top: 0;
   width: 50%;
   height: var(--tree-line-height);
-  border-top: var(--tree-line-width) var(--tree-node-line-style) var(--tree-line-color);
+  border-top: var(--tree-line-width) var(--tree-node-line-style)
+    var(--tree-line-color);
 }
 
 .orgchart li::before {
@@ -54,7 +56,8 @@
 
 .orgchart li::after {
   left: 50%;
-  border-left: var(--tree-line-width) var(--tree-node-line-style) var(--tree-line-color);
+  border-left: var(--tree-line-width) var(--tree-node-line-style)
+    var(--tree-line-color);
 }
 
 .orgchart li:only-of-type::before,
@@ -80,7 +83,8 @@
   top: 0;
   left: 50%;
   height: var(--tree-line-height);
-  border-left: var(--tree-line-width) var(--tree-node-line-style) var(--tree-line-color);
+  border-left: var(--tree-line-width) var(--tree-node-line-style)
+    var(--tree-line-color);
 }
 
 .orgchart-container {
@@ -88,4 +92,3 @@
   justify-content: center;
   padding: 24px 0;
 }
-

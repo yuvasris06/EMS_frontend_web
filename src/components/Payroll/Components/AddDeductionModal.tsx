@@ -1,7 +1,15 @@
 import CloseIcon from '@mui/icons-material/Close';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import AddIcon from '@mui/icons-material/Add';
-import { Avatar, Box, Button, IconButton, Modal, TextField, Typography } from '@mui/material';
+import {
+  Avatar,
+  Box,
+  Button,
+  IconButton,
+  Modal,
+  TextField,
+  Typography,
+} from '@mui/material';
 import React, { useState } from 'react';
 
 interface DeductionItem {
@@ -138,7 +146,9 @@ const AddDeductionModal: React.FC<AddDeductionModalProps> = ({
                 {employee.employeeName.charAt(0)}
               </Avatar>
               <Box>
-                <Typography sx={{ fontSize: 15, fontWeight: 600, color: '#111827' }}>
+                <Typography
+                  sx={{ fontSize: 15, fontWeight: 600, color: '#111827' }}
+                >
                   {employee.employeeName}
                 </Typography>
                 <Typography sx={{ fontSize: 13, color: '#6B7280' }}>
@@ -150,7 +160,9 @@ const AddDeductionModal: React.FC<AddDeductionModalProps> = ({
               <Typography sx={{ fontSize: 13, color: '#6B7280', mb: 0.5 }}>
                 Total
               </Typography>
-              <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#111827' }}>
+              <Typography
+                sx={{ fontSize: 16, fontWeight: 700, color: '#111827' }}
+              >
                 {totalDeductions.toLocaleString('en-IN')} INR
               </Typography>
             </Box>
@@ -168,7 +180,7 @@ const AddDeductionModal: React.FC<AddDeductionModalProps> = ({
             >
               Deductions
             </Typography>
-            {deductions.map((deduction) => (
+            {deductions.map(deduction => (
               <Box
                 key={deduction.id}
                 sx={{
@@ -190,7 +202,8 @@ const AddDeductionModal: React.FC<AddDeductionModalProps> = ({
                       mb: 0.5,
                     }}
                   >
-                    {deduction.type} - {deduction.amount.toLocaleString('en-IN')} INR
+                    {deduction.type} -{' '}
+                    {deduction.amount.toLocaleString('en-IN')} INR
                   </Typography>
                   <Typography
                     sx={{
@@ -202,14 +215,14 @@ const AddDeductionModal: React.FC<AddDeductionModalProps> = ({
                   </Typography>
                 </Box>
                 <IconButton
-                  size="small"
+                  size='small'
                   onClick={() => handleDeleteDeduction(deduction.id)}
                   sx={{
                     color: '#DC2626',
                     '&:hover': { backgroundColor: '#FEE2E2' },
                   }}
                 >
-                  <DeleteOutlineIcon fontSize="small" />
+                  <DeleteOutlineIcon fontSize='small' />
                 </IconButton>
               </Box>
             ))}
@@ -229,23 +242,23 @@ const AddDeductionModal: React.FC<AddDeductionModalProps> = ({
             </Typography>
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
               <TextField
-                label="Type"
+                label='Type'
                 value={newDeduction.type}
-                onChange={(e) =>
+                onChange={e =>
                   setNewDeduction({ ...newDeduction, type: e.target.value })
                 }
-                size="small"
+                size='small'
                 fullWidth
               />
               <Box sx={{ display: 'flex', gap: 1 }}>
                 <TextField
-                  label="Amount"
-                  type="number"
+                  label='Amount'
+                  type='number'
                   value={newDeduction.amount}
-                  onChange={(e) =>
+                  onChange={e =>
                     setNewDeduction({ ...newDeduction, amount: e.target.value })
                   }
-                  size="small"
+                  size='small'
                   sx={{ flex: 1 }}
                 />
                 <Box
@@ -264,14 +277,17 @@ const AddDeductionModal: React.FC<AddDeductionModalProps> = ({
                 </Box>
               </Box>
               <TextField
-                label="Description"
+                label='Description'
                 value={newDeduction.description}
-                onChange={(e) =>
-                  setNewDeduction({ ...newDeduction, description: e.target.value })
+                onChange={e =>
+                  setNewDeduction({
+                    ...newDeduction,
+                    description: e.target.value,
+                  })
                 }
                 multiline
                 rows={2}
-                size="small"
+                size='small'
                 fullWidth
               />
             </Box>
@@ -286,7 +302,7 @@ const AddDeductionModal: React.FC<AddDeductionModalProps> = ({
               borderColor: '#1A165B',
               mb: 2,
             }}
-            variant="outlined"
+            variant='outlined'
           >
             Add another
           </Button>
@@ -310,13 +326,13 @@ const AddDeductionModal: React.FC<AddDeductionModalProps> = ({
               color: '#6B7280',
               borderColor: '#D1D5DB',
             }}
-            variant="outlined"
+            variant='outlined'
           >
             Cancel
           </Button>
           <Button
             onClick={handleSave}
-            variant="contained"
+            variant='contained'
             sx={{
               textTransform: 'none',
               backgroundColor: '#1A165B',
@@ -332,4 +348,3 @@ const AddDeductionModal: React.FC<AddDeductionModalProps> = ({
 };
 
 export default AddDeductionModal;
-

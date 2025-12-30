@@ -1,30 +1,39 @@
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
-import { Box, Dialog, DialogContent, DialogTitle, IconButton, Typography } from '@mui/material';
+import {
+  Box,
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  IconButton,
+  Typography,
+} from '@mui/material';
 import React from 'react';
 
 interface Props {
   open: boolean;
   onClose: () => void;
-  record:
-    | {
-        title: string;
-        description: string;
-        daysPerYear?: string | number;
-        perYear?: string;
-        enableCarryOver?: boolean;
-        notApplicableAfter?: boolean;
-      }
-    | null;
+  record: {
+    title: string;
+    description: string;
+    daysPerYear?: string | number;
+    perYear?: string;
+    enableCarryOver?: boolean;
+    notApplicableAfter?: boolean;
+  } | null;
 }
 
-const ViewLeaveCategoriesPage: React.FC<Props> = ({ open, onClose, record }) => {
+const ViewLeaveCategoriesPage: React.FC<Props> = ({
+  open,
+  onClose,
+  record,
+}) => {
   if (!record) return null;
 
   return (
     <Dialog
       open={open}
       onClose={onClose}
-      maxWidth="xs"
+      maxWidth='xs'
       fullWidth
       PaperProps={{
         sx: {
@@ -50,8 +59,8 @@ const ViewLeaveCategoriesPage: React.FC<Props> = ({ open, onClose, record }) => 
         }}
       >
         View Detail
-        <IconButton onClick={onClose} size="small" sx={{ color: '#FFFFFF' }}>
-          <CloseRoundedIcon fontSize="small" />
+        <IconButton onClick={onClose} size='small' sx={{ color: '#FFFFFF' }}>
+          <CloseRoundedIcon fontSize='small' />
         </IconButton>
       </DialogTitle>
 
@@ -79,19 +88,21 @@ const ViewLeaveCategoriesPage: React.FC<Props> = ({ open, onClose, record }) => 
             mt: 2,
           }}
         >
-          <DetailRow label="Title" value={record.title} />
-          <DetailRow label="Description" value={record.description} multiline />
+          <DetailRow label='Title' value={record.title} />
+          <DetailRow label='Description' value={record.description} multiline />
           <DetailRow
-            label="No of Days / Year"
-            value={record.daysPerYear != null ? String(record.daysPerYear) : '-'}
+            label='No of Days / Year'
+            value={
+              record.daysPerYear != null ? String(record.daysPerYear) : '-'
+            }
           />
-          <DetailRow label="Per Year" value={record.perYear ?? 'Calendar'} />
+          <DetailRow label='Per Year' value={record.perYear ?? 'Calendar'} />
           <DetailRow
-            label="Enable Leave Carry Over"
+            label='Enable Leave Carry Over'
             value={record.enableCarryOver ? 'Yes' : 'No'}
           />
           <DetailRow
-            label="Not Applicable after Leave Days Date Passed"
+            label='Not Applicable after Leave Days Date Passed'
             value={record.notApplicableAfter ? 'Yes' : 'No'}
           />
         </Box>
@@ -100,11 +111,11 @@ const ViewLeaveCategoriesPage: React.FC<Props> = ({ open, onClose, record }) => 
   );
 };
 
-const DetailRow: React.FC<{ label: string; value: string; multiline?: boolean }> = ({
-  label,
-  value,
-  multiline,
-}) => (
+const DetailRow: React.FC<{
+  label: string;
+  value: string;
+  multiline?: boolean;
+}> = ({ label, value, multiline }) => (
   <Box
     sx={{
       display: 'flex',
@@ -136,5 +147,3 @@ const DetailRow: React.FC<{ label: string; value: string; multiline?: boolean }>
 );
 
 export default ViewLeaveCategoriesPage;
-
-

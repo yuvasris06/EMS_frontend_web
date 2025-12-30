@@ -1,13 +1,25 @@
 import HomeIcon from '@mui/icons-material/Home';
-import { Box, Breadcrumbs, CircularProgress, Paper, Typography } from '@mui/material';
+import {
+  Box,
+  Breadcrumbs,
+  CircularProgress,
+  Paper,
+  Typography,
+} from '@mui/material';
 import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import Swal from 'sweetalert2';
 
 import { assetFormSchema } from '../../../components/Schema/assetFormSchema';
 import { updateAsset } from '../../../services/assetService';
-import { AssetViewResponse, AssetEditNavigationState } from '../../../types/asset';
-import AssetDetailsForm, { AssetDetailsFormState, AssetImage } from '../formSections/AssetDetailsForm';
+import {
+  AssetViewResponse,
+  AssetEditNavigationState,
+} from '../../../types/asset';
+import AssetDetailsForm, {
+  AssetDetailsFormState,
+  AssetImage,
+} from '../formSections/AssetDetailsForm';
 
 const INITIAL_FORM_STATE: AssetDetailsFormState = {
   assetName: '',
@@ -30,7 +42,8 @@ const EditAssetPage: React.FC = React.memo(() => {
   const navigate = useNavigate();
   const location = useLocation();
   const { assetId } = useParams<{ assetId: string }>();
-  const [formData, setFormData] = useState<AssetDetailsFormState>(INITIAL_FORM_STATE);
+  const [formData, setFormData] =
+    useState<AssetDetailsFormState>(INITIAL_FORM_STATE);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -58,9 +71,10 @@ const EditAssetPage: React.FC = React.memo(() => {
       try {
         // Check if data was passed via navigation state (from view page)
         // NO API CALLS - only use data from navigation state
-        const navigationState = location.state as AssetEditNavigationState | null;
+        const navigationState =
+          location.state as AssetEditNavigationState | null;
         const stateData = navigationState?.assetData;
-        
+
         if (!stateData) {
           // If no data in state (e.g., direct URL access), redirect to view page
           setError('Please navigate from the asset view page to edit.');
@@ -81,22 +95,31 @@ const EditAssetPage: React.FC = React.memo(() => {
         // Map backend response to form state
         // Handle existing images from backend
         const existingImages: AssetImage[] = [];
-        if (data.images && Array.isArray(data.images) && data.images.length > 0) {
+        if (
+          data.images &&
+          Array.isArray(data.images) &&
+          data.images.length > 0
+        ) {
           existingImages.push(
             ...data.images.map((img, index: number) => {
               let imageUrl = '';
               let imageId: string | undefined;
               let fileName: string | undefined;
-              
+
               if (typeof img === 'string') {
                 imageUrl = img;
               } else {
-                const imageObj = img as { id?: string; documentUrl?: string; url?: string; metaData?: { fileName?: string } };
+                const imageObj = img as {
+                  id?: string;
+                  documentUrl?: string;
+                  url?: string;
+                  metaData?: { fileName?: string };
+                };
                 imageUrl = imageObj?.documentUrl || imageObj?.url || '';
                 imageId = imageObj?.id;
                 fileName = imageObj?.metaData?.fileName;
               }
-              
+
               return {
                 id: `existing-${imageId || index}-${Date.now()}`,
                 name: fileName || `Image ${index + 1}`,
@@ -130,8 +153,16 @@ const EditAssetPage: React.FC = React.memo(() => {
 
         // Create minimal options from backend response data for immediate display
         // This allows dropdowns to show values without API calls
-        const minimalEmployeeOptions: Array<{ id: string; name: string; userId?: string }> = [];
-        const minimalUserOptions: Array<{ id: string; name: string; email?: string }> = [];
+        const minimalEmployeeOptions: Array<{
+          id: string;
+          name: string;
+          userId?: string;
+        }> = [];
+        const minimalUserOptions: Array<{
+          id: string;
+          name: string;
+          email?: string;
+        }> = [];
 
         if (data.assignedTo && data.assignedToName) {
           minimalEmployeeOptions.push({
@@ -160,13 +191,22 @@ const EditAssetPage: React.FC = React.memo(() => {
           minimalEmployeeOptions,
           minimalUserOptions,
         } as AssetDetailsFormState & {
-          minimalEmployeeOptions?: Array<{ id: string; name: string; userId?: string }>;
-          minimalUserOptions?: Array<{ id: string; name: string; email?: string }>;
+          minimalEmployeeOptions?: Array<{
+            id: string;
+            name: string;
+            userId?: string;
+          }>;
+          minimalUserOptions?: Array<{
+            id: string;
+            name: string;
+            email?: string;
+          }>;
         };
 
         setFormData(formDataWithOptions);
       } catch (err: unknown) {
-        const errorMessage = err instanceof Error ? err.message : 'Failed to load asset';
+        const errorMessage =
+          err instanceof Error ? err.message : 'Failed to load asset';
         setError(errorMessage);
         Swal.fire({
           icon: 'error',
@@ -222,7 +262,8 @@ const EditAssetPage: React.FC = React.memo(() => {
       await Swal.fire({
         icon: 'error',
         title: 'Validation Error',
-        text: firstError?.message || 'Please fill all required fields correctly.',
+        text:
+          firstError?.message || 'Please fill all required fields correctly.',
         confirmButtonText: 'OK',
       });
       return;
@@ -348,12 +389,17 @@ const EditAssetPage: React.FC = React.memo(() => {
         await Swal.fire({
           icon: 'error',
           title: 'Failed to update asset',
-          text: result.message || 'An error occurred while updating the asset. Please try again.',
+          text:
+            result.message ||
+            'An error occurred while updating the asset. Please try again.',
           confirmButtonText: 'OK',
         });
       }
     } catch (error: unknown) {
-      const errorMessage = error instanceof Error ? error.message : 'An unexpected error occurred. Please try again.';
+      const errorMessage =
+        error instanceof Error
+          ? error.message
+          : 'An unexpected error occurred. Please try again.';
       await Swal.fire({
         icon: 'error',
         title: 'Error',
@@ -397,7 +443,11 @@ const EditAssetPage: React.FC = React.memo(() => {
         </Typography>
         <Typography
           onClick={() => navigate('/assets')}
-          sx={{ cursor: 'pointer', color: '#1A165B', textDecoration: 'underline' }}
+          sx={{
+            cursor: 'pointer',
+            color: '#1A165B',
+            textDecoration: 'underline',
+          }}
         >
           Go back to assets
         </Typography>
@@ -433,10 +483,16 @@ const EditAssetPage: React.FC = React.memo(() => {
           >
             <HomeIcon fontSize='small' />
           </Typography>
-          <Typography onClick={() => navigate('/assets')} sx={{ cursor: 'pointer', fontSize: 14 }}>
+          <Typography
+            onClick={() => navigate('/assets')}
+            sx={{ cursor: 'pointer', fontSize: 14 }}
+          >
             Assets
           </Typography>
-          <Typography onClick={() => navigate(`/assets/view/${assetId}`)} sx={{ cursor: 'pointer', fontSize: 14 }}>
+          <Typography
+            onClick={() => navigate(`/assets/view/${assetId}`)}
+            sx={{ cursor: 'pointer', fontSize: 14 }}
+          >
             View Asset
           </Typography>
           <Typography color='text.primary' sx={{ fontSize: 14 }}>
@@ -483,4 +539,3 @@ const EditAssetPage: React.FC = React.memo(() => {
 EditAssetPage.displayName = 'EditAssetPage';
 
 export default EditAssetPage;
-

@@ -88,7 +88,9 @@ const DeductionTypePage: React.FC = () => {
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [isViewOpen, setIsViewOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
-  const [activeRecord, setActiveRecord] = useState<DeductionTypeRecord | null>(null);
+  const [activeRecord, setActiveRecord] = useState<DeductionTypeRecord | null>(
+    null
+  );
 
   const filteredData = useMemo(() => {
     const normalized = searchTerm.trim().toLowerCase();
@@ -96,12 +98,12 @@ const DeductionTypePage: React.FC = () => {
       ? DEDUCTION_TYPE_DATA.filter(record =>
           [record.name, record.description]
             .filter(Boolean)
-            .some(value => value.toLowerCase().includes(normalized)),
+            .some(value => value.toLowerCase().includes(normalized))
         )
       : DEDUCTION_TYPE_DATA;
 
     return [...base].sort((a, b) =>
-      sortAsc ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name),
+      sortAsc ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name)
     );
   }, [searchTerm, sortAsc]);
 
@@ -113,7 +115,10 @@ const DeductionTypePage: React.FC = () => {
   const totalCount = DEDUCTION_TYPE_DATA.length;
   const totalPages = Math.max(1, Math.ceil(totalCount / ROWS_PER_PAGE));
 
-  const handlePageChange = (_event: React.ChangeEvent<unknown>, value: number) => {
+  const handlePageChange = (
+    _event: React.ChangeEvent<unknown>,
+    value: number
+  ) => {
     setPage(value);
   };
 
@@ -121,103 +126,106 @@ const DeductionTypePage: React.FC = () => {
     filteredData.length === 0 ? 0 : (page - 1) * ROWS_PER_PAGE + 1;
   const displayedTo = Math.min(page * ROWS_PER_PAGE, filteredData.length);
 
-  const columns = useMemo<Column<DeductionTypeRecord>[]>(() => [
-    {
-      header: 'S.No',
-      accessor: 'id',
-      minWidth: 80,
-      render: (_value, _row, index) => (
-        <Typography>
-          {String((page - 1) * ROWS_PER_PAGE + index + 1).padStart(2, '0')}
-        </Typography>
-      ),
-    },
-    {
-      header: 'Deduction Name',
-      accessor: 'name',
-      minWidth: 220,
-    },
-    {
-      header: 'Description',
-      accessor: 'description',
-      minWidth: 260,
-      cellStyle: { whiteSpace: 'normal' },
-    },
-    {
-      header: 'Status',
-      accessor: 'status',
-      minWidth: 120,
-      render: status => (
-        <Typography
-          sx={{
-            fontSize: 12,
-            color: status === 'Active' ? '#16A34A' : '#DC2626',
-          }}
-        >
-          {status}
-        </Typography>
-      ),
-    },
-    {
-      header: 'View',
-      accessor: 'id',
-      minWidth: 80,
-      render: (_value, row) => (
-        <IconButton
-          size="small"
-          sx={{ color: '#4B4B7C' }}
-          onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
-            event.stopPropagation();
-            setActiveRecord(row);
-            setIsViewOpen(true);
-          }}
-        >
-          <VisibilityOutlinedIcon fontSize="small" />
-        </IconButton>
-      ),
-    },
-    {
-      header: 'Edit',
-      accessor: 'name',
-      minWidth: 80,
-      render: (_value, row) => (
-        <IconButton
-          size="small"
-          sx={{ color: '#4B4B7C' }}
-          onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
-            event.stopPropagation();
-            setActiveRecord(row);
-            setIsEditOpen(true);
-          }}
-        >
-          <EditOutlinedIcon fontSize="small" />
-        </IconButton>
-      ),
-    },
-    {
-      header: 'Delete',
-      accessor: 'id',
-      minWidth: 80,
-      render: (_value, row) => (
-        <IconButton
-          size="small"
-          sx={{ color: '#DC2626' }}
-          onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
-            event.stopPropagation();
-            // eslint-disable-next-line no-console
-            console.info('Delete deduction type', row.id);
-          }}
-        >
-          <DeleteOutlineOutlinedIcon fontSize="small" />
-        </IconButton>
-      ),
-    },
-  ], [page]);
+  const columns = useMemo<Column<DeductionTypeRecord>[]>(
+    () => [
+      {
+        header: 'S.No',
+        accessor: 'id',
+        minWidth: 80,
+        render: (_value, _row, index) => (
+          <Typography>
+            {String((page - 1) * ROWS_PER_PAGE + index + 1).padStart(2, '0')}
+          </Typography>
+        ),
+      },
+      {
+        header: 'Deduction Name',
+        accessor: 'name',
+        minWidth: 220,
+      },
+      {
+        header: 'Description',
+        accessor: 'description',
+        minWidth: 260,
+        cellStyle: { whiteSpace: 'normal' },
+      },
+      {
+        header: 'Status',
+        accessor: 'status',
+        minWidth: 120,
+        render: status => (
+          <Typography
+            sx={{
+              fontSize: 12,
+              color: status === 'Active' ? '#16A34A' : '#DC2626',
+            }}
+          >
+            {status}
+          </Typography>
+        ),
+      },
+      {
+        header: 'View',
+        accessor: 'id',
+        minWidth: 80,
+        render: (_value, row) => (
+          <IconButton
+            size='small'
+            sx={{ color: '#4B4B7C' }}
+            onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
+              event.stopPropagation();
+              setActiveRecord(row);
+              setIsViewOpen(true);
+            }}
+          >
+            <VisibilityOutlinedIcon fontSize='small' />
+          </IconButton>
+        ),
+      },
+      {
+        header: 'Edit',
+        accessor: 'name',
+        minWidth: 80,
+        render: (_value, row) => (
+          <IconButton
+            size='small'
+            sx={{ color: '#4B4B7C' }}
+            onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
+              event.stopPropagation();
+              setActiveRecord(row);
+              setIsEditOpen(true);
+            }}
+          >
+            <EditOutlinedIcon fontSize='small' />
+          </IconButton>
+        ),
+      },
+      {
+        header: 'Delete',
+        accessor: 'id',
+        minWidth: 80,
+        render: (_value, row) => (
+          <IconButton
+            size='small'
+            sx={{ color: '#DC2626' }}
+            onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
+              event.stopPropagation();
+              // eslint-disable-next-line no-console
+              console.info('Delete deduction type', row.id);
+            }}
+          >
+            <DeleteOutlineOutlinedIcon fontSize='small' />
+          </IconButton>
+        ),
+      },
+    ],
+    [page]
+  );
 
   return (
     <>
       <MasterTableCard<DeductionTypeRecord>
-        title="Deduction Type"
+        title='Deduction Type'
         columns={columns}
         data={paginatedData}
         searchTerm={searchTerm}
@@ -230,11 +238,14 @@ const DeductionTypePage: React.FC = () => {
         displayedFrom={displayedFrom}
         displayedTo={displayedTo}
         totalCount={totalCount}
-        addLabel="Add Deduction"
+        addLabel='Add Deduction'
         onAddClick={() => setIsAddOpen(true)}
       />
 
-      <AddDeductionTypePage open={isAddOpen} onClose={() => setIsAddOpen(false)} />
+      <AddDeductionTypePage
+        open={isAddOpen}
+        onClose={() => setIsAddOpen(false)}
+      />
 
       <ViewDeductionTypePage
         open={isViewOpen}
@@ -252,5 +263,3 @@ const DeductionTypePage: React.FC = () => {
 };
 
 export default DeductionTypePage;
-
-

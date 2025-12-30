@@ -24,7 +24,7 @@ const RequestPage: React.FC = React.memo(() => {
   const [dateTo, setDateTo] = useState('');
   const [dateAnchorEl, setDateAnchorEl] = useState<HTMLElement | null>(null);
   const [statusAnchorEl, setStatusAnchorEl] = useState<HTMLElement | null>(
-    null,
+    null
   );
   const [typeAnchorEl, setTypeAnchorEl] = useState<HTMLElement | null>(null);
   const [statusFilter, setStatusFilter] = useState<
@@ -39,25 +39,34 @@ const RequestPage: React.FC = React.memo(() => {
     | 'HR & Admin Support'
   >('All');
 
-  const handleOpenDate = useCallback((event: React.MouseEvent<HTMLButtonElement>) => {
-    setDateAnchorEl(event.currentTarget);
-  }, []);
+  const handleOpenDate = useCallback(
+    (event: React.MouseEvent<HTMLButtonElement>) => {
+      setDateAnchorEl(event.currentTarget);
+    },
+    []
+  );
 
   const handleCloseDate = useCallback(() => {
     setDateAnchorEl(null);
   }, []);
 
-  const handleOpenStatusMenu = useCallback((event: React.MouseEvent<HTMLButtonElement>) => {
-    setStatusAnchorEl(event.currentTarget);
-  }, []);
+  const handleOpenStatusMenu = useCallback(
+    (event: React.MouseEvent<HTMLButtonElement>) => {
+      setStatusAnchorEl(event.currentTarget);
+    },
+    []
+  );
 
   const handleCloseStatusMenu = useCallback(() => {
     setStatusAnchorEl(null);
   }, []);
 
-  const handleOpenTypeMenu = useCallback((event: React.MouseEvent<HTMLButtonElement>) => {
-    setTypeAnchorEl(event.currentTarget);
-  }, []);
+  const handleOpenTypeMenu = useCallback(
+    (event: React.MouseEvent<HTMLButtonElement>) => {
+      setTypeAnchorEl(event.currentTarget);
+    },
+    []
+  );
 
   const handleCloseTypeMenu = useCallback(() => {
     setTypeAnchorEl(null);
@@ -119,7 +128,7 @@ const RequestPage: React.FC = React.memo(() => {
           }}
         >
           <Box sx={{ mb: 1.5 }}>
-            <Breadcrumbs separator="›" aria-label="breadcrumb">
+            <Breadcrumbs separator='›' aria-label='breadcrumb'>
               <Typography
                 sx={{
                   display: 'flex',
@@ -128,9 +137,9 @@ const RequestPage: React.FC = React.memo(() => {
                   cursor: 'default',
                 }}
               >
-                <HomeIcon fontSize="small" />
+                <HomeIcon fontSize='small' />
               </Typography>
-              <Typography color="text.primary" sx={{ fontSize: 14 }}>
+              <Typography color='text.primary' sx={{ fontSize: 14 }}>
                 Request
               </Typography>
             </Breadcrumbs>
@@ -147,7 +156,7 @@ const RequestPage: React.FC = React.memo(() => {
           >
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
               <Box
-                component="span"
+                component='span'
                 sx={{ fontSize: 20, fontWeight: 700, color: '#111827' }}
               >
                 Request
@@ -163,14 +172,16 @@ const RequestPage: React.FC = React.memo(() => {
               }}
             >
               <TextField
-                size="small"
-                placeholder="Search by EMP ID / name"
+                size='small'
+                placeholder='Search by EMP ID / name'
                 value={searchTerm}
                 onChange={event => setSearchTerm(event.target.value)}
                 InputProps={{
                   startAdornment: (
-                    <InputAdornment position="start">
-                      <SearchRoundedIcon sx={{ fontSize: 18, color: '#9CA3AF' }} />
+                    <InputAdornment position='start'>
+                      <SearchRoundedIcon
+                        sx={{ fontSize: 18, color: '#9CA3AF' }}
+                      />
                     </InputAdornment>
                   ),
                   sx: {
@@ -188,11 +199,9 @@ const RequestPage: React.FC = React.memo(() => {
               />
 
               <Button
-                variant="outlined"
-                size="small"
-                startIcon={
-                  <CalendarMonthOutlinedIcon sx={{ fontSize: 18 }} />
-                }
+                variant='outlined'
+                size='small'
+                startIcon={<CalendarMonthOutlinedIcon sx={{ fontSize: 18 }} />}
                 sx={{
                   textTransform: 'none',
                   borderRadius: 1,
@@ -208,8 +217,8 @@ const RequestPage: React.FC = React.memo(() => {
               </Button>
 
               <Button
-                variant="contained"
-                size="small"
+                variant='contained'
+                size='small'
                 startIcon={<FilterAltOutlinedIcon sx={{ fontSize: 18 }} />}
                 sx={{
                   textTransform: 'none',
@@ -226,8 +235,8 @@ const RequestPage: React.FC = React.memo(() => {
               </Button>
 
               <Button
-                variant="contained"
-                size="small"
+                variant='contained'
+                size='small'
                 sx={{
                   textTransform: 'none',
                   borderRadius: 1,
@@ -239,9 +248,7 @@ const RequestPage: React.FC = React.memo(() => {
                 }}
                 onClick={handleOpenTypeMenu}
               >
-                {`Request type ▸ ${
-                  typeFilter === 'All' ? 'All' : typeFilter
-                }`}
+                {`Request type ▸ ${typeFilter === 'All' ? 'All' : typeFilter}`}
               </Button>
             </Box>
           </Box>
@@ -260,24 +267,26 @@ const RequestPage: React.FC = React.memo(() => {
             horizontal: 'right',
           }}
         >
-          <Box sx={{ p: 2, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+          <Box
+            sx={{ p: 2, display: 'flex', flexDirection: 'column', gap: 1.5 }}
+          >
             <Typography sx={{ fontSize: 13, fontWeight: 600 }}>
               Select date range
             </Typography>
             <Box sx={{ display: 'flex', gap: 1.5 }}>
               <TextField
-                label="From"
-                type="date"
-                size="small"
+                label='From'
+                type='date'
+                size='small'
                 value={dateFrom}
                 onChange={event => setDateFrom(event.target.value)}
                 InputLabelProps={{ shrink: true, sx: { fontSize: 12 } }}
                 sx={{ '& .MuiInputBase-input': { fontSize: 13 } }}
               />
               <TextField
-                label="To"
-                type="date"
-                size="small"
+                label='To'
+                type='date'
+                size='small'
                 value={dateTo}
                 onChange={event => setDateTo(event.target.value)}
                 InputLabelProps={{ shrink: true, sx: { fontSize: 12 } }}
@@ -286,7 +295,7 @@ const RequestPage: React.FC = React.memo(() => {
             </Box>
             <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1 }}>
               <Button
-                size="small"
+                size='small'
                 onClick={() => {
                   setDateFrom('');
                   setDateTo('');
@@ -296,8 +305,8 @@ const RequestPage: React.FC = React.memo(() => {
                 Clear
               </Button>
               <Button
-                size="small"
-                variant="contained"
+                size='small'
+                variant='contained'
                 sx={{
                   textTransform: 'none',
                   borderRadius: 1.5,
@@ -389,5 +398,3 @@ const RequestPage: React.FC = React.memo(() => {
 RequestPage.displayName = 'RequestPage';
 
 export default RequestPage;
-
-

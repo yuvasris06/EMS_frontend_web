@@ -17,7 +17,11 @@ interface AddNoteModalProps {
   onAdd: (title: string, description: string) => void;
 }
 
-const AddNoteModal: React.FC<AddNoteModalProps> = ({ open, onClose, onAdd }) => {
+const AddNoteModal: React.FC<AddNoteModalProps> = ({
+  open,
+  onClose,
+  onAdd,
+}) => {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
 
@@ -40,7 +44,7 @@ const AddNoteModal: React.FC<AddNoteModalProps> = ({ open, onClose, onAdd }) => 
     <Dialog
       open={open}
       onClose={handleClose}
-      maxWidth="sm"
+      maxWidth='sm'
       fullWidth
       PaperProps={{
         sx: {
@@ -62,7 +66,7 @@ const AddNoteModal: React.FC<AddNoteModalProps> = ({ open, onClose, onAdd }) => 
           Add Notes
         </Typography>
         <IconButton
-          size="small"
+          size='small'
           onClick={handleClose}
           sx={{
             color: '#fff',
@@ -76,13 +80,13 @@ const AddNoteModal: React.FC<AddNoteModalProps> = ({ open, onClose, onAdd }) => 
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
           <Box>
             <Typography
-              variant="body2"
+              variant='body2'
               sx={{
                 fontSize: 14,
                 fontWeight: 500,
                 color: '#111827',
                 mb: 1,
-                mt: 2
+                mt: 2,
               }}
             >
               Title
@@ -90,8 +94,8 @@ const AddNoteModal: React.FC<AddNoteModalProps> = ({ open, onClose, onAdd }) => 
             <TextField
               fullWidth
               value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="Enter note title"
+              onChange={e => setTitle(e.target.value)}
+              placeholder='Enter note title'
               sx={{
                 '& .MuiOutlinedInput-root': {
                   fontSize: 14,
@@ -110,7 +114,7 @@ const AddNoteModal: React.FC<AddNoteModalProps> = ({ open, onClose, onAdd }) => 
           </Box>
           <Box>
             <Typography
-              variant="body2"
+              variant='body2'
               sx={{
                 fontSize: 14,
                 fontWeight: 500,
@@ -125,8 +129,8 @@ const AddNoteModal: React.FC<AddNoteModalProps> = ({ open, onClose, onAdd }) => 
               multiline
               rows={4}
               value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Enter note description"
+              onChange={e => setDescription(e.target.value)}
+              placeholder='Enter note description'
               sx={{
                 '& .MuiOutlinedInput-root': {
                   fontSize: 14,
@@ -153,7 +157,7 @@ const AddNoteModal: React.FC<AddNoteModalProps> = ({ open, onClose, onAdd }) => 
           }}
         >
           <Button
-            variant="outlined"
+            variant='outlined'
             onClick={handleClose}
             sx={{
               textTransform: 'none',
@@ -169,7 +173,7 @@ const AddNoteModal: React.FC<AddNoteModalProps> = ({ open, onClose, onAdd }) => 
             Cancel
           </Button>
           <Button
-            variant="contained"
+            variant='contained'
             onClick={handleSubmit}
             sx={{
               textTransform: 'none',
@@ -187,4 +191,3 @@ const AddNoteModal: React.FC<AddNoteModalProps> = ({ open, onClose, onAdd }) => 
 };
 
 export default AddNoteModal;
-

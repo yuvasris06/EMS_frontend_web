@@ -43,7 +43,7 @@ const AddDeductionDialog: React.FC<Props> = ({ open, onClose, onSave }) => {
   });
 
   const handleChange = (
-    event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+    event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
     const { name, value } = event.target;
     setForm(prev => ({ ...prev, [name]: value }));
@@ -69,7 +69,7 @@ const AddDeductionDialog: React.FC<Props> = ({ open, onClose, onSave }) => {
     <Dialog
       open={open}
       onClose={onClose}
-      maxWidth="sm"
+      maxWidth='sm'
       fullWidth
       PaperProps={{
         sx: {
@@ -95,8 +95,8 @@ const AddDeductionDialog: React.FC<Props> = ({ open, onClose, onSave }) => {
         }}
       >
         Add Deduction
-        <IconButton onClick={onClose} size="small" sx={{ color: '#FFFFFF' }}>
-          <CloseRoundedIcon fontSize="small" />
+        <IconButton onClick={onClose} size='small' sx={{ color: '#FFFFFF' }}>
+          <CloseRoundedIcon fontSize='small' />
         </IconButton>
       </DialogTitle>
 
@@ -112,40 +112,40 @@ const AddDeductionDialog: React.FC<Props> = ({ open, onClose, onSave }) => {
           <TextField
             select
             fullWidth
-            size="small"
-            label="Employee name"
-            name="employeeName"
+            size='small'
+            label='Employee name'
+            name='employeeName'
             value={form.employeeName}
             onChange={handleChange}
             InputLabelProps={{ sx: { fontSize: 12 } }}
             sx={{ '& .MuiInputBase-input': { fontSize: 13 } }}
           >
-            <MenuItem value="Ajith Kumar">Ajith Kumar</MenuItem>
-            <MenuItem value="Arvind Swamy">Arvind Swamy</MenuItem>
-            <MenuItem value="Gopika">Gopika</MenuItem>
+            <MenuItem value='Ajith Kumar'>Ajith Kumar</MenuItem>
+            <MenuItem value='Arvind Swamy'>Arvind Swamy</MenuItem>
+            <MenuItem value='Gopika'>Gopika</MenuItem>
           </TextField>
 
           <TextField
             select
             fullWidth
-            size="small"
-            label="Type"
-            name="penaltyType"
+            size='small'
+            label='Type'
+            name='penaltyType'
             value={form.penaltyType}
             onChange={handleChange}
             InputLabelProps={{ sx: { fontSize: 12 } }}
             sx={{ '& .MuiInputBase-input': { fontSize: 13 } }}
           >
-            <MenuItem value="Late coming">Late coming</MenuItem>
-            <MenuItem value="Loan EMI">Loan EMI</MenuItem>
-            <MenuItem value="Advance salary">Advance salary</MenuItem>
+            <MenuItem value='Late coming'>Late coming</MenuItem>
+            <MenuItem value='Loan EMI'>Loan EMI</MenuItem>
+            <MenuItem value='Advance salary'>Advance salary</MenuItem>
           </TextField>
 
           <TextField
             fullWidth
-            size="small"
-            label="Reason"
-            name="reason"
+            size='small'
+            label='Reason'
+            name='reason'
             value={form.reason}
             onChange={handleChange}
             multiline
@@ -164,26 +164,26 @@ const AddDeductionDialog: React.FC<Props> = ({ open, onClose, onSave }) => {
             <TextField
               select
               fullWidth
-              size="small"
-              label="Payment type"
-              name="paymentType"
+              size='small'
+              label='Payment type'
+              name='paymentType'
               value={form.paymentType}
               onChange={handleChange}
               InputLabelProps={{ sx: { fontSize: 12 } }}
               sx={{ '& .MuiInputBase-input': { fontSize: 13 } }}
             >
-              <MenuItem value="One time">One time</MenuItem>
-              <MenuItem value="Installment">Installment</MenuItem>
+              <MenuItem value='One time'>One time</MenuItem>
+              <MenuItem value='Installment'>Installment</MenuItem>
             </TextField>
 
             <TextField
               fullWidth
-              size="small"
-              label="Amount"
-              name="amount"
+              size='small'
+              label='Amount'
+              name='amount'
               value={form.amount}
               onChange={handleChange}
-              type="number"
+              type='number'
               InputLabelProps={{ sx: { fontSize: 12 } }}
               sx={{ '& .MuiInputBase-input': { fontSize: 13 } }}
             />
@@ -201,26 +201,26 @@ const AddDeductionDialog: React.FC<Props> = ({ open, onClose, onSave }) => {
                 <TextField
                   select
                   fullWidth
-                  size="small"
-                  label="Installment cycle"
-                  name="installmentCycle"
+                  size='small'
+                  label='Installment cycle'
+                  name='installmentCycle'
                   value={form.installmentCycle}
                   onChange={handleChange}
                   InputLabelProps={{ sx: { fontSize: 12 } }}
                   sx={{ '& .MuiInputBase-input': { fontSize: 13 } }}
                 >
-                  <MenuItem value="Monthly">Monthly</MenuItem>
-                  <MenuItem value="Quarterly">Quarterly</MenuItem>
+                  <MenuItem value='Monthly'>Monthly</MenuItem>
+                  <MenuItem value='Quarterly'>Quarterly</MenuItem>
                 </TextField>
 
                 <TextField
                   fullWidth
-                  size="small"
-                  label="Number of months"
-                  name="months"
+                  size='small'
+                  label='Number of months'
+                  name='months'
                   value={form.months}
                   onChange={handleChange}
-                  type="number"
+                  type='number'
                   InputLabelProps={{ sx: { fontSize: 12 } }}
                   sx={{ '& .MuiInputBase-input': { fontSize: 13 } }}
                 />
@@ -235,10 +235,10 @@ const AddDeductionDialog: React.FC<Props> = ({ open, onClose, onSave }) => {
               >
                 <TextField
                   fullWidth
-                  size="small"
-                  label="Applicable from"
-                  name="applicableFrom"
-                  type="date"
+                  size='small'
+                  label='Applicable from'
+                  name='applicableFrom'
+                  type='date'
                   value={form.applicableFrom}
                   onChange={handleChange}
                   InputLabelProps={{ shrink: true, sx: { fontSize: 12 } }}
@@ -247,12 +247,12 @@ const AddDeductionDialog: React.FC<Props> = ({ open, onClose, onSave }) => {
 
                 <TextField
                   fullWidth
-                  size="small"
-                  label="Amount deducted per month"
-                  name="perMonthAmount"
+                  size='small'
+                  label='Amount deducted per month'
+                  name='perMonthAmount'
                   value={form.perMonthAmount}
                   onChange={handleChange}
-                  type="number"
+                  type='number'
                   InputLabelProps={{ sx: { fontSize: 12 } }}
                   sx={{ '& .MuiInputBase-input': { fontSize: 13 } }}
                 />
@@ -268,10 +268,10 @@ const AddDeductionDialog: React.FC<Props> = ({ open, onClose, onSave }) => {
             >
               <TextField
                 fullWidth
-                size="small"
-                label="Applicable from"
-                name="applicableFrom"
-                type="date"
+                size='small'
+                label='Applicable from'
+                name='applicableFrom'
+                type='date'
                 value={form.applicableFrom}
                 onChange={handleChange}
                 InputLabelProps={{ shrink: true, sx: { fontSize: 12 } }}
@@ -295,7 +295,7 @@ const AddDeductionDialog: React.FC<Props> = ({ open, onClose, onSave }) => {
         }}
       >
         <Button
-          variant="outlined"
+          variant='outlined'
           onClick={onClose}
           sx={{
             textTransform: 'none',
@@ -308,7 +308,7 @@ const AddDeductionDialog: React.FC<Props> = ({ open, onClose, onSave }) => {
           Cancel
         </Button>
         <Button
-          variant="contained"
+          variant='contained'
           onClick={handleSave}
           sx={{
             textTransform: 'none',
@@ -329,5 +329,3 @@ const AddDeductionDialog: React.FC<Props> = ({ open, onClose, onSave }) => {
 };
 
 export default AddDeductionDialog;
-
-

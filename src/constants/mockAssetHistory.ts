@@ -53,4 +53,3 @@ export const MOCK_ASSET_HISTORY: Record<string, AssetAllocationHistory[]> = {
     },
   ],
 };
-

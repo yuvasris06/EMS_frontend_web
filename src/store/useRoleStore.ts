@@ -1,5 +1,5 @@
-import { create } from "zustand";
-import { fetchRoles, Role } from "../services/employeeService";
+import { create } from 'zustand';
+import { fetchRoles, Role } from '../services/employeeService';
 
 interface RoleStore {
   roles: Role[];
@@ -8,7 +8,7 @@ interface RoleStore {
   fetchRoles: () => Promise<void>;
 }
 
-export const useRoleStore = create<RoleStore>((set) => ({
+export const useRoleStore = create<RoleStore>(set => ({
   roles: [],
   isLoading: false,
   error: null,
@@ -25,7 +25,7 @@ export const useRoleStore = create<RoleStore>((set) => ({
       set({
         roles: [],
         isLoading: false,
-        error: error?.message || "Failed to fetch roles",
+        error: error?.message || 'Failed to fetch roles',
       });
     }
   },

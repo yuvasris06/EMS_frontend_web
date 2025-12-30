@@ -15,7 +15,9 @@ import {
 import React, { useEffect, useMemo, useState } from 'react';
 
 import CommonTable, { Column } from '../../Common/Table';
-import AddDeductionDialog, { AddDeductionFormValues } from './AddDeductionDialog';
+import AddDeductionDialog, {
+  AddDeductionFormValues,
+} from './AddDeductionDialog';
 
 type DeductionStatus = 'Paid' | 'Pending';
 
@@ -260,9 +262,9 @@ const DeductionList: React.FC<Props> = ({
     () =>
       filteredRows.slice(
         page * ROWS_PER_PAGE,
-        page * ROWS_PER_PAGE + ROWS_PER_PAGE,
+        page * ROWS_PER_PAGE + ROWS_PER_PAGE
       ),
-    [filteredRows, page],
+    [filteredRows, page]
   );
 
   const handleChangePage = (_event: unknown, newPage: number) => {
@@ -310,7 +312,7 @@ const DeductionList: React.FC<Props> = ({
           <Typography sx={{ fontSize: 13 }}>{value}</Typography>
           {row.paymentType === 'Installment' && row.installments && (
             <IconButton
-              size="small"
+              size='small'
               sx={{ color: '#111827' }}
               onClick={event => {
                 event.stopPropagation();
@@ -337,9 +339,7 @@ const DeductionList: React.FC<Props> = ({
             display: 'inline-block',
             backgroundColor: status === 'Paid' ? '#DCFCE7' : '#FEF3C7',
             color: status === 'Paid' ? '#166534' : '#92400E',
-            border: `1px solid ${
-              status === 'Paid' ? '#22C55E' : '#FBBF24'
-            }`,
+            border: `1px solid ${status === 'Paid' ? '#22C55E' : '#FBBF24'}`,
             textAlign: 'center',
             minWidth: 80,
           }}
@@ -360,7 +360,7 @@ const DeductionList: React.FC<Props> = ({
           </Box>
         )}
         {error && (
-          <Typography color="error" sx={{ mb: 2 }} fontSize={13}>
+          <Typography color='error' sx={{ mb: 2 }} fontSize={13}>
             {error}
           </Typography>
         )}
@@ -380,7 +380,7 @@ const DeductionList: React.FC<Props> = ({
         />
 
         <TablePagination
-          component="div"
+          component='div'
           count={total}
           page={page}
           onPageChange={handleChangePage}
@@ -420,7 +420,7 @@ const InstallmentBreakdownDialog: React.FC<InstallmentBreakdownProps> = ({
     <Dialog
       open
       onClose={onClose}
-      maxWidth="xs"
+      maxWidth='xs'
       fullWidth
       PaperProps={{
         sx: {
@@ -458,7 +458,7 @@ const InstallmentBreakdownDialog: React.FC<InstallmentBreakdownProps> = ({
             border: '1px solid #E5E7EB',
             backgroundColor: '#FFFFFF',
             overflow: 'hidden',
-            mt:2,
+            mt: 2,
           }}
         >
           <Box
@@ -471,7 +471,6 @@ const InstallmentBreakdownDialog: React.FC<InstallmentBreakdownProps> = ({
               fontSize: 11,
               fontWeight: 600,
               color: '#374151',
-              
             }}
           >
             <Box>S.No</Box>
@@ -499,11 +498,19 @@ const InstallmentBreakdownDialog: React.FC<InstallmentBreakdownProps> = ({
               <Box>
                 {inst.status === 'Paid' ? (
                   <CheckRoundedIcon
-                    sx={{ fontSize: 16, color: '#16A34A', verticalAlign: 'middle' }}
+                    sx={{
+                      fontSize: 16,
+                      color: '#16A34A',
+                      verticalAlign: 'middle',
+                    }}
                   />
                 ) : (
                   <CloseRoundedIcon
-                    sx={{ fontSize: 16, color: '#DC2626', verticalAlign: 'middle' }}
+                    sx={{
+                      fontSize: 16,
+                      color: '#DC2626',
+                      verticalAlign: 'middle',
+                    }}
                   />
                 )}
               </Box>
@@ -514,5 +521,3 @@ const InstallmentBreakdownDialog: React.FC<InstallmentBreakdownProps> = ({
     </Dialog>
   );
 };
-
-

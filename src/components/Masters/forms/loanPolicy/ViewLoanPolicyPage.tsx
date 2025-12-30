@@ -1,5 +1,12 @@
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
-import { Box, Dialog, DialogContent, DialogTitle, IconButton, Typography } from '@mui/material';
+import {
+  Box,
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  IconButton,
+  Typography,
+} from '@mui/material';
 import React from 'react';
 
 import type { LoanPolicyRecord } from './LoanPolicyPage';
@@ -17,7 +24,7 @@ const ViewLoanPolicyPage: React.FC<Props> = ({ open, onClose, record }) => {
     <Dialog
       open={open}
       onClose={onClose}
-      maxWidth="xs"
+      maxWidth='xs'
       fullWidth
       PaperProps={{
         sx: {
@@ -43,8 +50,8 @@ const ViewLoanPolicyPage: React.FC<Props> = ({ open, onClose, record }) => {
         }}
       >
         View Detail
-        <IconButton onClick={onClose} size="small" sx={{ color: '#FFFFFF' }}>
-          <CloseRoundedIcon fontSize="small" />
+        <IconButton onClick={onClose} size='small' sx={{ color: '#FFFFFF' }}>
+          <CloseRoundedIcon fontSize='small' />
         </IconButton>
       </DialogTitle>
 
@@ -71,22 +78,25 @@ const ViewLoanPolicyPage: React.FC<Props> = ({ open, onClose, record }) => {
             mt: 2,
           }}
         >
-          <DetailRow label="Policy Name" value={record.policyName} />
-          <DetailRow label="Description" value={record.description} multiline />
-          <DetailRow label="Max Loan % (Net Salary)" value={record.maxLoanPercent} />
-          <DetailRow label="Minimum Experience" value={record.minExperience} />
-          <DetailRow label="Max Tenure" value={record.maxTenure} />
+          <DetailRow label='Policy Name' value={record.policyName} />
+          <DetailRow label='Description' value={record.description} multiline />
+          <DetailRow
+            label='Max Loan % (Net Salary)'
+            value={record.maxLoanPercent}
+          />
+          <DetailRow label='Minimum Experience' value={record.minExperience} />
+          <DetailRow label='Max Tenure' value={record.maxTenure} />
         </Box>
       </DialogContent>
     </Dialog>
   );
 };
 
-const DetailRow: React.FC<{ label: string; value: string; multiline?: boolean }> = ({
-  label,
-  value,
-  multiline,
-}) => (
+const DetailRow: React.FC<{
+  label: string;
+  value: string;
+  multiline?: boolean;
+}> = ({ label, value, multiline }) => (
   <Box
     sx={{
       display: 'flex',
@@ -118,5 +128,3 @@ const DetailRow: React.FC<{ label: string; value: string; multiline?: boolean }>
 );
 
 export default ViewLoanPolicyPage;
-
-

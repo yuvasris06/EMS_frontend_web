@@ -39,7 +39,7 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
 
   const handleSave = () => {
     const newErrors: typeof errors = {};
-    
+
     if (!formData.name.trim()) {
       newErrors.name = 'Department name is required';
     }
@@ -69,7 +69,7 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
     <Dialog
       open={open}
       onClose={handleClose}
-      maxWidth="sm"
+      maxWidth='sm'
       fullWidth
       PaperProps={{
         sx: {
@@ -97,10 +97,10 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
         Add Department
         <IconButton
           onClick={handleClose}
-          size="small"
+          size='small'
           sx={{ color: '#FFFFFF' }}
         >
-          <CloseRoundedIcon fontSize="small" />
+          <CloseRoundedIcon fontSize='small' />
         </IconButton>
       </DialogTitle>
 
@@ -112,12 +112,12 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
           backgroundColor: '#FFFFFF',
         }}
       >
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5, mt: 2}}>
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5, mt: 2 }}>
           <TextField
             fullWidth
-            size="small"
-            label="Department name"
-            placeholder="Enter your department"
+            size='small'
+            label='Department name'
+            placeholder='Enter your department'
             value={formData.name}
             onChange={e => handleChange('name', e.target.value)}
             error={!!errors.name}
@@ -135,9 +135,9 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
 
           <TextField
             fullWidth
-            size="small"
-            label="Description (Optional)"
-            placeholder="Enter description"
+            size='small'
+            label='Description (Optional)'
+            placeholder='Enter description'
             value={formData.description}
             onChange={e => handleChange('description', e.target.value)}
             multiline
@@ -161,7 +161,7 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
             }}
           >
             <Button
-              variant="outlined"
+              variant='outlined'
               onClick={handleClose}
               sx={{
                 textTransform: 'none',
@@ -181,7 +181,7 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
               Cancel
             </Button>
             <Button
-              variant="contained"
+              variant='contained'
               onClick={handleSave}
               sx={{
                 textTransform: 'none',
@@ -206,4 +206,3 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
 };
 
 export default AddDepartmentModal;
-

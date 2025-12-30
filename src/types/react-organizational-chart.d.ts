@@ -23,4 +23,3 @@ declare module 'react-organizational-chart' {
   export const Tree: React.FC<TreeProps>;
   export const TreeNode: React.FC<TreeNodeProps>;
 }
-

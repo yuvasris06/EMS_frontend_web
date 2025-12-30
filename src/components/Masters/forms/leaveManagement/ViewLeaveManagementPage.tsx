@@ -1,5 +1,12 @@
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
-import { Box, Dialog, DialogContent, DialogTitle, IconButton, Typography } from '@mui/material';
+import {
+  Box,
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  IconButton,
+  Typography,
+} from '@mui/material';
 import React from 'react';
 
 import type { LeaveManagementRecord } from './LeaveManagementPage';
@@ -10,14 +17,18 @@ interface Props {
   record: LeaveManagementRecord | null;
 }
 
-const ViewLeaveManagementPage: React.FC<Props> = ({ open, onClose, record }) => {
+const ViewLeaveManagementPage: React.FC<Props> = ({
+  open,
+  onClose,
+  record,
+}) => {
   if (!record) return null;
 
   return (
     <Dialog
       open={open}
       onClose={onClose}
-      maxWidth="xs"
+      maxWidth='xs'
       fullWidth
       PaperProps={{
         sx: {
@@ -43,8 +54,8 @@ const ViewLeaveManagementPage: React.FC<Props> = ({ open, onClose, record }) => 
         }}
       >
         View Detail
-        <IconButton onClick={onClose} size="small" sx={{ color: '#FFFFFF' }}>
-          <CloseRoundedIcon fontSize="small" />
+        <IconButton onClick={onClose} size='small' sx={{ color: '#FFFFFF' }}>
+          <CloseRoundedIcon fontSize='small' />
         </IconButton>
       </DialogTitle>
 
@@ -71,21 +82,21 @@ const ViewLeaveManagementPage: React.FC<Props> = ({ open, onClose, record }) => 
             mt: 2,
           }}
         >
-          <DetailRow label="Leave Name" value={record.title} />
-          <DetailRow label="Description" value={record.description} multiline />
-          <DetailRow label="Select Date" value={record.date} />
-          <DetailRow label="Location" value={record.location} />
+          <DetailRow label='Leave Name' value={record.title} />
+          <DetailRow label='Description' value={record.description} multiline />
+          <DetailRow label='Select Date' value={record.date} />
+          <DetailRow label='Location' value={record.location} />
         </Box>
       </DialogContent>
     </Dialog>
   );
 };
 
-const DetailRow: React.FC<{ label: string; value: string; multiline?: boolean }> = ({
-  label,
-  value,
-  multiline,
-}) => (
+const DetailRow: React.FC<{
+  label: string;
+  value: string;
+  multiline?: boolean;
+}> = ({ label, value, multiline }) => (
   <Box
     sx={{
       display: 'flex',
@@ -117,5 +128,3 @@ const DetailRow: React.FC<{ label: string; value: string; multiline?: boolean }>
 );
 
 export default ViewLeaveManagementPage;
-
-

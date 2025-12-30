@@ -15,19 +15,21 @@ import React, { useEffect, useState } from 'react';
 interface Props {
   open: boolean;
   onClose: () => void;
-  record:
-    | {
-        title: string;
-        description: string;
-        daysPerYear?: string | number;
-        perYear?: string;
-        enableCarryOver?: boolean;
-        notApplicableAfter?: boolean;
-      }
-    | null;
+  record: {
+    title: string;
+    description: string;
+    daysPerYear?: string | number;
+    perYear?: string;
+    enableCarryOver?: boolean;
+    notApplicableAfter?: boolean;
+  } | null;
 }
 
-const EditLeaveCategoriesPage: React.FC<Props> = ({ open, onClose, record }) => {
+const EditLeaveCategoriesPage: React.FC<Props> = ({
+  open,
+  onClose,
+  record,
+}) => {
   const [formData, setFormData] = useState({
     title: '',
     description: '',
@@ -68,7 +70,7 @@ const EditLeaveCategoriesPage: React.FC<Props> = ({ open, onClose, record }) => 
     <Dialog
       open={open}
       onClose={onClose}
-      maxWidth="xs"
+      maxWidth='xs'
       fullWidth
       PaperProps={{
         sx: {
@@ -94,8 +96,8 @@ const EditLeaveCategoriesPage: React.FC<Props> = ({ open, onClose, record }) => 
         }}
       >
         Edit Leave Category
-        <IconButton onClick={onClose} size="small" sx={{ color: '#FFFFFF' }}>
-          <CloseRoundedIcon fontSize="small" />
+        <IconButton onClick={onClose} size='small' sx={{ color: '#FFFFFF' }}>
+          <CloseRoundedIcon fontSize='small' />
         </IconButton>
       </DialogTitle>
 
@@ -107,12 +109,12 @@ const EditLeaveCategoriesPage: React.FC<Props> = ({ open, onClose, record }) => 
           backgroundColor: '#F9F8FF',
         }}
       >
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 2}}>
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 2 }}>
           <TextField
             fullWidth
-            size="small"
-            label="Title"
-            name="title"
+            size='small'
+            label='Title'
+            name='title'
             value={formData.title}
             onChange={handleChange}
             InputLabelProps={{ sx: { fontSize: 12 } }}
@@ -121,9 +123,9 @@ const EditLeaveCategoriesPage: React.FC<Props> = ({ open, onClose, record }) => 
 
           <TextField
             fullWidth
-            size="small"
-            label="Description"
-            name="description"
+            size='small'
+            label='Description'
+            name='description'
             value={formData.description}
             onChange={handleChange}
             multiline
@@ -134,9 +136,9 @@ const EditLeaveCategoriesPage: React.FC<Props> = ({ open, onClose, record }) => 
 
           <TextField
             fullWidth
-            size="small"
-            label="No of Days / Year"
-            name="daysPerYear"
+            size='small'
+            label='No of Days / Year'
+            name='daysPerYear'
             value={formData.daysPerYear}
             onChange={handleChange}
             InputLabelProps={{ sx: { fontSize: 12 } }}
@@ -145,9 +147,9 @@ const EditLeaveCategoriesPage: React.FC<Props> = ({ open, onClose, record }) => 
 
           <TextField
             fullWidth
-            size="small"
-            label="Per Year"
-            name="perYear"
+            size='small'
+            label='Per Year'
+            name='perYear'
             value={formData.perYear}
             onChange={handleChange}
             InputLabelProps={{ sx: { fontSize: 12 } }}
@@ -157,14 +159,14 @@ const EditLeaveCategoriesPage: React.FC<Props> = ({ open, onClose, record }) => 
           <FormControlLabel
             control={
               <Checkbox
-                name="enableCarryOver"
+                name='enableCarryOver'
                 checked={formData.enableCarryOver}
                 onChange={handleCheckboxChange}
-                size="small"
+                size='small'
               />
             }
             sx={{ m: 0, '& .MuiFormControlLabel-label': { fontSize: 12 } }}
-            label="Enable Leave Carry Over"
+            label='Enable Leave Carry Over'
           />
 
           {formData.enableCarryOver && (
@@ -177,9 +179,9 @@ const EditLeaveCategoriesPage: React.FC<Props> = ({ open, onClose, record }) => 
             >
               <TextField
                 fullWidth
-                size="small"
-                label="No of Days"
-                name="carryOverDays"
+                size='small'
+                label='No of Days'
+                name='carryOverDays'
                 value={formData.carryOverDays}
                 onChange={handleChange}
                 InputLabelProps={{ sx: { fontSize: 12 } }}
@@ -188,9 +190,9 @@ const EditLeaveCategoriesPage: React.FC<Props> = ({ open, onClose, record }) => 
 
               <TextField
                 fullWidth
-                size="small"
-                label="Deadline for carry over"
-                name="carryOverDeadline"
+                size='small'
+                label='Deadline for carry over'
+                name='carryOverDeadline'
                 value={formData.carryOverDeadline}
                 onChange={handleChange}
                 InputLabelProps={{ sx: { fontSize: 12 } }}
@@ -202,14 +204,14 @@ const EditLeaveCategoriesPage: React.FC<Props> = ({ open, onClose, record }) => 
           <FormControlLabel
             control={
               <Checkbox
-                name="notApplicableAfter"
+                name='notApplicableAfter'
                 checked={formData.notApplicableAfter}
                 onChange={handleCheckboxChange}
-                size="small"
+                size='small'
               />
             }
             sx={{ m: 0, '& .MuiFormControlLabel-label': { fontSize: 12 } }}
-            label="Not Applicable after Leave Days Date Passed"
+            label='Not Applicable after Leave Days Date Passed'
           />
         </Box>
       </DialogContent>
@@ -227,7 +229,7 @@ const EditLeaveCategoriesPage: React.FC<Props> = ({ open, onClose, record }) => 
         }}
       >
         <Button
-          variant="outlined"
+          variant='outlined'
           onClick={onClose}
           sx={{
             textTransform: 'none',
@@ -240,7 +242,7 @@ const EditLeaveCategoriesPage: React.FC<Props> = ({ open, onClose, record }) => 
           Cancel
         </Button>
         <Button
-          variant="contained"
+          variant='contained'
           onClick={onClose}
           sx={{
             textTransform: 'none',

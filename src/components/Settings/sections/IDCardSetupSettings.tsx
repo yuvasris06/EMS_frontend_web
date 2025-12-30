@@ -183,7 +183,12 @@ const IdCardSetupSettings: React.FC<IdCardSetupSettingsProps> = ({
                 alignItems: 'center',
               }}
             >
-              <SquareLogo size={40} borderColor="#000" textColor="#000" bgColor="#fff" />
+              <SquareLogo
+                size={40}
+                borderColor='#000'
+                textColor='#000'
+                bgColor='#fff'
+              />
             </Box>
 
             {/* Name Section */}
@@ -368,22 +373,41 @@ const IdCardSetupSettings: React.FC<IdCardSetupSettingsProps> = ({
                 alignItems: 'center',
               }}
             >
-              <SquareLogo size={40} borderColor="#000" textColor="#000" bgColor="#fff" />
+              <SquareLogo
+                size={40}
+                borderColor='#000'
+                textColor='#000'
+                bgColor='#fff'
+              />
             </Box>
 
             {/* Name Section */}
             <Box sx={{ px: 2, pb: 1 }}>
               <Typography
-                sx={{ fontSize: 13, fontWeight: 600, mb: 0.5, color: '#000', textAlign: 'center' }}
+                sx={{
+                  fontSize: 13,
+                  fontWeight: 600,
+                  mb: 0.5,
+                  color: '#000',
+                  textAlign: 'center',
+                }}
               >
                 Enter Name
               </Typography>
               <Typography
-                sx={{ fontSize: 10, fontWeight: 600, color: '#000', mb: 0.5, textAlign: 'center' }}
+                sx={{
+                  fontSize: 10,
+                  fontWeight: 600,
+                  color: '#000',
+                  mb: 0.5,
+                  textAlign: 'center',
+                }}
               >
                 POSITION
               </Typography>
-              <Typography sx={{ fontSize: 9, color: '#000', textAlign: 'center' }}>
+              <Typography
+                sx={{ fontSize: 9, color: '#000', textAlign: 'center' }}
+              >
                 Employee ID : XXXXXXXXXX
               </Typography>
             </Box>
@@ -424,10 +448,14 @@ const IdCardSetupSettings: React.FC<IdCardSetupSettingsProps> = ({
 
             {/* Footer - Signature Text */}
             <Box sx={{ px: 2, pb: 2 }}>
-              <Typography sx={{ fontSize: 9, color: '#000', textAlign: 'center' }}>
+              <Typography
+                sx={{ fontSize: 9, color: '#000', textAlign: 'center' }}
+              >
                 Signature Authority
               </Typography>
-              <Typography sx={{ fontSize: 9, color: '#000', textAlign: 'center' }}>
+              <Typography
+                sx={{ fontSize: 9, color: '#000', textAlign: 'center' }}
+              >
                 Director
               </Typography>
             </Box>
@@ -477,7 +505,12 @@ const IdCardSetupSettings: React.FC<IdCardSetupSettingsProps> = ({
                 zIndex: 2,
               }}
             >
-              <SquareLogo size={40} borderColor="#000" textColor="#000" bgColor="#fff" />
+              <SquareLogo
+                size={40}
+                borderColor='#000'
+                textColor='#000'
+                bgColor='#fff'
+              />
             </Box>
 
             {/* Teal Curved Shape - More Prominent */}
@@ -537,22 +570,40 @@ const IdCardSetupSettings: React.FC<IdCardSetupSettingsProps> = ({
                 }}
               />
               <Typography
-                sx={{ fontSize: 13, fontWeight: 600, mb: 0.5, color: '#fff', textAlign: 'center' }}
+                sx={{
+                  fontSize: 13,
+                  fontWeight: 600,
+                  mb: 0.5,
+                  color: '#fff',
+                  textAlign: 'center',
+                }}
               >
                 Enter Name
               </Typography>
               <Typography
-                sx={{ fontSize: 10, fontWeight: 600, color: '#fff', mb: 0.5, textAlign: 'center' }}
+                sx={{
+                  fontSize: 10,
+                  fontWeight: 600,
+                  color: '#fff',
+                  mb: 0.5,
+                  textAlign: 'center',
+                }}
               >
                 POSITION
               </Typography>
-              <Typography sx={{ fontSize: 9, color: '#fff', mb: 2, textAlign: 'center' }}>
+              <Typography
+                sx={{ fontSize: 9, color: '#fff', mb: 2, textAlign: 'center' }}
+              >
                 Employee ID : XXXXXXXXX
               </Typography>
-              <Typography sx={{ fontSize: 9, color: '#fff', textAlign: 'center' }}>
+              <Typography
+                sx={{ fontSize: 9, color: '#fff', textAlign: 'center' }}
+              >
                 Signature Authority
               </Typography>
-              <Typography sx={{ fontSize: 9, color: '#fff', textAlign: 'center' }}>
+              <Typography
+                sx={{ fontSize: 9, color: '#fff', textAlign: 'center' }}
+              >
                 Director
               </Typography>
             </Box>
@@ -614,7 +665,12 @@ const IdCardSetupSettings: React.FC<IdCardSetupSettingsProps> = ({
                 alignItems: 'center',
               }}
             >
-              <SquareLogo size={40} borderColor="#000" textColor="#000" bgColor="#fff" />
+              <SquareLogo
+                size={40}
+                borderColor='#000'
+                textColor='#000'
+                bgColor='#fff'
+              />
             </Box>
 
             {/* Photo Section - FIXED: Light Gray Circle with Dark Blue Border and Dark Blue Icon */}
@@ -1002,7 +1058,7 @@ const IdCardSetupSettings: React.FC<IdCardSetupSettingsProps> = ({
     if (side === 'front') {
       // Render front side with live data
       if (model.design === 'classic') {
-  return (
+        return (
           <Paper
             elevation={0}
             sx={{
@@ -1375,26 +1431,26 @@ const IdCardSetupSettings: React.FC<IdCardSetupSettingsProps> = ({
           <ArrowBackIcon />
         </IconButton>
         <Typography variant='h6' fontWeight={700}>
-        ID-Card Setup
-      </Typography>
+          ID-Card Setup
+        </Typography>
       </Box>
 
       {/* Default Templates Section */}
       <Box sx={{ mb: 4 }}>
         <Typography variant='h5' fontWeight={700} mb={3}>
           Default Templates
-      </Typography>
+        </Typography>
 
-      <Box
-        sx={{
-          display: 'grid',
-          gridTemplateColumns: {
-            xs: '1fr',
-            sm: 'repeat(2, 1fr)',
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: {
+              xs: '1fr',
+              sm: 'repeat(2, 1fr)',
               md: 'repeat(2, 1fr)',
               lg: 'repeat(4, 1fr)',
-          },
-          gap: 3,
+            },
+            gap: 3,
             pb: 2,
           }}
         >
@@ -1411,24 +1467,24 @@ const IdCardSetupSettings: React.FC<IdCardSetupSettingsProps> = ({
                   alignItems: 'center',
                 }}
               >
-            <Card
-              sx={{
-                position: 'relative',
-                cursor: 'pointer',
+                <Card
+                  sx={{
+                    position: 'relative',
+                    cursor: 'pointer',
                     border: isSelected
                       ? '2px solid #1A165B'
                       : '1px solid #E5E7EB',
-                borderRadius: 2,
-                transition: 'all 0.3s ease',
+                    borderRadius: 2,
+                    transition: 'all 0.3s ease',
                     backgroundColor: '#fff',
                     boxShadow: isSelected ? 4 : 2,
-                '&:hover': {
-                  boxShadow: 4,
-                  transform: 'translateY(-4px)',
-                },
-              }}
-              onClick={() => handleSelectModel(model.id)}
-            >
+                    '&:hover': {
+                      boxShadow: 4,
+                      transform: 'translateY(-4px)',
+                    },
+                  }}
+                  onClick={() => handleSelectModel(model.id)}
+                >
                   {/* View Button */}
                   <Button
                     variant='contained'
@@ -1438,10 +1494,10 @@ const IdCardSetupSettings: React.FC<IdCardSetupSettingsProps> = ({
                       e.stopPropagation();
                       setViewModel(model.id);
                     }}
-                  sx={{
-                    position: 'absolute',
-                    top: 8,
-                    right: 8,
+                    sx={{
+                      position: 'absolute',
+                      top: 8,
+                      right: 8,
                       zIndex: 10,
                       backgroundColor: '#3B82F6',
                       color: '#fff',
@@ -1489,18 +1545,18 @@ const IdCardSetupSettings: React.FC<IdCardSetupSettingsProps> = ({
                         sx={{
                           width: 8,
                           height: 8,
-                    borderRadius: '50%',
+                          borderRadius: '50%',
                           backgroundColor: '#10B981',
-                  }}
+                        }}
                       />
                       <Typography
                         variant='caption'
                         sx={{ fontSize: 12, color: '#10B981', fontWeight: 500 }}
-                >
+                      >
                         Selected
                       </Typography>
-                </Box>
-              )}
+                    </Box>
+                  )}
                 </Box>
               </Box>
             );
@@ -1512,10 +1568,10 @@ const IdCardSetupSettings: React.FC<IdCardSetupSettingsProps> = ({
       {selectedTemplateId && (
         <Box sx={{ mt: 4, mb: 4 }}>
           <Box
-                sx={{
-                  display: 'flex',
+            sx={{
+              display: 'flex',
               justifyContent: 'space-between',
-                  alignItems: 'center',
+              alignItems: 'center',
               mb: 3,
             }}
           >
@@ -1539,8 +1595,8 @@ const IdCardSetupSettings: React.FC<IdCardSetupSettingsProps> = ({
           </Box>
 
           {showLivePreview && previewModel && (
-                <Box
-                  sx={{
+            <Box
+              sx={{
                 display: 'flex',
                 flexDirection: { xs: 'column', lg: 'row' },
                 gap: 3,
@@ -1550,7 +1606,7 @@ const IdCardSetupSettings: React.FC<IdCardSetupSettingsProps> = ({
               <Box
                 sx={{
                   flex: { xs: 1, lg: '0 0 400px' },
-                    backgroundColor: '#fff',
+                  backgroundColor: '#fff',
                   borderRadius: 2,
                   p: 3,
                   border: '1px solid #E5E7EB',
@@ -1718,17 +1774,17 @@ const IdCardSetupSettings: React.FC<IdCardSetupSettingsProps> = ({
                   backgroundColor: '#F9FAFB',
                   borderRadius: 2,
                   p: 4,
-                    display: 'flex',
+                  display: 'flex',
                   flexDirection: { xs: 'column', md: 'row' },
                   gap: 4,
-                    justifyContent: 'center',
+                  justifyContent: 'center',
                   alignItems: 'center',
                   minHeight: { xs: 'auto', lg: '600px' },
-                  }}
-                >
+                }}
+              >
                 {/* Front Side */}
-                  <Box
-                    sx={{
+                <Box
+                  sx={{
                     display: 'flex',
                     flexDirection: 'column',
                     alignItems: 'center',
@@ -1750,12 +1806,12 @@ const IdCardSetupSettings: React.FC<IdCardSetupSettingsProps> = ({
                     gap: 1,
                   }}
                 >
-                <Typography variant='subtitle1' fontWeight={600} mb={1}>
+                  <Typography variant='subtitle1' fontWeight={600} mb={1}>
                     Back Side
-                </Typography>
+                  </Typography>
                   {renderLivePreview(previewModel, previewData, 'back')}
-          </Box>
-      </Box>
+                </Box>
+              </Box>
             </Box>
           )}
         </Box>

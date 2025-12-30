@@ -1,11 +1,6 @@
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
-import {
-  Box,
-  Typography,
-  Button,
-  Collapse,
-} from '@mui/material';
+import { Box, Typography, Button, Collapse } from '@mui/material';
 import React, { useState } from 'react';
 
 interface ProjectFilterPanelProps {
@@ -55,7 +50,7 @@ const ProjectFilterPanel: React.FC<ProjectFilterPanelProps> = ({
           zIndex: 1,
         }}
       >
-        <Typography fontWeight={600} fontSize="1rem">
+        <Typography fontWeight={600} fontSize='1rem'>
           Filters
         </Typography>
       </Box>
@@ -63,13 +58,13 @@ const ProjectFilterPanel: React.FC<ProjectFilterPanelProps> = ({
       {/* Content */}
       <Box sx={{ px: 3, py: 2 }}>
         {/* Status Filter */}
-        <Typography fontSize="0.875rem" fontWeight={500} mb={1}>
+        <Typography fontSize='0.875rem' fontWeight={500} mb={1}>
           Status
         </Typography>
         <Box sx={{ mb: 2 }}>
           <Button
             fullWidth
-            variant="outlined"
+            variant='outlined'
             onClick={() => {
               setShowStatusList(!showStatusList);
               setShowPriorityList(false);
@@ -101,49 +96,52 @@ const ProjectFilterPanel: React.FC<ProjectFilterPanelProps> = ({
                 mt: 0.5,
               }}
             >
-              {['On-Going', 'Completed', 'On-Hold', 'Yet-to-start'].map((status) => (
-                <Box
-                  key={status}
-                  onClick={() => {
-                    setLocalStatus(status);
-                    setShowStatusList(false);
-                  }}
-                  sx={{
-                    px: 2,
-                    py: 1.5,
-                    cursor: 'pointer',
-                    backgroundColor: localStatus === status ? '#F3F4F6' : '#fff',
-                    '&:hover': {
-                      backgroundColor: '#F9FAFB',
-                    },
-                    borderBottom: '1px solid #F3F4F6',
-                    '&:last-child': {
-                      borderBottom: 'none',
-                    },
-                  }}
-                >
-                  <Typography
+              {['On-Going', 'Completed', 'On-Hold', 'Yet-to-start'].map(
+                status => (
+                  <Box
+                    key={status}
+                    onClick={() => {
+                      setLocalStatus(status);
+                      setShowStatusList(false);
+                    }}
                     sx={{
-                      fontSize: '0.75rem',
-                      color: '#111827',
+                      px: 2,
+                      py: 1.5,
+                      cursor: 'pointer',
+                      backgroundColor:
+                        localStatus === status ? '#F3F4F6' : '#fff',
+                      '&:hover': {
+                        backgroundColor: '#F9FAFB',
+                      },
+                      borderBottom: '1px solid #F3F4F6',
+                      '&:last-child': {
+                        borderBottom: 'none',
+                      },
                     }}
                   >
-                    {status}
-                  </Typography>
-                </Box>
-              ))}
+                    <Typography
+                      sx={{
+                        fontSize: '0.75rem',
+                        color: '#111827',
+                      }}
+                    >
+                      {status}
+                    </Typography>
+                  </Box>
+                )
+              )}
             </Box>
           </Collapse>
         </Box>
 
         {/* Priority Filter */}
-        <Typography fontSize="0.875rem" fontWeight={500} mb={1}>
+        <Typography fontSize='0.875rem' fontWeight={500} mb={1}>
           Priority
         </Typography>
         <Box sx={{ mb: 2 }}>
           <Button
             fullWidth
-            variant="outlined"
+            variant='outlined'
             onClick={() => {
               setShowPriorityList(!showPriorityList);
               setShowStatusList(false);
@@ -175,7 +173,7 @@ const ProjectFilterPanel: React.FC<ProjectFilterPanelProps> = ({
                 mt: 0.5,
               }}
             >
-              {['High', 'Medium', 'Low'].map((priority) => (
+              {['High', 'Medium', 'Low'].map(priority => (
                 <Box
                   key={priority}
                   onClick={() => {
@@ -186,7 +184,8 @@ const ProjectFilterPanel: React.FC<ProjectFilterPanelProps> = ({
                     px: 2,
                     py: 1.5,
                     cursor: 'pointer',
-                    backgroundColor: localPriority === priority ? '#F3F4F6' : '#fff',
+                    backgroundColor:
+                      localPriority === priority ? '#F3F4F6' : '#fff',
                     '&:hover': {
                       backgroundColor: '#F9FAFB',
                     },
@@ -213,7 +212,7 @@ const ProjectFilterPanel: React.FC<ProjectFilterPanelProps> = ({
         {/* Action Buttons */}
         <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 2 }}>
           <Button
-            variant="outlined"
+            variant='outlined'
             sx={{
               textTransform: 'none',
               borderRadius: 1,
@@ -225,7 +224,7 @@ const ProjectFilterPanel: React.FC<ProjectFilterPanelProps> = ({
             Cancel
           </Button>
           <Button
-            variant="contained"
+            variant='contained'
             sx={{
               backgroundColor: '#1A165B',
               color: '#fff',
@@ -248,4 +247,3 @@ const ProjectFilterPanel: React.FC<ProjectFilterPanelProps> = ({
 };
 
 export default ProjectFilterPanel;
-

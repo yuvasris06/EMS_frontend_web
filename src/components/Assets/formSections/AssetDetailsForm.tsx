@@ -18,7 +18,11 @@ import { ZodIssue } from 'zod';
 import { assetFormSchema } from '../../../components/Schema/assetFormSchema';
 import { fetchEmployees, fetchUsers } from '../../../services/employeeService';
 import { useFileStore } from '../../../store/useFileUploadStore';
-import { AssetFieldGrid, AssetFormSection, fieldStyle } from './AssetFormLayout';
+import {
+  AssetFieldGrid,
+  AssetFormSection,
+  fieldStyle,
+} from './AssetFormLayout';
 
 export interface AssetImage {
   id: string;
@@ -50,7 +54,11 @@ export interface AssetDetailsFormState {
 
 interface AssetDetailsFormProps {
   values: AssetDetailsFormState & {
-    minimalEmployeeOptions?: Array<{ id: string; name: string; userId?: string }>;
+    minimalEmployeeOptions?: Array<{
+      id: string;
+      name: string;
+      userId?: string;
+    }>;
     minimalUserOptions?: Array<{ id: string; name: string; email?: string }>;
   };
   onChange: (values: AssetDetailsFormState) => void;
@@ -119,7 +127,7 @@ const AssetDetailsForm: React.FC<AssetDetailsFormProps> = ({
   const [loadingEmployees, setLoadingEmployees] = useState(false);
   const [employeesLoaded, setEmployeesLoaded] = useState(false);
   const loadingRef = useRef(false); // Ref to prevent multiple simultaneous API calls
-  
+
   // Separate state for users (for "Assigned By" dropdown)
   const [userOptions, setUserOptions] = useState<UserOption[]>([]);
   const [loadingUsers, setLoadingUsers] = useState(false);
@@ -129,41 +137,59 @@ const AssetDetailsForm: React.FC<AssetDetailsFormProps> = ({
   // Initialize options from minimal options passed from EditAssetPage (for display without API calls)
   // This runs whenever minimal options are provided, ensuring dropdowns can display values immediately
   useEffect(() => {
-    if (values.minimalEmployeeOptions && values.minimalEmployeeOptions.length > 0) {
-      const minimalOptions: EmployeeOption[] = values.minimalEmployeeOptions.map(opt => ({
-        id: opt.id,
-        userId: opt.userId || opt.id, // Use id as userId fallback
-        name: opt.name,
-      }));
+    if (
+      values.minimalEmployeeOptions &&
+      values.minimalEmployeeOptions.length > 0
+    ) {
+      const minimalOptions: EmployeeOption[] =
+        values.minimalEmployeeOptions.map(opt => ({
+          id: opt.id,
+          userId: opt.userId || opt.id, // Use id as userId fallback
+          name: opt.name,
+        }));
       // Only set if we don't have options yet, or merge with existing
       if (employeeOptions.length === 0) {
         setEmployeeOptions(minimalOptions);
       } else {
         // Merge to avoid duplicates
         const merged = [...minimalOptions, ...employeeOptions];
-        const unique = Array.from(new Map(merged.map(opt => [opt.id, opt])).values());
+        const unique = Array.from(
+          new Map(merged.map(opt => [opt.id, opt])).values()
+        );
         setEmployeeOptions(unique);
       }
     }
     if (values.minimalUserOptions && values.minimalUserOptions.length > 0) {
-      const minimalOptions: UserOption[] = values.minimalUserOptions.map(opt => ({
-        id: opt.id,
-        email: opt.email || opt.id, // Use id as email fallback
-        name: opt.name || opt.email || 'Unknown User',
-      }));
+      const minimalOptions: UserOption[] = values.minimalUserOptions.map(
+        opt => ({
+          id: opt.id,
+          email: opt.email || opt.id, // Use id as email fallback
+          name: opt.name || opt.email || 'Unknown User',
+        })
+      );
       // Only set if we don't have options yet, or merge with existing
       if (userOptions.length === 0) {
         setUserOptions(minimalOptions);
       } else {
         // Merge to avoid duplicates
         const merged = [...minimalOptions, ...userOptions];
-        const unique = Array.from(new Map(merged.map(opt => [opt.id, opt])).values());
+        const unique = Array.from(
+          new Map(merged.map(opt => [opt.id, opt])).values()
+        );
         setUserOptions(unique);
       }
     }
-  }, [values.minimalEmployeeOptions, values.minimalUserOptions, values.assignedTo, values.maintainedBy, values.assignedBy]);
-  
-  const [errors, setErrors] = useState<Partial<Record<keyof AssetDetailsFormState, string>>>({});
+  }, [
+    values.minimalEmployeeOptions,
+    values.minimalUserOptions,
+    values.assignedTo,
+    values.maintainedBy,
+    values.assignedBy,
+  ]);
+
+  const [errors, setErrors] = useState<
+    Partial<Record<keyof AssetDetailsFormState, string>>
+  >({});
 
   // Lazy load employees - fetch when dropdown is opened
   // Using useCallback to memoize and prevent multiple simultaneous calls
@@ -172,18 +198,18 @@ const AssetDetailsForm: React.FC<AssetDetailsFormProps> = ({
     if (employeesLoaded) {
       return;
     }
-    
+
     // If currently loading, don't start another request (wait for current one)
     if (loadingRef.current || loadingEmployees) {
       return;
     }
-    
+
     loadingRef.current = true;
     setLoadingEmployees(true);
     try {
       // Fetch all employees (with a high limit to get all)
       const response = await fetchEmployees(1, 1000);
-      
+
       // Parse the response - handle different response formats
       let employees: any[] = [];
       if (Array.isArray(response)) {
@@ -195,36 +221,51 @@ const AssetDetailsForm: React.FC<AssetDetailsFormProps> = ({
       } else if (response?.data) {
         employees = Array.isArray(response.data) ? response.data : [];
       }
-      
+
       // Map employees to dropdown options
       // Note: Backend expects user_id (from auth.users) for assignedTo/maintainedBy
       // The employee API now returns user_id in the response
-      const mappedEmployees: EmployeeOption[] = employees.map((emp: any) => {
-        // Get user_id from response (backend now includes it)
-        const userId = emp.userId || emp.user_id || emp.user?.id || null;
-        
-        return {
-          id: emp.id || emp.employeeId || emp.employee_id || '',
-          userId: userId || '', // User ID from auth.users (required for asset assignment)
-          name: emp.name || emp.fullName || emp.full_name || 'Unknown',
-          employeeCode: emp.employeeCode || emp.employee_code || emp.displayId || undefined,
-          email: emp.email || emp.workEmail || emp.emailId || emp.email_id || emp.userEmail || undefined, // Add email for matching assignedBy (workEmail is mapped from email in backend)
-        };
-      }).filter((emp: EmployeeOption) => {
-        // Only include employees that have both id and userId
-        const hasValidIds = emp.id && emp.userId;
-        return hasValidIds && emp.name !== 'Unknown';
-      });
-      
+      const mappedEmployees: EmployeeOption[] = employees
+        .map((emp: any) => {
+          // Get user_id from response (backend now includes it)
+          const userId = emp.userId || emp.user_id || emp.user?.id || null;
+
+          return {
+            id: emp.id || emp.employeeId || emp.employee_id || '',
+            userId: userId || '', // User ID from auth.users (required for asset assignment)
+            name: emp.name || emp.fullName || emp.full_name || 'Unknown',
+            employeeCode:
+              emp.employeeCode ||
+              emp.employee_code ||
+              emp.displayId ||
+              undefined,
+            email:
+              emp.email ||
+              emp.workEmail ||
+              emp.emailId ||
+              emp.email_id ||
+              emp.userEmail ||
+              undefined, // Add email for matching assignedBy (workEmail is mapped from email in backend)
+          };
+        })
+        .filter((emp: EmployeeOption) => {
+          // Only include employees that have both id and userId
+          const hasValidIds = emp.id && emp.userId;
+          return hasValidIds && emp.name !== 'Unknown';
+        });
+
       // Merge with minimal options if they exist (for immediate display)
       const existingMinimal = values.minimalEmployeeOptions || [];
-      const mergedOptions = [...existingMinimal.map(opt => ({
-        id: opt.id,
-        userId: opt.userId || opt.id,
-        name: opt.name,
-        employeeCode: undefined,
-        email: undefined,
-      })), ...mappedEmployees];
+      const mergedOptions = [
+        ...existingMinimal.map(opt => ({
+          id: opt.id,
+          userId: opt.userId || opt.id,
+          name: opt.name,
+          employeeCode: undefined,
+          email: undefined,
+        })),
+        ...mappedEmployees,
+      ];
       // Remove duplicates by ID
       const uniqueOptions = Array.from(
         new Map(mergedOptions.map(opt => [opt.id, opt])).values()
@@ -246,18 +287,18 @@ const AssetDetailsForm: React.FC<AssetDetailsFormProps> = ({
     if (usersLoaded) {
       return;
     }
-    
+
     // If currently loading, don't start another request (wait for current one)
     if (loadingUsersRef.current || loadingUsers) {
       return;
     }
-    
+
     loadingUsersRef.current = true;
     setLoadingUsers(true);
     try {
       // Fetch all users (with a high limit to get all)
       const response = await fetchUsers(1, 1000);
-      
+
       // Parse the response - backend returns { page: [...], totalCount: ..., ... }
       let users: any[] = [];
       if (Array.isArray(response)) {
@@ -273,33 +314,39 @@ const AssetDetailsForm: React.FC<AssetDetailsFormProps> = ({
           users = response.data.page;
         }
       }
-      
+
       // Map users to dropdown options
       // For "Assigned By", we need user IDs from auth.users
-      const mappedUsers: UserOption[] = users.map((user: any) => {
-        // Backend returns: { id, email, email_id, name }
-        // name comes from associated employee if available, otherwise email
-        const name = user.name || user.email_id || user.email || 'Unknown User';
-        const email = user.email_id || user.email || '';
-        
-        return {
-          id: user.id || '',
-          email: email,
-          name: name,
-        };
-      }).filter((user: UserOption) => {
-        // Only include users that have both id and email
-        const hasValidData = user.id && user.email;
-        return hasValidData;
-      });
-      
+      const mappedUsers: UserOption[] = users
+        .map((user: any) => {
+          // Backend returns: { id, email, email_id, name }
+          // name comes from associated employee if available, otherwise email
+          const name =
+            user.name || user.email_id || user.email || 'Unknown User';
+          const email = user.email_id || user.email || '';
+
+          return {
+            id: user.id || '',
+            email: email,
+            name: name,
+          };
+        })
+        .filter((user: UserOption) => {
+          // Only include users that have both id and email
+          const hasValidData = user.id && user.email;
+          return hasValidData;
+        });
+
       // Merge with minimal options if they exist (for immediate display)
       const existingMinimal = values.minimalUserOptions || [];
-      const mergedOptions = [...existingMinimal.map(opt => ({
-        id: opt.id,
-        email: opt.email || opt.id,
-        name: opt.name || opt.email || 'Unknown User',
-      })), ...mappedUsers];
+      const mergedOptions = [
+        ...existingMinimal.map(opt => ({
+          id: opt.id,
+          email: opt.email || opt.id,
+          name: opt.name || opt.email || 'Unknown User',
+        })),
+        ...mappedUsers,
+      ];
       // Remove duplicates by ID
       const uniqueOptions = Array.from(
         new Map(mergedOptions.map(opt => [opt.id, opt])).values()
@@ -321,35 +368,72 @@ const AssetDetailsForm: React.FC<AssetDetailsFormProps> = ({
   // Note: Backend now returns IDs directly, so preloading is only needed for backward compatibility
   // If backend always returns IDs, we can set preloadEmployees={false} to avoid API calls
   useEffect(() => {
-    if (preloadEmployees && !employeesLoaded && !loadingEmployees && !loadingRef.current) {
+    if (
+      preloadEmployees &&
+      !employeesLoaded &&
+      !loadingEmployees &&
+      !loadingRef.current
+    ) {
       loadEmployees();
     }
-    if (preloadEmployees && !usersLoaded && !loadingUsers && !loadingUsersRef.current) {
+    if (
+      preloadEmployees &&
+      !usersLoaded &&
+      !loadingUsers &&
+      !loadingUsersRef.current
+    ) {
       loadUsers();
     }
-  }, [preloadEmployees, employeesLoaded, loadingEmployees, loadEmployees, usersLoaded, loadingUsers, loadUsers]);
+  }, [
+    preloadEmployees,
+    employeesLoaded,
+    loadingEmployees,
+    loadEmployees,
+    usersLoaded,
+    loadingUsers,
+    loadUsers,
+  ]);
 
   // Map dropdown values from names/emails to IDs after employees/users are loaded
   // This handles the case when EditAssetPage passes names/emails instead of IDs
   // Works both when preloadEmployees is true (edit mode) and when dropdowns are opened (lazy loading)
   useEffect(() => {
     // Don't map if values are already UUIDs (already mapped)
-    if (!values.assignedTo && !values.maintainedBy && !values.assignedBy) return;
-    
+    if (!values.assignedTo && !values.maintainedBy && !values.assignedBy)
+      return;
+
     // Check if values need mapping (they're names/emails, not UUIDs)
     const needsMapping = {
-      assignedTo: values.assignedTo && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(values.assignedTo),
-      maintainedBy: values.maintainedBy && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(values.maintainedBy),
-      assignedBy: values.assignedBy && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(values.assignedBy),
+      assignedTo:
+        values.assignedTo &&
+        !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+          values.assignedTo
+        ),
+      maintainedBy:
+        values.maintainedBy &&
+        !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+          values.maintainedBy
+        ),
+      assignedBy:
+        values.assignedBy &&
+        !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+          values.assignedBy
+        ),
     };
 
     // Map assignedTo and maintainedBy from employee names to IDs
-    if (employeesLoaded && employeeOptions.length > 0 && (needsMapping.assignedTo || needsMapping.maintainedBy)) {
+    if (
+      employeesLoaded &&
+      employeeOptions.length > 0 &&
+      (needsMapping.assignedTo || needsMapping.maintainedBy)
+    ) {
       const updates: Partial<AssetDetailsFormState> = {};
-      
+
       if (needsMapping.assignedTo && values.assignedTo) {
         const assignedEmployee = employeeOptions.find(
-          (emp) => emp.name === values.assignedTo || emp.name?.toUpperCase() === values.assignedTo?.toUpperCase()
+          emp =>
+            emp.name === values.assignedTo ||
+            emp.name?.toUpperCase() === values.assignedTo?.toUpperCase()
         );
         if (assignedEmployee) {
           updates.assignedTo = assignedEmployee.id;
@@ -358,7 +442,9 @@ const AssetDetailsForm: React.FC<AssetDetailsFormProps> = ({
 
       if (needsMapping.maintainedBy && values.maintainedBy) {
         const maintainedEmployee = employeeOptions.find(
-          (emp) => emp.name === values.maintainedBy || emp.name?.toUpperCase() === values.maintainedBy?.toUpperCase()
+          emp =>
+            emp.name === values.maintainedBy ||
+            emp.name?.toUpperCase() === values.maintainedBy?.toUpperCase()
         );
         if (maintainedEmployee) {
           updates.maintainedBy = maintainedEmployee.id;
@@ -376,10 +462,10 @@ const AssetDetailsForm: React.FC<AssetDetailsFormProps> = ({
     if (needsMapping.assignedBy && values.assignedBy) {
       let mappedUserId: string | null = null;
       const assignedByValue = values.assignedBy.toLowerCase();
-      
+
       // First, try to find in userOptions (users from auth.users API)
       if (usersLoaded && userOptions.length > 0) {
-        const matchingUser = userOptions.find((user) => {
+        const matchingUser = userOptions.find(user => {
           const userName = user.name?.toLowerCase() || '';
           const userEmail = user.email?.toLowerCase() || '';
           // Try matching by name first (backend returns name), then by email (backward compatibility)
@@ -389,10 +475,10 @@ const AssetDetailsForm: React.FC<AssetDetailsFormProps> = ({
           mappedUserId = matchingUser.id;
         }
       }
-      
+
       // If not found in userOptions, try employeeOptions as fallback
       if (!mappedUserId && employeesLoaded && employeeOptions.length > 0) {
-        const assignedByEmployee = employeeOptions.find((emp) => {
+        const assignedByEmployee = employeeOptions.find(emp => {
           const empName = emp.name?.toLowerCase() || '';
           const empEmail = emp.email?.toLowerCase() || '';
           // Try matching by name first (backend returns name), then by email (backward compatibility)
@@ -402,33 +488,45 @@ const AssetDetailsForm: React.FC<AssetDetailsFormProps> = ({
           mappedUserId = assignedByEmployee.userId;
         }
       }
-      
+
       // Update the value if mapping was successful
       if (mappedUserId) {
         onChange({ ...values, assignedBy: mappedUserId });
       }
     }
-  }, [employeesLoaded, employeeOptions, usersLoaded, userOptions, values, onChange]);
+  }, [
+    employeesLoaded,
+    employeeOptions,
+    usersLoaded,
+    userOptions,
+    values,
+    onChange,
+  ]);
 
   // Field validation
   const validateField = (field: keyof AssetDetailsFormState, value: string) => {
     const result = assetFormSchema.safeParse({ ...values, [field]: value });
     if (!result.success) {
-      const err = result.error.issues.find((e: ZodIssue) => e.path[0] === field);
+      const err = result.error.issues.find(
+        (e: ZodIssue) => e.path[0] === field
+      );
       setErrors(prev => ({ ...prev, [field]: err?.message || '' }));
     } else {
       setErrors(prev => ({ ...prev, [field]: '' }));
     }
   };
 
-  const handleFieldChange = (field: keyof AssetDetailsFormState, value: string) => {
+  const handleFieldChange = (
+    field: keyof AssetDetailsFormState,
+    value: string
+  ) => {
     onChange({ ...values, [field]: value });
     validateField(field, value);
   };
 
   const handleImagesSelected = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
-    
+
     // Create image objects with local previews first
     const newImages: AssetImage[] = Array.from(files).map(file => ({
       id: `${file.name}-${Date.now()}-${crypto.randomUUID()}`,
@@ -437,11 +535,11 @@ const AssetDetailsForm: React.FC<AssetDetailsFormProps> = ({
       file: file,
       isUploading: true,
     }));
-    
+
     // Add images to form state immediately (for preview)
     let currentImages = [...values.images, ...newImages];
     onChange({ ...values, images: currentImages });
-    
+
     // Upload each image immediately
     for (let i = 0; i < newImages.length; i++) {
       const image = newImages[i];
@@ -449,28 +547,42 @@ const AssetDetailsForm: React.FC<AssetDetailsFormProps> = ({
         try {
           const uploadKey = `asset-image-${image.id}`;
           const uploadResult = await uploadFileAction(image.file!, uploadKey);
-          
+
           if (uploadResult?.fileURL) {
             // Update the image with uploaded URL
-            currentImages = currentImages.map(img => 
-              img.id === image.id 
-                ? { ...img, fileURL: uploadResult.fileURL, uploadKey, isUploading: false, uploadError: undefined }
+            currentImages = currentImages.map(img =>
+              img.id === image.id
+                ? {
+                    ...img,
+                    fileURL: uploadResult.fileURL,
+                    uploadKey,
+                    isUploading: false,
+                    uploadError: undefined,
+                  }
                 : img
             );
             onChange({ ...values, images: currentImages });
           } else {
             // Upload failed
-            currentImages = currentImages.map(img => 
-              img.id === image.id 
-                ? { ...img, isUploading: false, uploadError: 'Upload failed. Please try again.' }
+            currentImages = currentImages.map(img =>
+              img.id === image.id
+                ? {
+                    ...img,
+                    isUploading: false,
+                    uploadError: 'Upload failed. Please try again.',
+                  }
                 : img
             );
             onChange({ ...values, images: currentImages });
           }
         } catch (error: any) {
-          currentImages = currentImages.map(img => 
-            img.id === image.id 
-              ? { ...img, isUploading: false, uploadError: error?.message || 'Upload failed' }
+          currentImages = currentImages.map(img =>
+            img.id === image.id
+              ? {
+                  ...img,
+                  isUploading: false,
+                  uploadError: error?.message || 'Upload failed',
+                }
               : img
           );
           onChange({ ...values, images: currentImages });
@@ -601,7 +713,7 @@ const AssetDetailsForm: React.FC<AssetDetailsFormProps> = ({
                   {image.isUploading ? (
                     <CircularProgress size={24} />
                   ) : image.uploadError ? (
-                    <Alert severity="error" sx={{ p: 0.5, fontSize: '0.7rem' }}>
+                    <Alert severity='error' sx={{ p: 0.5, fontSize: '0.7rem' }}>
                       Error
                     </Alert>
                   ) : (
@@ -646,11 +758,16 @@ const AssetDetailsForm: React.FC<AssetDetailsFormProps> = ({
                 <IconButton
                   size='small'
                   color='error'
-                  onClick={(e) => {
+                  onClick={e => {
                     e.stopPropagation();
                     handleRemoveImage(image.id);
                   }}
-                  sx={{ position: 'absolute', top: 4, right: 4, bgcolor: '#fff' }}
+                  sx={{
+                    position: 'absolute',
+                    top: 4,
+                    right: 4,
+                    bgcolor: '#fff',
+                  }}
                   disabled={image.isUploading}
                 >
                   <DeleteOutlineIcon fontSize='small' />
@@ -667,7 +784,9 @@ const AssetDetailsForm: React.FC<AssetDetailsFormProps> = ({
             label='Asset Name'
             fullWidth
             value={values.assetName}
-            onChange={event => handleFieldChange('assetName', event.target.value)}
+            onChange={event =>
+              handleFieldChange('assetName', event.target.value)
+            }
             error={!!errors.assetName}
             helperText={errors.assetName}
             sx={fieldStyle}
@@ -676,7 +795,9 @@ const AssetDetailsForm: React.FC<AssetDetailsFormProps> = ({
             label='Model Name'
             fullWidth
             value={values.modelName}
-            onChange={event => handleFieldChange('modelName', event.target.value)}
+            onChange={event =>
+              handleFieldChange('modelName', event.target.value)
+            }
             error={!!errors.modelName}
             helperText={errors.modelName}
             sx={fieldStyle}
@@ -686,7 +807,9 @@ const AssetDetailsForm: React.FC<AssetDetailsFormProps> = ({
             label='Category'
             fullWidth
             value={values.category}
-            onChange={event => handleFieldChange('category', event.target.value)}
+            onChange={event =>
+              handleFieldChange('category', event.target.value)
+            }
             error={!!errors.category}
             helperText={errors.category}
             sx={fieldStyle}
@@ -701,7 +824,9 @@ const AssetDetailsForm: React.FC<AssetDetailsFormProps> = ({
             label='Type'
             fullWidth
             value={values.assetType}
-            onChange={event => handleFieldChange('assetType', event.target.value)}
+            onChange={event =>
+              handleFieldChange('assetType', event.target.value)
+            }
             error={!!errors.assetType}
             helperText={errors.assetType}
             sx={fieldStyle}
@@ -710,7 +835,9 @@ const AssetDetailsForm: React.FC<AssetDetailsFormProps> = ({
             label='Unique ID'
             fullWidth
             value={values.uniqueId}
-            onChange={event => handleFieldChange('uniqueId', event.target.value)}
+            onChange={event =>
+              handleFieldChange('uniqueId', event.target.value)
+            }
             error={!!errors.uniqueId}
             helperText={errors.uniqueId}
             sx={fieldStyle}
@@ -721,7 +848,9 @@ const AssetDetailsForm: React.FC<AssetDetailsFormProps> = ({
             fullWidth
             InputLabelProps={{ shrink: true }}
             value={values.assignedFrom}
-            onChange={event => handleFieldChange('assignedFrom', event.target.value)}
+            onChange={event =>
+              handleFieldChange('assignedFrom', event.target.value)
+            }
             error={!!errors.assignedFrom}
             helperText={errors.assignedFrom}
             sx={fieldStyle}
@@ -744,7 +873,9 @@ const AssetDetailsForm: React.FC<AssetDetailsFormProps> = ({
             label='Identification Name'
             fullWidth
             value={values.identificationName}
-            onChange={event => handleFieldChange('identificationName', event.target.value)}
+            onChange={event =>
+              handleFieldChange('identificationName', event.target.value)
+            }
             error={!!errors.identificationName}
             helperText={errors.identificationName}
             sx={fieldStyle}
@@ -753,7 +884,9 @@ const AssetDetailsForm: React.FC<AssetDetailsFormProps> = ({
             label='Identification Type'
             fullWidth
             value={values.identificationType}
-            onChange={event => handleFieldChange('identificationType', event.target.value)}
+            onChange={event =>
+              handleFieldChange('identificationType', event.target.value)
+            }
             error={!!errors.identificationType}
             helperText={errors.identificationType}
             sx={fieldStyle}
@@ -763,7 +896,9 @@ const AssetDetailsForm: React.FC<AssetDetailsFormProps> = ({
             label='Assigned To'
             fullWidth
             value={values.assignedTo}
-            onChange={event => handleFieldChange('assignedTo', event.target.value)}
+            onChange={event =>
+              handleFieldChange('assignedTo', event.target.value)
+            }
             SelectProps={{
               onOpen: () => {
                 loadEmployees();
@@ -771,28 +906,37 @@ const AssetDetailsForm: React.FC<AssetDetailsFormProps> = ({
             }}
             disabled={disabled}
             error={!!errors.assignedTo}
-            helperText={errors.assignedTo || (loadingEmployees ? 'Loading employees...' : '')}
+            helperText={
+              errors.assignedTo ||
+              (loadingEmployees ? 'Loading employees...' : '')
+            }
             sx={fieldStyle}
           >
             {loadingEmployees && (
-              <MenuItem disabled value="">
+              <MenuItem disabled value=''>
                 Loading employees...
               </MenuItem>
             )}
-            {!loadingEmployees && employeeOptions.length === 0 && !values.assignedTo && (
-              <MenuItem disabled value="">
-                No employees available
-              </MenuItem>
-            )}
+            {!loadingEmployees &&
+              employeeOptions.length === 0 &&
+              !values.assignedTo && (
+                <MenuItem disabled value=''>
+                  No employees available
+                </MenuItem>
+              )}
             {/* Show current value even if not in options list (for immediate display) */}
-            {values.assignedTo && !employeeOptions.find(opt => opt.id === values.assignedTo) && (
-              <MenuItem disabled value={values.assignedTo}>
-                {values.minimalEmployeeOptions?.find(opt => opt.id === values.assignedTo)?.name || values.assignedTo}
-              </MenuItem>
-            )}
+            {values.assignedTo &&
+              !employeeOptions.find(opt => opt.id === values.assignedTo) && (
+                <MenuItem disabled value={values.assignedTo}>
+                  {values.minimalEmployeeOptions?.find(
+                    opt => opt.id === values.assignedTo
+                  )?.name || values.assignedTo}
+                </MenuItem>
+              )}
             {employeeOptions.map(employee => (
               <MenuItem key={employee.id} value={employee.id}>
-                {employee.name} {employee.employeeCode ? `(${employee.employeeCode})` : ''}
+                {employee.name}{' '}
+                {employee.employeeCode ? `(${employee.employeeCode})` : ''}
               </MenuItem>
             ))}
           </TextField>
@@ -801,7 +945,9 @@ const AssetDetailsForm: React.FC<AssetDetailsFormProps> = ({
             label='Maintained By'
             fullWidth
             value={values.maintainedBy}
-            onChange={event => handleFieldChange('maintainedBy', event.target.value)}
+            onChange={event =>
+              handleFieldChange('maintainedBy', event.target.value)
+            }
             SelectProps={{
               onOpen: () => {
                 loadEmployees();
@@ -809,28 +955,37 @@ const AssetDetailsForm: React.FC<AssetDetailsFormProps> = ({
             }}
             disabled={disabled}
             error={!!errors.maintainedBy}
-            helperText={errors.maintainedBy || (loadingEmployees ? 'Loading employees...' : '')}
+            helperText={
+              errors.maintainedBy ||
+              (loadingEmployees ? 'Loading employees...' : '')
+            }
             sx={fieldStyle}
           >
             {loadingEmployees && (
-              <MenuItem disabled value="">
+              <MenuItem disabled value=''>
                 Loading employees...
               </MenuItem>
             )}
-            {!loadingEmployees && employeeOptions.length === 0 && !values.maintainedBy && (
-              <MenuItem disabled value="">
-                No employees available
-              </MenuItem>
-            )}
+            {!loadingEmployees &&
+              employeeOptions.length === 0 &&
+              !values.maintainedBy && (
+                <MenuItem disabled value=''>
+                  No employees available
+                </MenuItem>
+              )}
             {/* Show current value even if not in options list (for immediate display) */}
-            {values.maintainedBy && !employeeOptions.find(opt => opt.id === values.maintainedBy) && (
-              <MenuItem disabled value={values.maintainedBy}>
-                {values.minimalEmployeeOptions?.find(opt => opt.id === values.maintainedBy)?.name || values.maintainedBy}
-              </MenuItem>
-            )}
+            {values.maintainedBy &&
+              !employeeOptions.find(opt => opt.id === values.maintainedBy) && (
+                <MenuItem disabled value={values.maintainedBy}>
+                  {values.minimalEmployeeOptions?.find(
+                    opt => opt.id === values.maintainedBy
+                  )?.name || values.maintainedBy}
+                </MenuItem>
+              )}
             {employeeOptions.map(employee => (
               <MenuItem key={employee.id} value={employee.id}>
-                {employee.name} {employee.employeeCode ? `(${employee.employeeCode})` : ''}
+                {employee.name}{' '}
+                {employee.employeeCode ? `(${employee.employeeCode})` : ''}
               </MenuItem>
             ))}
           </TextField>
@@ -839,7 +994,9 @@ const AssetDetailsForm: React.FC<AssetDetailsFormProps> = ({
             label='Assigned By'
             fullWidth
             value={values.assignedBy}
-            onChange={event => handleFieldChange('assignedBy', event.target.value)}
+            onChange={event =>
+              handleFieldChange('assignedBy', event.target.value)
+            }
             SelectProps={{
               onOpen: () => {
                 loadUsers();
@@ -847,39 +1004,58 @@ const AssetDetailsForm: React.FC<AssetDetailsFormProps> = ({
             }}
             disabled={disabled}
             error={!!errors.assignedBy}
-            helperText={errors.assignedBy || (loadingUsers ? 'Loading users...' : '')}
+            helperText={
+              errors.assignedBy || (loadingUsers ? 'Loading users...' : '')
+            }
             sx={fieldStyle}
           >
             {loadingUsers && (
-              <MenuItem disabled value="">
+              <MenuItem disabled value=''>
                 Loading users...
               </MenuItem>
             )}
-            {!loadingUsers && userOptions.length === 0 && usersLoaded && !values.assignedBy && (
-              <MenuItem disabled value="" sx={{ fontStyle: 'italic', fontSize: '0.85rem' }}>
-                Users API not available - using employees
-              </MenuItem>
-            )}
-            {/* Show current value even if not in options list (for immediate display) */}
-            {values.assignedBy && !userOptions.find(opt => opt.id === values.assignedBy) && (
-              <MenuItem disabled value={values.assignedBy}>
-                {values.minimalUserOptions?.find(opt => opt.id === values.assignedBy)?.name || values.assignedBy}
-              </MenuItem>
-            )}
-            {/* Show users if available */}
-            {userOptions.length > 0 && userOptions.map(user => (
-              <MenuItem key={user.id} value={user.id}>
-                {user.name || user.email}
-              </MenuItem>
-            ))}
-            {/* Fallback: If no users from API, show employees as fallback */}
-            {!loadingUsers && userOptions.length === 0 && usersLoaded && employeeOptions.length > 0 && (
-              employeeOptions.map(employee => (
-                <MenuItem key={`fallback-${employee.id}`} value={employee.userId}>
-                  {employee.name} {employee.employeeCode ? `(${employee.employeeCode})` : ''}
+            {!loadingUsers &&
+              userOptions.length === 0 &&
+              usersLoaded &&
+              !values.assignedBy && (
+                <MenuItem
+                  disabled
+                  value=''
+                  sx={{ fontStyle: 'italic', fontSize: '0.85rem' }}
+                >
+                  Users API not available - using employees
                 </MenuItem>
-              ))
-            )}
+              )}
+            {/* Show current value even if not in options list (for immediate display) */}
+            {values.assignedBy &&
+              !userOptions.find(opt => opt.id === values.assignedBy) && (
+                <MenuItem disabled value={values.assignedBy}>
+                  {values.minimalUserOptions?.find(
+                    opt => opt.id === values.assignedBy
+                  )?.name || values.assignedBy}
+                </MenuItem>
+              )}
+            {/* Show users if available */}
+            {userOptions.length > 0 &&
+              userOptions.map(user => (
+                <MenuItem key={user.id} value={user.id}>
+                  {user.name || user.email}
+                </MenuItem>
+              ))}
+            {/* Fallback: If no users from API, show employees as fallback */}
+            {!loadingUsers &&
+              userOptions.length === 0 &&
+              usersLoaded &&
+              employeeOptions.length > 0 &&
+              employeeOptions.map(employee => (
+                <MenuItem
+                  key={`fallback-${employee.id}`}
+                  value={employee.userId}
+                >
+                  {employee.name}{' '}
+                  {employee.employeeCode ? `(${employee.employeeCode})` : ''}
+                </MenuItem>
+              ))}
           </TextField>
         </AssetFieldGrid>
       </AssetFormSection>
@@ -942,7 +1118,9 @@ const AssetDetailsForm: React.FC<AssetDetailsFormProps> = ({
             const validationResult = assetFormSchema.safeParse(values);
             if (!validationResult.success) {
               // Set all field errors
-              const fieldErrors: Partial<Record<keyof AssetDetailsFormState, string>> = {};
+              const fieldErrors: Partial<
+                Record<keyof AssetDetailsFormState, string>
+              > = {};
               validationResult.error.issues.forEach((err: ZodIssue) => {
                 const key = err.path[0] as keyof AssetDetailsFormState;
                 fieldErrors[key] = err.message;
@@ -975,4 +1153,3 @@ const AssetDetailsForm: React.FC<AssetDetailsFormProps> = ({
 };
 
 export default AssetDetailsForm;
-

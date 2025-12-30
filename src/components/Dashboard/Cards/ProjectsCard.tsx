@@ -164,7 +164,9 @@ const ProjectsCard = () => {
                         fontWeight: 600,
                         fontFamily: 'Noto Sans',
                         color:
-                          project.status === 'Completed' ? '#009a34' : '#d60000',
+                          project.status === 'Completed'
+                            ? '#009a34'
+                            : '#d60000',
                       }}
                     >
                       {project.status}

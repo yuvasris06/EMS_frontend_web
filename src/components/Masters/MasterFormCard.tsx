@@ -49,7 +49,7 @@ const MasterFormCard: React.FC<MasterFormCardProps> = ({
       </Box>
 
       <Box
-        component="form"
+        component='form'
         sx={{
           flex: 1,
           display: 'flex',
@@ -70,14 +70,14 @@ const MasterFormCard: React.FC<MasterFormCardProps> = ({
         {children}
 
         <Stack
-          direction="row"
+          direction='row'
           spacing={1.5}
-          justifyContent="flex-end"
+          justifyContent='flex-end'
           sx={{ mt: 1.5 }}
         >
           <Button
-            variant="outlined"
-            size="small"
+            variant='outlined'
+            size='small'
             onClick={onCancel}
             sx={{
               textTransform: 'none',
@@ -89,9 +89,9 @@ const MasterFormCard: React.FC<MasterFormCardProps> = ({
             Cancel
           </Button>
           <Button
-            type="submit"
-            variant="contained"
-            size="small"
+            type='submit'
+            variant='contained'
+            size='small'
             sx={{
               textTransform: 'none',
               borderRadius: 2,
@@ -110,5 +110,3 @@ const MasterFormCard: React.FC<MasterFormCardProps> = ({
 };
 
 export default MasterFormCard;
-
-

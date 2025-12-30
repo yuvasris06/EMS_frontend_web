@@ -59,12 +59,8 @@ function CommonTable<T extends { id: React.Key }>({
   };
 
   return (
-    <div
-      style={mergedContainerStyle}
-    >
-      <table
-        style={mergedTableStyle}
-      >
+    <div style={mergedContainerStyle}>
+      <table style={mergedTableStyle}>
         <thead>
           <tr>
             {columns.map((col, colIndex) => {
@@ -115,8 +111,7 @@ function CommonTable<T extends { id: React.Key }>({
               ...rowStyle,
               ...(getRowStyle ? getRowStyle(row, rowIndex) : {}),
             };
-            const baseBackground =
-              computedRowStyle.backgroundColor ?? '#fff';
+            const baseBackground = computedRowStyle.backgroundColor ?? '#fff';
             const hoverBackground = rowHoverColor ?? '#f5f5f5';
 
             return (
@@ -150,15 +145,15 @@ function CommonTable<T extends { id: React.Key }>({
                 ...col.cellStyle,
               };
 
-              return (
-                <td key={colIndex} style={baseCellStyle}>
-                  {col.render
-                    ? col.render(row[col.accessor], row, rowIndex)
-                    : (row[col.accessor] as any as React.ReactNode)}
-                </td>
-              );
-            })}
-            </tr>
+                  return (
+                    <td key={colIndex} style={baseCellStyle}>
+                      {col.render
+                        ? col.render(row[col.accessor], row, rowIndex)
+                        : (row[col.accessor] as any as React.ReactNode)}
+                    </td>
+                  );
+                })}
+              </tr>
             );
           })}
         </tbody>

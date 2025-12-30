@@ -1,6 +1,14 @@
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import HomeIcon from '@mui/icons-material/Home';
-import { Avatar, Box, Breadcrumbs, Link, Paper, TablePagination, Typography } from '@mui/material';
+import {
+  Avatar,
+  Box,
+  Breadcrumbs,
+  Link,
+  Paper,
+  TablePagination,
+  Typography,
+} from '@mui/material';
 import React, { useMemo, useState, useCallback } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import CommonTable, { Column } from '../../Common/Table';
@@ -251,7 +259,11 @@ const ViewPayrollPage: React.FC = () => {
   const totalEmployees = MOCK_EMPLOYEE_PAYROLL_DATA.length;
 
   const paginatedEmployees = useMemo(
-    () => MOCK_EMPLOYEE_PAYROLL_DATA.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage),
+    () =>
+      MOCK_EMPLOYEE_PAYROLL_DATA.slice(
+        page * rowsPerPage,
+        page * rowsPerPage + rowsPerPage
+      ),
     [page]
   );
 
@@ -260,86 +272,93 @@ const ViewPayrollPage: React.FC = () => {
   }, []);
 
   const formatCurrency = useCallback((amount: number) => {
-    return amount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return amount.toLocaleString('en-IN', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
   }, []);
 
   const formatValue = useCallback((value: number | null) => {
     return value !== null ? value.toLocaleString('en-IN') : '—';
   }, []);
 
-  const columns: Column<EmployeePayrollRecord>[] = useMemo(() => [
-    {
-      header: 'S.No',
-      accessor: 'id',
-      minWidth: 80,
-      render: (_val, _row, index) =>
-        String(index + 1).padStart(2, '0'),
-    },
-    {
-      header: 'Employee ID',
-      accessor: 'employeeId',
-      minWidth: 140,
-    },
-    {
-      header: 'Employee name',
-      accessor: 'employeeName',
-      minWidth: 220,
-      render: (value, row) => (
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-          <Avatar
-            sx={{
-              width: 28,
-              height: 28,
-              fontSize: 13,
-              bgcolor: '#E5E7EB',
-              color: '#111827',
-            }}
-          >
-            {row.employeeName.charAt(0)}
-          </Avatar>
-          <Typography sx={{ fontSize: 13, fontWeight: 500, color: '#111827' }}>
-            {value}
-          </Typography>
-        </Box>
-      ),
-    },
-    {
-      header: 'Basic salary',
-      accessor: 'basicSalary',
-      minWidth: 150,
-      render: (value) => formatValue(value),
-    },
-    {
-      header: 'H.R.A',
-      accessor: 'hra',
-      minWidth: 120,
-      render: (value) => formatValue(value),
-    },
-    {
-      header: 'Other allowa',
-      accessor: 'otherAllowance',
-      minWidth: 150,
-      render: (value) => formatValue(value),
-    },
-    {
-      header: 'Deductions',
-      accessor: 'deductions',
-      minWidth: 150,
-      render: (value) => formatValue(value),
-    },
-    {
-      header: 'Tax',
-      accessor: 'tax',
-      minWidth: 100,
-      render: (value) => formatValue(value),
-    },
-    {
-      header: 'Net salary',
-      accessor: 'netSalary',
-      minWidth: 150,
-      render: (value) => value.toLocaleString('en-IN'),
-    },
-  ], [formatValue]);
+  const columns: Column<EmployeePayrollRecord>[] = useMemo(
+    () => [
+      {
+        header: 'S.No',
+        accessor: 'id',
+        minWidth: 80,
+        render: (_val, _row, index) => String(index + 1).padStart(2, '0'),
+      },
+      {
+        header: 'Employee ID',
+        accessor: 'employeeId',
+        minWidth: 140,
+      },
+      {
+        header: 'Employee name',
+        accessor: 'employeeName',
+        minWidth: 220,
+        render: (value, row) => (
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+            <Avatar
+              sx={{
+                width: 28,
+                height: 28,
+                fontSize: 13,
+                bgcolor: '#E5E7EB',
+                color: '#111827',
+              }}
+            >
+              {row.employeeName.charAt(0)}
+            </Avatar>
+            <Typography
+              sx={{ fontSize: 13, fontWeight: 500, color: '#111827' }}
+            >
+              {value}
+            </Typography>
+          </Box>
+        ),
+      },
+      {
+        header: 'Basic salary',
+        accessor: 'basicSalary',
+        minWidth: 150,
+        render: value => formatValue(value),
+      },
+      {
+        header: 'H.R.A',
+        accessor: 'hra',
+        minWidth: 120,
+        render: value => formatValue(value),
+      },
+      {
+        header: 'Other allowa',
+        accessor: 'otherAllowance',
+        minWidth: 150,
+        render: value => formatValue(value),
+      },
+      {
+        header: 'Deductions',
+        accessor: 'deductions',
+        minWidth: 150,
+        render: value => formatValue(value),
+      },
+      {
+        header: 'Tax',
+        accessor: 'tax',
+        minWidth: 100,
+        render: value => formatValue(value),
+      },
+      {
+        header: 'Net salary',
+        accessor: 'netSalary',
+        minWidth: 150,
+        render: value => value.toLocaleString('en-IN'),
+      },
+    ],
+    [formatValue]
+  );
 
   return (
     <Box
@@ -384,9 +403,9 @@ const ViewPayrollPage: React.FC = () => {
           }}
         >
           <Box sx={{ mb: 1.5 }}>
-            <Breadcrumbs separator="›" aria-label="breadcrumb">
+            <Breadcrumbs separator='›' aria-label='breadcrumb'>
               <Link
-                component="button"
+                component='button'
                 onClick={() => navigate('/dashboard')}
                 sx={{
                   display: 'flex',
@@ -397,10 +416,10 @@ const ViewPayrollPage: React.FC = () => {
                   color: 'inherit',
                 }}
               >
-                <HomeIcon fontSize="small" />
+                <HomeIcon fontSize='small' />
               </Link>
               <Link
-                component="button"
+                component='button'
                 onClick={() => navigate('/payroll')}
                 sx={{
                   cursor: 'pointer',
@@ -411,7 +430,7 @@ const ViewPayrollPage: React.FC = () => {
               >
                 Payroll
               </Link>
-              <Typography color="text.primary" sx={{ fontSize: 14 }}>
+              <Typography color='text.primary' sx={{ fontSize: 14 }}>
                 Payroll Details
               </Typography>
             </Breadcrumbs>
@@ -425,7 +444,7 @@ const ViewPayrollPage: React.FC = () => {
             }}
           >
             <Link
-              component="button"
+              component='button'
               onClick={() => navigate('/payroll')}
               sx={{
                 display: 'flex',
@@ -500,7 +519,18 @@ const ViewPayrollPage: React.FC = () => {
                 </Typography>
               </Box>
               {/* Content */}
-              <Box sx={{ p: 3, pt: 3, pb: 3, display: 'flex', flexDirection: 'column', alignItems: 'center', flex: 1, justifyContent: 'center' }}>
+              <Box
+                sx={{
+                  p: 3,
+                  pt: 3,
+                  pb: 3,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  flex: 1,
+                  justifyContent: 'center',
+                }}
+              >
                 <Box
                   sx={{
                     width: 48,
@@ -569,7 +599,18 @@ const ViewPayrollPage: React.FC = () => {
                 </Typography>
               </Box>
               {/* Content */}
-              <Box sx={{ p: 3, pt: 3, pb: 3, display: 'flex', flexDirection: 'column', alignItems: 'center', flex: 1, justifyContent: 'center' }}>
+              <Box
+                sx={{
+                  p: 3,
+                  pt: 3,
+                  pb: 3,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  flex: 1,
+                  justifyContent: 'center',
+                }}
+              >
                 <Box
                   sx={{
                     width: 48,
@@ -638,7 +679,18 @@ const ViewPayrollPage: React.FC = () => {
                 </Typography>
               </Box>
               {/* Content */}
-              <Box sx={{ p: 3, pt: 3, pb: 3, display: 'flex', flexDirection: 'column', alignItems: 'center', flex: 1, justifyContent: 'center' }}>
+              <Box
+                sx={{
+                  p: 3,
+                  pt: 3,
+                  pb: 3,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  flex: 1,
+                  justifyContent: 'center',
+                }}
+              >
                 <Box
                   sx={{
                     width: 48,
@@ -714,7 +766,7 @@ const ViewPayrollPage: React.FC = () => {
                 />
               </Box>
               <TablePagination
-                component="div"
+                component='div'
                 count={MOCK_EMPLOYEE_PAYROLL_DATA.length}
                 page={page}
                 onPageChange={handleChangePage}
@@ -753,4 +805,3 @@ const ViewPayrollPage: React.FC = () => {
 };
 
 export default ViewPayrollPage;
-

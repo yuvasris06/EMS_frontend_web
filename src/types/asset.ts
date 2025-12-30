@@ -85,12 +85,12 @@ export interface AssetViewResponse {
   remarks?: string;
   status?: string;
   condition?: string;
-  
+
   // Extended fields with names (backend may return both IDs and names)
   assignedToName?: string;
   maintainedByName?: string;
   assignedByName?: string;
-  
+
   // Nested data structure (backend may wrap in 'data' property)
   data?: {
     assignedToName?: string;
@@ -98,12 +98,12 @@ export interface AssetViewResponse {
     assignedByName?: string;
     [key: string]: unknown;
   };
-  
+
   // Related data
   employeeBasicDetails?: EmployeeBasicDetails;
   images?: Array<AssetImageData | string>;
   allocationHistory?: AllocationHistory[];
-  
+
   // Additional metadata
   [key: string]: unknown;
 }
@@ -112,4 +112,3 @@ export interface AssetViewResponse {
 export interface AssetEditNavigationState {
   assetData?: AssetViewResponse;
 }
-

@@ -21,60 +21,60 @@ interface IdCardTemplateState {
   resetToDefaults: () => void;
 }
 
-export const useIdCardTemplateStore = create<IdCardTemplateState>((set, get) => ({
-  templates: DEFAULT_ID_CARD_TEMPLATES,
-  selectedTemplateId: null,
-  activeTemplateId:
-    DEFAULT_ID_CARD_TEMPLATES.find(t => t.isDefault)?.id || null,
+export const useIdCardTemplateStore = create<IdCardTemplateState>(
+  (set, get) => ({
+    templates: DEFAULT_ID_CARD_TEMPLATES,
+    selectedTemplateId: null,
+    activeTemplateId:
+      DEFAULT_ID_CARD_TEMPLATES.find(t => t.isDefault)?.id || null,
 
-  setTemplates: templates => set({ templates }),
+    setTemplates: templates => set({ templates }),
 
-  addTemplate: template =>
-    set(state => ({
-      templates: [...state.templates, template],
-    })),
+    addTemplate: template =>
+      set(state => ({
+        templates: [...state.templates, template],
+      })),
 
-  updateTemplate: (id, updates) =>
-    set(state => ({
-      templates: state.templates.map(t =>
-        t.id === id
-          ? { ...t, ...updates, updatedAt: new Date().toISOString() }
-          : t
-      ),
-    })),
+    updateTemplate: (id, updates) =>
+      set(state => ({
+        templates: state.templates.map(t =>
+          t.id === id
+            ? { ...t, ...updates, updatedAt: new Date().toISOString() }
+            : t
+        ),
+      })),
 
-  deleteTemplate: id =>
-    set(state => ({
-      templates: state.templates.filter(t => t.id !== id),
-      selectedTemplateId:
-        state.selectedTemplateId === id ? null : state.selectedTemplateId,
-      activeTemplateId:
-        state.activeTemplateId === id ? null : state.activeTemplateId,
-    })),
+    deleteTemplate: id =>
+      set(state => ({
+        templates: state.templates.filter(t => t.id !== id),
+        selectedTemplateId:
+          state.selectedTemplateId === id ? null : state.selectedTemplateId,
+        activeTemplateId:
+          state.activeTemplateId === id ? null : state.activeTemplateId,
+      })),
 
-  selectTemplate: id => set({ selectedTemplateId: id }),
+    selectTemplate: id => set({ selectedTemplateId: id }),
 
-  setActiveTemplate: id => set({ activeTemplateId: id }),
+    setActiveTemplate: id => set({ activeTemplateId: id }),
 
-  getSelectedTemplate: () => {
-    const state = get();
-    return (
-      state.templates.find(t => t.id === state.selectedTemplateId) || null
-    );
-  },
+    getSelectedTemplate: () => {
+      const state = get();
+      return (
+        state.templates.find(t => t.id === state.selectedTemplateId) || null
+      );
+    },
 
-  getActiveTemplate: () => {
-    const state = get();
-    return (
-      state.templates.find(t => t.id === state.activeTemplateId) || null
-    );
-  },
+    getActiveTemplate: () => {
+      const state = get();
+      return state.templates.find(t => t.id === state.activeTemplateId) || null;
+    },
 
-  resetToDefaults: () =>
-    set({
-      templates: DEFAULT_ID_CARD_TEMPLATES,
-      selectedTemplateId: null,
-      activeTemplateId:
-        DEFAULT_ID_CARD_TEMPLATES.find(t => t.isDefault)?.id || null,
-    }),
-}));
+    resetToDefaults: () =>
+      set({
+        templates: DEFAULT_ID_CARD_TEMPLATES,
+        selectedTemplateId: null,
+        activeTemplateId:
+          DEFAULT_ID_CARD_TEMPLATES.find(t => t.isDefault)?.id || null,
+      }),
+  })
+);

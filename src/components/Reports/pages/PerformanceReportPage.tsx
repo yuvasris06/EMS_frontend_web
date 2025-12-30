@@ -4,7 +4,17 @@ import HomeIcon from '@mui/icons-material/Home';
 import StarIcon from '@mui/icons-material/Star';
 import StarBorderIcon from '@mui/icons-material/StarBorder';
 import StarHalfIcon from '@mui/icons-material/StarHalf';
-import { Avatar, Box, Breadcrumbs, Button, InputAdornment, Paper, TextField, Typography, Popover } from '@mui/material';
+import {
+  Avatar,
+  Box,
+  Breadcrumbs,
+  Button,
+  InputAdornment,
+  Paper,
+  TextField,
+  Typography,
+  Popover,
+} from '@mui/material';
 import React, { useState, useMemo, useCallback } from 'react';
 import CommonTable, { Column } from '../../Common/Table';
 import ExportDropdown from '../../Employee/Components/ExportDropdown';
@@ -118,9 +128,12 @@ const PerformanceReportPage: React.FC = () => {
     // TODO: Implement report generation
   }, []);
 
-  const handleOpenDate = useCallback((event: React.MouseEvent<HTMLButtonElement>) => {
-    setDateAnchorEl(event.currentTarget);
-  }, []);
+  const handleOpenDate = useCallback(
+    (event: React.MouseEvent<HTMLButtonElement>) => {
+      setDateAnchorEl(event.currentTarget);
+    },
+    []
+  );
 
   const handleCloseDate = useCallback(() => {
     setDateAnchorEl(null);
@@ -152,8 +165,7 @@ const PerformanceReportPage: React.FC = () => {
       header: 'S.No',
       accessor: 'id',
       minWidth: 80,
-      render: (_val, _row, index) =>
-        String(index + 1).padStart(2, '0'),
+      render: (_val, _row, index) => String(index + 1).padStart(2, '0'),
     },
     {
       header: 'Employee ID',
@@ -217,14 +229,21 @@ const PerformanceReportPage: React.FC = () => {
       accessor: 'overallRating',
       minWidth: 180,
       align: 'center',
-      render: (value) => {
+      render: value => {
         const rating = Number(value);
         const fullStars = Math.floor(rating);
         const hasHalfStar = rating % 1 >= 0.5;
         const emptyStars = 5 - fullStars - (hasHalfStar ? 1 : 0);
 
         return (
-          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 0.25 }}>
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 0.25,
+            }}
+          >
             {[...Array(fullStars)].map((_, index) => (
               <StarIcon
                 key={`full-${index}`}
@@ -300,7 +319,7 @@ const PerformanceReportPage: React.FC = () => {
           }}
         >
           <Box sx={{ mb: 1.5 }}>
-            <Breadcrumbs separator="›" aria-label="breadcrumb">
+            <Breadcrumbs separator='›' aria-label='breadcrumb'>
               <Typography
                 sx={{
                   display: 'flex',
@@ -309,9 +328,9 @@ const PerformanceReportPage: React.FC = () => {
                   cursor: 'default',
                 }}
               >
-                <HomeIcon fontSize="small" />
+                <HomeIcon fontSize='small' />
               </Typography>
-              <Typography color="text.primary" sx={{ fontSize: 14 }}>
+              <Typography color='text.primary' sx={{ fontSize: 14 }}>
                 Performance Report
               </Typography>
             </Breadcrumbs>
@@ -328,7 +347,7 @@ const PerformanceReportPage: React.FC = () => {
           >
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
               <Box
-                component="span"
+                component='span'
                 sx={{ fontSize: 20, fontWeight: 700, color: '#111827' }}
               >
                 Performance Report
@@ -344,11 +363,9 @@ const PerformanceReportPage: React.FC = () => {
               }}
             >
               <Button
-                variant="outlined"
-                size="small"
-                startIcon={
-                  <CalendarMonthOutlinedIcon sx={{ fontSize: 18 }} />
-                }
+                variant='outlined'
+                size='small'
+                startIcon={<CalendarMonthOutlinedIcon sx={{ fontSize: 18 }} />}
                 sx={{
                   textTransform: 'none',
                   borderRadius: 1,
@@ -364,14 +381,16 @@ const PerformanceReportPage: React.FC = () => {
               </Button>
 
               <TextField
-                size="small"
-                placeholder="Search by emp name/emp id"
+                size='small'
+                placeholder='Search by emp name/emp id'
                 value={searchTerm}
                 onChange={event => setSearchTerm(event.target.value)}
                 InputProps={{
                   startAdornment: (
-                    <InputAdornment position="start">
-                      <SearchRoundedIcon sx={{ fontSize: 18, color: '#9CA3AF' }} />
+                    <InputAdornment position='start'>
+                      <SearchRoundedIcon
+                        sx={{ fontSize: 18, color: '#9CA3AF' }}
+                      />
                     </InputAdornment>
                   ),
                   sx: {
@@ -398,8 +417,8 @@ const PerformanceReportPage: React.FC = () => {
               </Box>
 
               <Button
-                variant="contained"
-                size="small"
+                variant='contained'
+                size='small'
                 sx={{
                   textTransform: 'none',
                   borderRadius: 1,
@@ -462,8 +481,8 @@ const PerformanceReportPage: React.FC = () => {
             Select date
           </Typography>
           <TextField
-            type="date"
-            size="small"
+            type='date'
+            size='small'
             value={selectedDate}
             onChange={event => setSelectedDate(event.target.value)}
             InputLabelProps={{ shrink: true, sx: { fontSize: 12 } }}
@@ -476,4 +495,3 @@ const PerformanceReportPage: React.FC = () => {
 };
 
 export default PerformanceReportPage;
-

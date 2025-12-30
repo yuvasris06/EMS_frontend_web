@@ -18,7 +18,10 @@ import {
 import DragIndicatorIcon from '@mui/icons-material/DragIndicator';
 import DeleteIcon from '@mui/icons-material/Delete';
 import AddIcon from '@mui/icons-material/Add';
-import { EmployeeCardTemplate, FieldConfig } from '../../../types/employeeCardTemplate';
+import {
+  EmployeeCardTemplate,
+  FieldConfig,
+} from '../../../types/employeeCardTemplate';
 import { useEmployeeCardTemplateStore } from '../../../store/employeeCardTemplateStore';
 
 interface EmployeeCardTemplateConfigProps {
@@ -32,24 +35,26 @@ interface EmployeeCardTemplateConfigProps {
 const EmployeeCardTemplateConfig: React.FC<EmployeeCardTemplateConfigProps> = ({
   onSave,
 }) => {
-  const { currentTemplate, updateTemplate, setTemplate } = useEmployeeCardTemplateStore();
-  const [localTemplate, setLocalTemplate] = useState<EmployeeCardTemplate>(currentTemplate);
+  const { currentTemplate, updateTemplate, setTemplate } =
+    useEmployeeCardTemplateStore();
+  const [localTemplate, setLocalTemplate] =
+    useState<EmployeeCardTemplate>(currentTemplate);
   const [editingField, setEditingField] = useState<FieldConfig | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
 
   const handleToggleField = (fieldKey: string) => {
-    setLocalTemplate((prev) => ({
+    setLocalTemplate(prev => ({
       ...prev,
-      fields: prev.fields.map((f) =>
+      fields: prev.fields.map(f =>
         f.key === fieldKey ? { ...f, visible: !f.visible } : f
       ),
     }));
   };
 
   const handleUpdateFieldOrder = (fieldKey: string, newOrder: number) => {
-    setLocalTemplate((prev) => {
+    setLocalTemplate(prev => {
       const fields = [...prev.fields];
-      const fieldIndex = fields.findIndex((f) => f.key === fieldKey);
+      const fieldIndex = fields.findIndex(f => f.key === fieldKey);
       if (fieldIndex === -1) return prev;
 
       const field = fields[fieldIndex];
@@ -65,7 +70,7 @@ const EmployeeCardTemplateConfig: React.FC<EmployeeCardTemplateConfigProps> = ({
   };
 
   const handleAddField = (newField: FieldConfig) => {
-    setLocalTemplate((prev) => ({
+    setLocalTemplate(prev => ({
       ...prev,
       fields: [...prev.fields, { ...newField, order: prev.fields.length + 1 }],
     }));
@@ -86,12 +91,12 @@ const EmployeeCardTemplateConfig: React.FC<EmployeeCardTemplateConfigProps> = ({
     <Paper sx={{ p: 3 }}>
       <Stack spacing={3}>
         <Box>
-          <Typography variant="h6" gutterBottom>
+          <Typography variant='h6' gutterBottom>
             Employee Card Template Configuration
           </Typography>
-          <Typography variant="body2" color="text.secondary">
-            Configure which fields appear on employee cards and their display order.
-            Changes will apply to all employee views.
+          <Typography variant='body2' color='text.secondary'>
+            Configure which fields appear on employee cards and their display
+            order. Changes will apply to all employee views.
           </Typography>
         </Box>
 
@@ -99,23 +104,23 @@ const EmployeeCardTemplateConfig: React.FC<EmployeeCardTemplateConfigProps> = ({
 
         {/* Template Name */}
         <TextField
-          label="Template Name"
+          label='Template Name'
           value={localTemplate.name}
-          onChange={(e) =>
-            setLocalTemplate((prev) => ({ ...prev, name: e.target.value }))
+          onChange={e =>
+            setLocalTemplate(prev => ({ ...prev, name: e.target.value }))
           }
           fullWidth
         />
 
         {/* Fields Configuration */}
         <Box>
-          <Typography variant="subtitle1" gutterBottom>
+          <Typography variant='subtitle1' gutterBottom>
             Fields Configuration
           </Typography>
           <Stack spacing={1}>
             {localTemplate.fields
               .sort((a, b) => a.order - b.order)
-              .map((field) => (
+              .map(field => (
                 <Paper
                   key={field.key}
                   sx={{
@@ -125,12 +130,14 @@ const EmployeeCardTemplateConfig: React.FC<EmployeeCardTemplateConfigProps> = ({
                     gap: 2,
                   }}
                 >
-                  <DragIndicatorIcon sx={{ color: 'text.secondary', cursor: 'grab' }} />
+                  <DragIndicatorIcon
+                    sx={{ color: 'text.secondary', cursor: 'grab' }}
+                  />
                   <Box sx={{ flex: 1 }}>
-                    <Typography variant="body2" fontWeight={500}>
+                    <Typography variant='body2' fontWeight={500}>
                       {field.label || field.key}
                     </Typography>
-                    <Typography variant="caption" color="text.secondary">
+                    <Typography variant='caption' color='text.secondary'>
                       Type: {field.type} | Order: {field.order}
                     </Typography>
                   </Box>
@@ -141,18 +148,18 @@ const EmployeeCardTemplateConfig: React.FC<EmployeeCardTemplateConfigProps> = ({
                         onChange={() => handleToggleField(field.key)}
                       />
                     }
-                    label="Visible"
+                    label='Visible'
                   />
                   <IconButton
-                    size="small"
+                    size='small'
                     onClick={() => {
-                      setLocalTemplate((prev) => ({
+                      setLocalTemplate(prev => ({
                         ...prev,
-                        fields: prev.fields.filter((f) => f.key !== field.key),
+                        fields: prev.fields.filter(f => f.key !== field.key),
                       }));
                     }}
                   >
-                    <DeleteIcon fontSize="small" />
+                    <DeleteIcon fontSize='small' />
                   </IconButton>
                 </Paper>
               ))}
@@ -162,18 +169,18 @@ const EmployeeCardTemplateConfig: React.FC<EmployeeCardTemplateConfigProps> = ({
         {/* Add Field Button */}
         <Button
           startIcon={<AddIcon />}
-          variant="outlined"
+          variant='outlined'
           onClick={() => setDialogOpen(true)}
         >
           Add Field
         </Button>
 
         {/* Actions */}
-        <Stack direction="row" spacing={2} justifyContent="flex-end">
-          <Button variant="outlined" onClick={handleReset}>
+        <Stack direction='row' spacing={2} justifyContent='flex-end'>
+          <Button variant='outlined' onClick={handleReset}>
             Reset
           </Button>
-          <Button variant="contained" onClick={handleSave}>
+          <Button variant='contained' onClick={handleSave}>
             Save Template
           </Button>
         </Stack>
@@ -184,15 +191,15 @@ const EmployeeCardTemplateConfig: React.FC<EmployeeCardTemplateConfigProps> = ({
         <DialogTitle>Add New Field</DialogTitle>
         <DialogContent>
           <Stack spacing={2} sx={{ mt: 1, minWidth: 400 }}>
-            <TextField label="Field Key" fullWidth />
-            <TextField label="Field Label" fullWidth />
-            <TextField label="Field Type" select fullWidth />
+            <TextField label='Field Key' fullWidth />
+            <TextField label='Field Label' fullWidth />
+            <TextField label='Field Type' select fullWidth />
           </Stack>
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setDialogOpen(false)}>Cancel</Button>
           <Button
-            variant="contained"
+            variant='contained'
             onClick={() => {
               // Handle add field logic
               setDialogOpen(false);
@@ -207,4 +214,3 @@ const EmployeeCardTemplateConfig: React.FC<EmployeeCardTemplateConfigProps> = ({
 };
 
 export default EmployeeCardTemplateConfig;
-

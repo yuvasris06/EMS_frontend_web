@@ -32,23 +32,28 @@ interface HeaderProps {
 
 const Header: React.FC<HeaderProps> = ({ logout, onMenuClick, isMobile }) => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-  const [notificationAnchorEl, setNotificationAnchorEl] = useState<null | HTMLElement>(null);
-  const [announcementAnchorEl, setAnnouncementAnchorEl] = useState<null | HTMLElement>(null);
+  const [notificationAnchorEl, setNotificationAnchorEl] =
+    useState<null | HTMLElement>(null);
+  const [announcementAnchorEl, setAnnouncementAnchorEl] =
+    useState<null | HTMLElement>(null);
   const [showViewAnnouncement, setShowViewAnnouncement] = useState(false);
-  const [selectedAnnouncement, setSelectedAnnouncement] = useState<Announcement | null>(null);
+  const [selectedAnnouncementId, setSelectedAnnouncementId] = useState<
+    string | null
+  >(null);
   const open = Boolean(anchorEl);
   const notificationOpen = Boolean(notificationAnchorEl);
   const announcementOpen = Boolean(announcementAnchorEl);
   const navigate = useNavigate();
-  
-  const { unreadCount, fetchNotifications } = useNotificationStore();
-  const { announcements, fetchAnnouncements } = useAnnouncementStore();
 
-  // Fetch notifications and announcements on mount
+  const { unreadCount, fetchNotifications } = useNotificationStore();
+  const { announcements } = useAnnouncementStore();
+
+  // Fetch notifications on mount (only once)
+  // Announcements are fetched when the dropdown is opened (in AnnouncementDropdown component)
   useEffect(() => {
     fetchNotifications();
-    fetchAnnouncements();
-  }, [fetchNotifications, fetchAnnouncements]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // Only run once on mount
 
   const handleMenuOpen = (event: React.MouseEvent<HTMLElement>) =>
     setAnchorEl(event.currentTarget);
@@ -69,7 +74,7 @@ const Header: React.FC<HeaderProps> = ({ logout, onMenuClick, isMobile }) => {
   };
 
   const handleViewAnnouncement = (announcement: Announcement) => {
-    setSelectedAnnouncement(announcement);
+    setSelectedAnnouncementId(announcement.id);
     setShowViewAnnouncement(true);
     handleAnnouncementClose();
   };
@@ -159,8 +164,10 @@ const Header: React.FC<HeaderProps> = ({ logout, onMenuClick, isMobile }) => {
             },
           }}
         >
-          <Badge 
-            badgeContent={todayAnnouncementCount > 0 ? todayAnnouncementCount : undefined} 
+          <Badge
+            badgeContent={
+              todayAnnouncementCount > 0 ? todayAnnouncementCount : undefined
+            }
             color='primary'
             sx={{
               '& .MuiBadge-badge': {
@@ -168,7 +175,13 @@ const Header: React.FC<HeaderProps> = ({ logout, onMenuClick, isMobile }) => {
               },
             }}
           >
-            <CampaignIcon sx={{ fontSize: iconSize, color: '#616161', pointerEvents: 'none' }} />
+            <CampaignIcon
+              sx={{
+                fontSize: iconSize,
+                color: '#616161',
+                pointerEvents: 'none',
+              }}
+            />
           </Badge>
         </IconButton>
 
@@ -185,9 +198,9 @@ const Header: React.FC<HeaderProps> = ({ logout, onMenuClick, isMobile }) => {
           open={showViewAnnouncement}
           onClose={() => {
             setShowViewAnnouncement(false);
-            setSelectedAnnouncement(null);
+            setSelectedAnnouncementId(null);
           }}
-          announcement={selectedAnnouncement}
+          announcementId={selectedAnnouncementId}
         />
 
         {/* Notification */}
@@ -202,7 +215,10 @@ const Header: React.FC<HeaderProps> = ({ logout, onMenuClick, isMobile }) => {
             },
           }}
         >
-          <Badge badgeContent={unreadCount > 0 ? unreadCount : undefined} color='error'>
+          <Badge
+            badgeContent={unreadCount > 0 ? unreadCount : undefined}
+            color='error'
+          >
             <NotificationsIcon sx={{ fontSize: iconSize, color: '#616161' }} />
           </Badge>
         </IconButton>

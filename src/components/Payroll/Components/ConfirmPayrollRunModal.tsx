@@ -89,7 +89,7 @@ const ConfirmPayrollRunModal: React.FC<ConfirmPayrollRunModalProps> = ({
         >
           <Button
             onClick={onClose}
-            variant="outlined"
+            variant='outlined'
             fullWidth
             sx={{
               textTransform: 'none',
@@ -105,7 +105,7 @@ const ConfirmPayrollRunModal: React.FC<ConfirmPayrollRunModalProps> = ({
           </Button>
           <Button
             onClick={onConfirm}
-            variant="contained"
+            variant='contained'
             fullWidth
             sx={{
               textTransform: 'none',
@@ -122,4 +122,3 @@ const ConfirmPayrollRunModal: React.FC<ConfirmPayrollRunModalProps> = ({
 };
 
 export default ConfirmPayrollRunModal;
-

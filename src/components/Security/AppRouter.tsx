@@ -24,18 +24,10 @@ const ViewAssetPage = lazy(() => import('../Assets/Pages/ViewAssetPage'));
 const CreateAssetPage = lazy(() => import('../Assets/Pages/CreateAssetPage'));
 const EditAssetPage = lazy(() => import('../Assets/Pages/EditAssetPage'));
 const MastersPage = lazy(() => import('../Masters/MastersPage'));
-const OrgStructurePage = lazy(
-  () => import('../OrgStructure/OrgStructurePage')
-);
-const AttendancePage = lazy(
-  () => import('../Attendance/Pages/AttendancePage')
-);
-const RequestPage = lazy(
-  () => import('../Request/Pages/RequestPage')
-);
-const DeductionPage = lazy(
-  () => import('../Deductions/Pages/DeductionPage')
-);
+const OrgStructurePage = lazy(() => import('../OrgStructure/OrgStructurePage'));
+const AttendancePage = lazy(() => import('../Attendance/Pages/AttendancePage'));
+const RequestPage = lazy(() => import('../Request/Pages/RequestPage'));
+const DeductionPage = lazy(() => import('../Deductions/Pages/DeductionPage'));
 const AnnouncementPage = lazy(
   () => import('../Announcements/Pages/AnnouncementPage')
 );
@@ -48,7 +40,9 @@ const AddProjectPage = lazy(() => import('../Projects/Pages/AddProjectPage'));
 const ViewProjectPage = lazy(() => import('../Projects/Pages/ViewProjectPage'));
 const ReportsPage = lazy(() => import('../Reports/ReportsPage'));
 const LeaveReportPage = lazy(() => import('../Reports/pages/LeaveReportPage'));
-const PerformanceReportPage = lazy(() => import('../Reports/pages/PerformanceReportPage'));
+const PerformanceReportPage = lazy(
+  () => import('../Reports/pages/PerformanceReportPage')
+);
 
 const RouteLoadingSpinner = () => (
   <Box
@@ -157,7 +151,9 @@ const AppRouter = () => {
           element={
             <Suspense fallback={<RouteLoadingSpinner />}>
               <AppLayout title='Employees (Filtered)'>
-                {React.createElement(require('../Employee/Pages/FilteredEmployeesPage').default)}
+                {React.createElement(
+                  require('../Employee/Pages/FilteredEmployeesPage').default
+                )}
               </AppLayout>
             </Suspense>
           }
@@ -229,7 +225,7 @@ const AppRouter = () => {
             </Suspense>
           }
         />
-     
+
         <Route
           path='/masters'
           element={
@@ -390,7 +386,7 @@ const AppRouter = () => {
             </Suspense>
           }
         />
-    
+
         <Route path='*' element={<Navigate to='/dashboard' replace />} />
       </>
     ),

@@ -39,7 +39,7 @@ const AddDesignationModal: React.FC<AddDesignationModalProps> = ({
 
   const handleSave = () => {
     const newErrors: typeof errors = {};
-    
+
     if (!formData.name.trim()) {
       newErrors.name = 'Designation name is required';
     }
@@ -69,7 +69,7 @@ const AddDesignationModal: React.FC<AddDesignationModalProps> = ({
     <Dialog
       open={open}
       onClose={handleClose}
-      maxWidth="sm"
+      maxWidth='sm'
       fullWidth
       PaperProps={{
         sx: {
@@ -97,10 +97,10 @@ const AddDesignationModal: React.FC<AddDesignationModalProps> = ({
         Add Designation
         <IconButton
           onClick={handleClose}
-          size="small"
+          size='small'
           sx={{ color: '#FFFFFF' }}
         >
-          <CloseRoundedIcon fontSize="small" />
+          <CloseRoundedIcon fontSize='small' />
         </IconButton>
       </DialogTitle>
 
@@ -112,12 +112,12 @@ const AddDesignationModal: React.FC<AddDesignationModalProps> = ({
           backgroundColor: '#FFFFFF',
         }}
       >
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5, mt: 2}}>
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5, mt: 2 }}>
           <TextField
             fullWidth
-            size="small"
-            label="Designation name"
-            placeholder="Enter your designation"
+            size='small'
+            label='Designation name'
+            placeholder='Enter your designation'
             value={formData.name}
             onChange={e => handleChange('name', e.target.value)}
             error={!!errors.name}
@@ -135,9 +135,9 @@ const AddDesignationModal: React.FC<AddDesignationModalProps> = ({
 
           <TextField
             fullWidth
-            size="small"
-            label="Description (Optional)"
-            placeholder="Enter description"
+            size='small'
+            label='Description (Optional)'
+            placeholder='Enter description'
             value={formData.description}
             onChange={e => handleChange('description', e.target.value)}
             multiline
@@ -161,7 +161,7 @@ const AddDesignationModal: React.FC<AddDesignationModalProps> = ({
             }}
           >
             <Button
-              variant="outlined"
+              variant='outlined'
               onClick={handleClose}
               sx={{
                 textTransform: 'none',
@@ -181,7 +181,7 @@ const AddDesignationModal: React.FC<AddDesignationModalProps> = ({
               Cancel
             </Button>
             <Button
-              variant="contained"
+              variant='contained'
               onClick={handleSave}
               sx={{
                 textTransform: 'none',
@@ -206,4 +206,3 @@ const AddDesignationModal: React.FC<AddDesignationModalProps> = ({
 };
 
 export default AddDesignationModal;
-

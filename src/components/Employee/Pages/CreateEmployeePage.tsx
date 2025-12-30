@@ -55,7 +55,9 @@ const CreateEmployeePage = () => {
   const updatePersonal = useEmployeeCreateStore(state => state.updatePersonal);
   const updateWork = useEmployeeCreateStore(state => state.updateWork);
   const updateSalary = useEmployeeCreateStore(state => state.updateSalary);
-  const updateDocuments = useEmployeeCreateStore(state => state.updateDocuments);
+  const updateDocuments = useEmployeeCreateStore(
+    state => state.updateDocuments
+  );
   const updatePassword = useEmployeeCreateStore(state => state.updatePassword);
   const updateEmployeeSectionAction = useEmployeeCreateStore(state => state.updateEmployeeSectionAction);
 
@@ -489,8 +491,9 @@ const CreateEmployeePage = () => {
   const handlePersonalChange = useCallback((values: typeof initialPersonalInfo) => {
     // Use functional update to prevent unnecessary re-renders
     setFormData(prev => {
-      // Deep comparison - normalize values for comparison (handle undefined vs empty string)
-      const normalize = (val: string | undefined): string => (val ?? '').trim();
+      // Normalize only for empty/undefined comparison, not for actual value comparison
+      // This preserves spaces in the actual values
+      const normalizeEmpty = (val: string | undefined): string => val ?? '';
       const prevPersonal = prev.personal;
       // Ensure fullName is set
       const personalWithFullName = {
@@ -499,6 +502,7 @@ const CreateEmployeePage = () => {
       };
       
       // Compare all fields - if nothing changed, return previous state
+      // Use raw value comparison to preserve spaces
       const fieldsToCompare: (keyof typeof initialPersonalInfo)[] = [
         'employeeId', 'name', 'email', 'gender', 'dob', 'nationality',
         'bloodGroup', 'maritalStatus', 'religion', 'mobile', 'emergency',
@@ -506,8 +510,9 @@ const CreateEmployeePage = () => {
         'branchName', 'accountNo', 'ifsc', 'profilePic'
       ];
       
+      // Compare raw values (not trimmed) to preserve spaces
       const hasChanged = fieldsToCompare.some(
-        key => normalize(prevPersonal[key]) !== normalize(values[key])
+        key => normalizeEmpty(prevPersonal[key]) !== normalizeEmpty(values[key])
       );
       
       // If nothing changed, return previous state to prevent re-render
@@ -761,7 +766,11 @@ const CreateEmployeePage = () => {
                       Swal.fire({ icon: 'success', title: 'Updated', text: 'Personal info updated', timer: 1200, showConfirmButton: false });
                       navigate(`/employees/create/personal?mode=view&id=${employeeId}`, { replace: true });
                     } else {
-                      Swal.fire({ icon: 'error', title: 'Update failed', text: res.message || 'Try again' });
+                      Swal.fire({
+                        icon: 'error',
+                        title: 'Update failed',
+                        text: res.message || 'Try again',
+                      });
                     }
                   } catch (error) {
                     Swal.fire({ icon: 'error', title: 'Error', text: 'An unexpected error occurred' });
@@ -833,7 +842,11 @@ const CreateEmployeePage = () => {
                       Swal.fire({ icon: 'success', title: 'Updated', text: 'Work info updated', timer: 1200, showConfirmButton: false });
                       navigate(`/employees/create/work?mode=view&id=${employeeId}`, { replace: true });
                     } else {
-                      Swal.fire({ icon: 'error', title: 'Update failed', text: res.message || 'Try again' });
+                      Swal.fire({
+                        icon: 'error',
+                        title: 'Update failed',
+                        text: res.message || 'Try again',
+                      });
                     }
                   } catch (error) {
                     Swal.fire({ icon: 'error', title: 'Error', text: 'An unexpected error occurred' });
@@ -915,7 +928,11 @@ const CreateEmployeePage = () => {
                       Swal.fire({ icon: 'success', title: 'Updated', text: 'Salary details updated', timer: 1200, showConfirmButton: false });
                       navigate(`/employees/create/salary?mode=view&id=${employeeId}`, { replace: true });
                     } else {
-                      Swal.fire({ icon: 'error', title: 'Update failed', text: res.message || 'Try again' });
+                      Swal.fire({
+                        icon: 'error',
+                        title: 'Update failed',
+                        text: res.message || 'Try again',
+                      });
                     }
                   } catch (error) {
                     Swal.fire({ icon: 'error', title: 'Error', text: 'An unexpected error occurred' });
@@ -978,7 +995,11 @@ const CreateEmployeePage = () => {
                       Swal.fire({ icon: 'success', title: 'Updated', text: 'Documents updated', timer: 1200, showConfirmButton: false });
                       navigate(`/employees/create/documents?mode=view&id=${employeeId}`, { replace: true });
                     } else {
-                      Swal.fire({ icon: 'error', title: 'Update failed', text: res.message || 'Try again' });
+                      Swal.fire({
+                        icon: 'error',
+                        title: 'Update failed',
+                        text: res.message || 'Try again',
+                      });
                     }
                   } catch (error) {
                     Swal.fire({ icon: 'error', title: 'Error', text: 'An unexpected error occurred' });
@@ -1140,7 +1161,7 @@ const CreateEmployeePage = () => {
                       return;
                     }
                     
-                    const { success, message, employeeId: createdId } = await createEmployeeAction();
+                    const { success, message, employeeId } = await createEmployeeAction();
                     
                     // Triple-check request ID before processing result
                     if (currentCreateRequestIdRef.current !== requestId) {
@@ -1157,11 +1178,11 @@ const CreateEmployeePage = () => {
                       });
                         
                       // Cache workLocation for view fallback if backend omits it
-                      if (createdId && formData.work.workLocation) {
+                      if (employeeId && formData.work.workLocation) {
                         try {
                           const raw = localStorage.getItem(EMPLOYEE_STORAGE_KEYS.WORK_LOCATION_CACHE);
                           const cache = raw ? JSON.parse(raw) : {};
-                          cache[createdId] = formData.work.workLocation;
+                          cache[employeeId] = formData.work.workLocation;
                           localStorage.setItem(EMPLOYEE_STORAGE_KEYS.WORK_LOCATION_CACHE, JSON.stringify(cache));
                         } catch {
                           // Ignore cache errors
@@ -1172,7 +1193,9 @@ const CreateEmployeePage = () => {
                       Swal.fire({
                         icon: 'error',
                         title: 'Creation Failed',
-                        text: message || 'Something went wrong while creating the employee.',
+                        text:
+                          message ||
+                          'Something went wrong while creating the employee.',
                         confirmButtonColor: '#E53935',
                       });
                     }

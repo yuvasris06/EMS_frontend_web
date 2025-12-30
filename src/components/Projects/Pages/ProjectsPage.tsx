@@ -44,26 +44,32 @@ const ProjectsPage: React.FC = React.memo(() => {
 
     // Search filter
     if (searchQuery.trim()) {
-      filtered = filtered.filter((project) =>
+      filtered = filtered.filter(project =>
         project.name.toLowerCase().includes(searchQuery.toLowerCase())
       );
     }
 
     // Priority filter
     if (priorityFilter !== 'All') {
-      filtered = filtered.filter((project) => project.priority === priorityFilter);
+      filtered = filtered.filter(
+        project => project.priority === priorityFilter
+      );
     }
 
     // Status filter
     if (statusFilter !== 'All') {
-      filtered = filtered.filter((project) => project.status === statusFilter);
+      filtered = filtered.filter(project => project.status === statusFilter);
     }
 
     return filtered;
   }, [searchQuery, priorityFilter, statusFilter]);
 
   const paginatedProjects = useMemo(
-    () => filteredProjects.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage),
+    () =>
+      filteredProjects.slice(
+        page * rowsPerPage,
+        page * rowsPerPage + rowsPerPage
+      ),
     [filteredProjects, page]
   );
 
@@ -111,182 +117,201 @@ const ProjectsPage: React.FC = React.memo(() => {
     }
   }, []);
 
-  const columns: Column<Project>[] = useMemo(() => [
-    {
-      header: 'S.No',
-      accessor: 'id',
-      minWidth: 80,
-      render: (_val, _row, index) =>
-        String(page * rowsPerPage + index + 1).padStart(2, '0'),
-    },
-    {
-      header: 'Project ID',
-      accessor: 'id',
-      minWidth: 100,
-    },
-    {
-      header: 'Project name',
-      accessor: 'name',
-      minWidth: 180,
-      render: (value, row) => (
-        <Typography
-          sx={{
-            fontSize: 13,
-            fontWeight: 500,
-            color: '#1A165B',
-            cursor: 'pointer',
-            '&:hover': { textDecoration: 'underline' },
-          }}
-          onClick={() => navigate(`/projects/view/${row.id}`)}
-        >
-          {value}
-        </Typography>
-      ),
-    },
-    {
-      header: 'Team head',
-      accessor: 'teamHead',
-      minWidth: 150,
-      render: (value) => (
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-          <Avatar
+  const columns: Column<Project>[] = useMemo(
+    () => [
+      {
+        header: 'S.No',
+        accessor: 'id',
+        minWidth: 80,
+        render: (_val, _row, index) =>
+          String(page * rowsPerPage + index + 1).padStart(2, '0'),
+      },
+      {
+        header: 'Project ID',
+        accessor: 'id',
+        minWidth: 100,
+      },
+      {
+        header: 'Project name',
+        accessor: 'name',
+        minWidth: 180,
+        render: (value, row) => (
+          <Typography
             sx={{
-              width: 28,
-              height: 28,
               fontSize: 13,
-              bgcolor: '#E5E7EB',
-              color: '#111827',
+              fontWeight: 500,
+              color: '#1A165B',
+              cursor: 'pointer',
+              '&:hover': { textDecoration: 'underline' },
             }}
+            onClick={() => navigate(`/projects/view/${row.id}`)}
           >
-            {value.charAt(0)}
-          </Avatar>
-          <Typography sx={{ fontSize: 13, fontWeight: 500, color: '#111827' }}>
             {value}
           </Typography>
-        </Box>
-      ),
-    },
-    {
-      header: 'Teams',
-      accessor: 'team',
-      minWidth: 120,
-      align: 'center',
-      render: (value) => (
-        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 0.5 }}>
-          {value.map((emoji: string, idx: number) => (
-            <Typography key={idx} sx={{ fontSize: 20 }}>
-              {emoji}
+        ),
+      },
+      {
+        header: 'Team head',
+        accessor: 'teamHead',
+        minWidth: 150,
+        render: value => (
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+            <Avatar
+              sx={{
+                width: 28,
+                height: 28,
+                fontSize: 13,
+                bgcolor: '#E5E7EB',
+                color: '#111827',
+              }}
+            >
+              {value.charAt(0)}
+            </Avatar>
+            <Typography
+              sx={{ fontSize: 13, fontWeight: 500, color: '#111827' }}
+            >
+              {value}
             </Typography>
-          ))}
-        </Box>
-      ),
-    },
-    {
-      header: 'Deadline',
-      accessor: 'deadline',
-      minWidth: 130,
-    },
-    {
-      header: 'Priority',
-      accessor: 'priority',
-      minWidth: 120,
-      align: 'center',
-      render: (value) => {
-        const colors = getPriorityColor(value);
-        return (
+          </Box>
+        ),
+      },
+      {
+        header: 'Teams',
+        accessor: 'team',
+        minWidth: 120,
+        align: 'center',
+        render: value => (
           <Box
             sx={{
-              px: 1.5,
-              py: 0.5,
-              borderRadius: 3,
-              fontSize: 12,
-              fontWeight: 500,
-              display: 'inline-block',
-              backgroundColor: colors.bg,
-              color: colors.color,
-              border: `1px solid ${colors.border}`,
-              textAlign: 'center',
-              minWidth: 70,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 0.5,
             }}
           >
-            {value}
+            {value.map((emoji: string, idx: number) => (
+              <Typography key={idx} sx={{ fontSize: 20 }}>
+                {emoji}
+              </Typography>
+            ))}
           </Box>
-        );
+        ),
       },
-    },
-    {
-      header: 'Status',
-      accessor: 'status',
-      minWidth: 130,
-      align: 'center',
-      render: (value) => {
-        const colors = getStatusColor(value);
-        return (
+      {
+        header: 'Deadline',
+        accessor: 'deadline',
+        minWidth: 130,
+      },
+      {
+        header: 'Priority',
+        accessor: 'priority',
+        minWidth: 120,
+        align: 'center',
+        render: value => {
+          const colors = getPriorityColor(value);
+          return (
+            <Box
+              sx={{
+                px: 1.5,
+                py: 0.5,
+                borderRadius: 3,
+                fontSize: 12,
+                fontWeight: 500,
+                display: 'inline-block',
+                backgroundColor: colors.bg,
+                color: colors.color,
+                border: `1px solid ${colors.border}`,
+                textAlign: 'center',
+                minWidth: 70,
+              }}
+            >
+              {value}
+            </Box>
+          );
+        },
+      },
+      {
+        header: 'Status',
+        accessor: 'status',
+        minWidth: 130,
+        align: 'center',
+        render: value => {
+          const colors = getStatusColor(value);
+          return (
+            <Box
+              sx={{
+                px: 1.5,
+                py: 0.5,
+                borderRadius: 1,
+                fontSize: 12,
+                fontWeight: 500,
+                display: 'inline-block',
+                backgroundColor: colors.bg,
+                color: colors.color,
+                textAlign: 'center',
+                minWidth: 100,
+              }}
+            >
+              {value}
+            </Box>
+          );
+        },
+      },
+      {
+        header: 'Completion %',
+        accessor: 'completion',
+        minWidth: 130,
+        align: 'center',
+        render: value => (
+          <Typography sx={{ fontSize: 13, fontWeight: 500, color: '#111827' }}>
+            {value}%
+          </Typography>
+        ),
+      },
+      {
+        header: 'Actions',
+        accessor: 'id',
+        minWidth: 120,
+        align: 'center',
+        render: (_val, row) => (
           <Box
             sx={{
-              px: 1.5,
-              py: 0.5,
-              borderRadius: 1,
-              fontSize: 12,
-              fontWeight: 500,
-              display: 'inline-block',
-              backgroundColor: colors.bg,
-              color: colors.color,
-              textAlign: 'center',
-              minWidth: 100,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 1,
             }}
           >
-            {value}
+            <IconButton
+              size='small'
+              sx={{
+                color: '#16A34A',
+                '&:hover': { backgroundColor: '#D1FAE5' },
+              }}
+              onClick={() => {
+                navigate(`/projects/view/${row.id}`);
+              }}
+            >
+              <EditIcon sx={{ fontSize: 18 }} />
+            </IconButton>
+            <IconButton
+              size='small'
+              sx={{
+                color: '#DC2626',
+                '&:hover': { backgroundColor: '#FEE2E2' },
+              }}
+              onClick={() => {
+                // TODO: Implement delete action
+              }}
+            >
+              <DeleteIcon sx={{ fontSize: 18 }} />
+            </IconButton>
           </Box>
-        );
+        ),
       },
-    },
-    {
-      header: 'Completion %',
-      accessor: 'completion',
-      minWidth: 130,
-      align: 'center',
-      render: (value) => (
-        <Typography sx={{ fontSize: 13, fontWeight: 500, color: '#111827' }}>
-          {value}%
-        </Typography>
-      ),
-    },
-    {
-      header: 'Actions',
-      accessor: 'id',
-      minWidth: 120,
-      align: 'center',
-      render: (_val, row) => (
-        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1 }}>
-          <IconButton
-            size="small"
-            sx={{
-              color: '#16A34A',
-              '&:hover': { backgroundColor: '#D1FAE5' },
-            }}
-            onClick={() => {
-              navigate(`/projects/view/${row.id}`);
-            }}
-          >
-            <EditIcon sx={{ fontSize: 18 }} />
-          </IconButton>
-          <IconButton
-            size="small"
-            sx={{
-              color: '#DC2626',
-              '&:hover': { backgroundColor: '#FEE2E2' },
-            }}
-            onClick={() => {
-              // TODO: Implement delete action
-            }}
-          >
-            <DeleteIcon sx={{ fontSize: 18 }} />
-          </IconButton>
-        </Box>
-      ),
-    },
-  ], [page, rowsPerPage, navigate, getPriorityColor, getStatusColor]);
+    ],
+    [page, rowsPerPage, navigate, getPriorityColor, getStatusColor]
+  );
 
   return (
     <Box
@@ -332,7 +357,7 @@ const ProjectsPage: React.FC = React.memo(() => {
         >
           {/* Breadcrumbs */}
           <Box sx={{ mb: 2 }}>
-            <Breadcrumbs separator="›" aria-label="breadcrumb">
+            <Breadcrumbs separator='›' aria-label='breadcrumb'>
               <Typography
                 sx={{
                   display: 'flex',
@@ -342,9 +367,9 @@ const ProjectsPage: React.FC = React.memo(() => {
                 }}
                 onClick={() => navigate('/dashboard')}
               >
-                <HomeIcon fontSize="small" />
+                <HomeIcon fontSize='small' />
               </Typography>
-              <Typography color="text.primary" sx={{ fontSize: 14 }}>
+              <Typography color='text.primary' sx={{ fontSize: 14 }}>
                 Projects
               </Typography>
             </Breadcrumbs>
@@ -371,35 +396,45 @@ const ProjectsPage: React.FC = React.memo(() => {
               >
                 Projects
               </Typography>
-              
+
               {/* View Toggle Buttons */}
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                <Tooltip title="Kanban view" arrow>
+                <Tooltip title='Kanban view' arrow>
                   <IconButton
-                    size="small"
+                    size='small'
                     onClick={() => setViewMode('grid')}
                     sx={{
                       color: viewMode === 'grid' ? '#1A165B' : '#6B7280',
-                      backgroundColor: viewMode === 'grid' ? '#E6E3F5' : 'transparent',
-                      border: viewMode === 'grid' ? '1px solid #E6E3F5' : '1px solid #D1D5DB',
+                      backgroundColor:
+                        viewMode === 'grid' ? '#E6E3F5' : 'transparent',
+                      border:
+                        viewMode === 'grid'
+                          ? '1px solid #E6E3F5'
+                          : '1px solid #D1D5DB',
                       '&:hover': {
-                        backgroundColor: viewMode === 'grid' ? '#E6E3F5' : '#F3F4F6',
+                        backgroundColor:
+                          viewMode === 'grid' ? '#E6E3F5' : '#F3F4F6',
                       },
                     }}
                   >
                     <GridViewIcon sx={{ fontSize: 18 }} />
                   </IconButton>
                 </Tooltip>
-                <Tooltip title="List view" arrow>
+                <Tooltip title='List view' arrow>
                   <IconButton
-                    size="small"
+                    size='small'
                     onClick={() => setViewMode('list')}
                     sx={{
                       color: viewMode === 'list' ? '#1A165B' : '#6B7280',
-                      backgroundColor: viewMode === 'list' ? '#E6E3F5' : 'transparent',
-                      border: viewMode === 'list' ? '1px solid #E6E3F5' : '1px solid #D1D5DB',
+                      backgroundColor:
+                        viewMode === 'list' ? '#E6E3F5' : 'transparent',
+                      border:
+                        viewMode === 'list'
+                          ? '1px solid #E6E3F5'
+                          : '1px solid #D1D5DB',
                       '&:hover': {
-                        backgroundColor: viewMode === 'list' ? '#E6E3F5' : '#F3F4F6',
+                        backgroundColor:
+                          viewMode === 'list' ? '#E6E3F5' : '#F3F4F6',
                       },
                     }}
                   >
@@ -410,18 +445,25 @@ const ProjectsPage: React.FC = React.memo(() => {
             </Box>
 
             {/* Right side - Search, Filter, Export, Add */}
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 1.5,
+                flexWrap: 'wrap',
+              }}
+            >
               <TextField
-                placeholder="Search by Project name"
-                size="small"
+                placeholder='Search by Project name'
+                size='small'
                 value={searchQuery}
-                onChange={(e) => {
+                onChange={e => {
                   setSearchQuery(e.target.value);
                   setPage(0);
                 }}
                 InputProps={{
                   startAdornment: (
-                    <InputAdornment position="start">
+                    <InputAdornment position='start'>
                       <SearchIcon sx={{ fontSize: 18, color: '#9CA3AF' }} />
                     </InputAdornment>
                   ),
@@ -468,7 +510,7 @@ const ProjectsPage: React.FC = React.memo(() => {
                 />
               </Box>
               <Button
-                variant="contained"
+                variant='contained'
                 startIcon={<AddIcon sx={{ fontSize: 18 }} />}
                 onClick={handleAddProject}
                 sx={{
@@ -488,7 +530,7 @@ const ProjectsPage: React.FC = React.memo(() => {
 
         {/* Filter Drawer */}
         <Drawer
-          anchor="right"
+          anchor='right'
           open={showFilter}
           onClose={() => setShowFilter(false)}
           PaperProps={{
@@ -586,35 +628,49 @@ const ProjectsPage: React.FC = React.memo(() => {
           )}
 
           {/* Task Summary - Only show in Kanban view when no filters */}
-          {viewMode === 'grid' && priorityFilter === 'All' && statusFilter === 'All' && (
-            <Box
-              sx={{
-                px: 3,
-                py: 2,
-                borderBottom: '1px solid #E5E7EB',
-                backgroundColor: '#F9FAFB',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 2,
-              }}
-            >
-              <Typography sx={{ fontSize: 13, fontWeight: 500, color: '#111827' }}>
-                Total Task : {filteredProjects.length}
-              </Typography>
-              <Typography sx={{ fontSize: 13, color: '#6B7280' }}>
-                pending : {filteredProjects.filter((p) => p.status !== 'Completed').length}
-              </Typography>
-              <Typography sx={{ fontSize: 13, color: '#6B7280' }}>
-                Completed : {filteredProjects.filter((p) => p.status === 'Completed').length}
-              </Typography>
-            </Box>
-          )}
+          {viewMode === 'grid' &&
+            priorityFilter === 'All' &&
+            statusFilter === 'All' && (
+              <Box
+                sx={{
+                  px: 3,
+                  py: 2,
+                  borderBottom: '1px solid #E5E7EB',
+                  backgroundColor: '#F9FAFB',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 2,
+                }}
+              >
+                <Typography
+                  sx={{ fontSize: 13, fontWeight: 500, color: '#111827' }}
+                >
+                  Total Task : {filteredProjects.length}
+                </Typography>
+                <Typography sx={{ fontSize: 13, color: '#6B7280' }}>
+                  pending :{' '}
+                  {
+                    filteredProjects.filter(p => p.status !== 'Completed')
+                      .length
+                  }
+                </Typography>
+                <Typography sx={{ fontSize: 13, color: '#6B7280' }}>
+                  Completed :{' '}
+                  {
+                    filteredProjects.filter(p => p.status === 'Completed')
+                      .length
+                  }
+                </Typography>
+              </Box>
+            )}
 
           {viewMode === 'grid' ? (
             <Box sx={{ flex: 1, overflow: 'auto' }}>
               <KanbanView
                 projects={filteredProjects}
-                onProjectClick={(projectId) => navigate(`/projects/view/${projectId}`)}
+                onProjectClick={projectId =>
+                  navigate(`/projects/view/${projectId}`)
+                }
               />
             </Box>
           ) : (
@@ -639,13 +695,15 @@ const ProjectsPage: React.FC = React.memo(() => {
                 />
               </Box>
               <TablePagination
-                component="div"
+                component='div'
                 count={filteredProjects.length}
                 page={page}
                 onPageChange={handleChangePage}
                 rowsPerPage={rowsPerPage}
                 rowsPerPageOptions={[rowsPerPage]}
-                labelDisplayedRows={({ from, to, count }) => `${from}-${to} of ${count}`}
+                labelDisplayedRows={({ from, to, count }) =>
+                  `${from}-${to} of ${count}`
+                }
                 sx={{
                   borderTop: '1px solid #E5E7EB',
                   '& .MuiTablePagination-toolbar': {
@@ -692,4 +750,3 @@ const ProjectsPage: React.FC = React.memo(() => {
 ProjectsPage.displayName = 'ProjectsPage';
 
 export default ProjectsPage;
-

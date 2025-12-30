@@ -39,7 +39,9 @@ const Sidebar: React.FC<SidebarProps> = ({
 
   const location = useLocation();
   const navigate = useNavigate();
-  const [anchorEl, setAnchorEl] = useState<{ [key: string]: HTMLElement | null }>({});
+  const [anchorEl, setAnchorEl] = useState<{
+    [key: string]: HTMLElement | null;
+  }>({});
   const menuItemRefs = useRef<{ [key: string]: HTMLElement | null }>({});
 
   // Fetch workspace logo on mount
@@ -65,7 +67,10 @@ const Sidebar: React.FC<SidebarProps> = ({
     if (isMobile) setMobileOpen(false);
   };
 
-  const handleSubmenuToggle = (itemText: string, event: React.MouseEvent<HTMLElement>) => {
+  const handleSubmenuToggle = (
+    itemText: string,
+    event: React.MouseEvent<HTMLElement>
+  ) => {
     const currentAnchor = anchorEl[itemText];
     setAnchorEl(prev => ({
       ...prev,
@@ -124,75 +129,82 @@ const Sidebar: React.FC<SidebarProps> = ({
         {menuItems.map(item => {
           const active = location.pathname.startsWith(item.path);
           const hasSubItems = item.subItems && item.subItems.length > 0;
-          const isSubmenuActive = hasSubItems && item.subItems?.some(
-            subItem => location.pathname === subItem.path
-          );
+          const isSubmenuActive =
+            hasSubItems &&
+            item.subItems?.some(subItem => location.pathname === subItem.path);
           const isSubmenuOpen = Boolean(anchorEl[item.text]);
 
           return (
             <React.Fragment key={item.text}>
-            <ListItemButton
-                ref={(el) => {
+              <ListItemButton
+                ref={el => {
                   if (el) menuItemRefs.current[item.text] = el;
                 }}
-                onClick={(e) => {
+                onClick={e => {
                   if (hasSubItems && !collapsed) {
                     handleSubmenuToggle(item.text, e);
                   } else {
                     handleNavigation(item.path);
                   }
                 }}
-              sx={{
-                my: 0.5,
-                borderRadius: 1,
-                minHeight: 45,
-                width: collapsed ? 85 : 'auto',
-                flexDirection: collapsed ? 'column' : 'row',
-                justifyContent: 'center',
-                alignItems: 'center',
-                px: collapsed ? 0 : 2,
-                  backgroundColor: (active || isSubmenuActive) ? '#1A165B' : 'transparent',
-                transition: 'all 0.3s ease',
-                  position: 'relative',
-                '&:hover': {
-                    backgroundColor: (active || isSubmenuActive) ? '#1A165B' : '#c5c5ff',
-                },
-                '&:focus-visible': {
-                  outline: '2px solid #2563eb',
-                  outlineOffset: 2,
-                },
-              }}
-            >
-              <ListItemIcon
                 sx={{
-                  minWidth: collapsed ? 'auto' : 36,
+                  my: 0.5,
+                  borderRadius: 1,
+                  minHeight: 45,
+                  width: collapsed ? 85 : 'auto',
+                  flexDirection: collapsed ? 'column' : 'row',
                   justifyContent: 'center',
-                  mb: collapsed ? 0.5 : 0,
-                    color: (active || isSubmenuActive) ? '#fff' : '#000',
+                  alignItems: 'center',
+                  px: collapsed ? 0 : 2,
+                  backgroundColor:
+                    active || isSubmenuActive ? '#1A165B' : 'transparent',
+                  transition: 'all 0.3s ease',
+                  position: 'relative',
+                  '&:hover': {
+                    backgroundColor:
+                      active || isSubmenuActive ? '#1A165B' : '#c5c5ff',
+                  },
+                  '&:focus-visible': {
+                    outline: '2px solid #2563eb',
+                    outlineOffset: 2,
+                  },
                 }}
               >
-                {item.icon}
-              </ListItemIcon>
+                <ListItemIcon
+                  sx={{
+                    minWidth: collapsed ? 'auto' : 36,
+                    justifyContent: 'center',
+                    mb: collapsed ? 0.5 : 0,
+                    color: active || isSubmenuActive ? '#fff' : '#000',
+                  }}
+                >
+                  {item.icon}
+                </ListItemIcon>
 
-              <ListItemText
-                primary={item.text}
-                primaryTypographyProps={{
-                  fontSize: collapsed ? '0.7rem' : '1rem',
-                    fontWeight: (active || isSubmenuActive) ? 600 : 500,
-                  textAlign: collapsed ? 'center' : 'left',
-                    color: (active || isSubmenuActive) ? '#fff' : '#000',
-                  lineHeight: 1.2,
-                }}
-                sx={{
-                  overflow: 'hidden',
-                  display: '-webkit-box',
-                  WebkitLineClamp: collapsed ? 2 : 1,
-                  WebkitBoxOrient: 'vertical',
-                  textAlign: 'center',
-                }}
-              />
+                <ListItemText
+                  primary={item.text}
+                  primaryTypographyProps={{
+                    fontSize: collapsed ? '0.7rem' : '1rem',
+                    fontWeight: active || isSubmenuActive ? 600 : 500,
+                    textAlign: collapsed ? 'center' : 'left',
+                    color: active || isSubmenuActive ? '#fff' : '#000',
+                    lineHeight: 1.2,
+                  }}
+                  sx={{
+                    overflow: 'hidden',
+                    display: '-webkit-box',
+                    WebkitLineClamp: collapsed ? 2 : 1,
+                    WebkitBoxOrient: 'vertical',
+                    textAlign: 'center',
+                  }}
+                />
                 {hasSubItems && !collapsed && (
-                  <Box sx={{ ml: 'auto', color: (active || isSubmenuActive) ? '#fff' : '#000' }}>
+                  <Box
+                    sx={{
+                      ml: 'auto',
+                      color: active || isSubmenuActive ? '#fff' : '#000',
+                    }}
+                  >
                     <ExpandMore />
                   </Box>
                 )}
@@ -240,8 +252,9 @@ const Sidebar: React.FC<SidebarProps> = ({
                         Reports
                       </Typography>
                     </Box>
-                    {item.subItems?.map((subItem) => {
-                      const isSubItemActive = location.pathname === subItem.path;
+                    {item.subItems?.map(subItem => {
+                      const isSubItemActive =
+                        location.pathname === subItem.path;
                       return (
                         <ListItemButton
                           key={subItem.text}
@@ -253,9 +266,13 @@ const Sidebar: React.FC<SidebarProps> = ({
                             px: 2,
                             py: 1.2,
                             minHeight: 40,
-                            backgroundColor: isSubItemActive ? 'rgba(255,255,255,0.15)' : 'transparent',
+                            backgroundColor: isSubItemActive
+                              ? 'rgba(255,255,255,0.15)'
+                              : 'transparent',
                             '&:hover': {
-                              backgroundColor: isSubItemActive ? 'rgba(255,255,255,0.15)' : 'rgba(255,255,255,0.08)',
+                              backgroundColor: isSubItemActive
+                                ? 'rgba(255,255,255,0.15)'
+                                : 'rgba(255,255,255,0.08)',
                             },
                           }}
                         >
@@ -268,7 +285,7 @@ const Sidebar: React.FC<SidebarProps> = ({
                           >
                             {subItem.text}
                           </Typography>
-            </ListItemButton>
+                        </ListItemButton>
                       );
                     })}
                   </Box>

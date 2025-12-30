@@ -1,4 +1,4 @@
-import { Box, Paper } from '@mui/material';
+import { Box, Paper, Snackbar, Alert } from '@mui/material';
 import React, { useMemo, useState, useEffect, useCallback } from 'react';
 
 import { Announcement } from '../../../types/announcement';
@@ -7,17 +7,30 @@ import AnnouncementHeader from '../Components/AnnouncementHeader';
 import AnnouncementList from '../Components/AnnouncementList';
 import AddAnnouncementModal from '../Components/AddAnnouncementModal';
 import ViewAnnouncementModal from '../Components/ViewAnnouncementModal';
+import EditAnnouncementModal from '../Components/EditAnnouncementModal';
 
 const AnnouncementPage: React.FC = React.memo(() => {
   const [search, setSearch] = useState('');
   const [showAddModal, setShowAddModal] = useState(false);
   const [showViewModal, setShowViewModal] = useState(false);
-  const [selectedAnnouncement, setSelectedAnnouncement] = useState<Announcement | null>(null);
-  const { announcements, fetchAnnouncements, addAnnouncement, deleteAnnouncement } = useAnnouncementStore();
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [selectedAnnouncementId, setSelectedAnnouncementId] = useState<
+    string | null
+  >(null);
+  const [selectedAnnouncementForEdit, setSelectedAnnouncementForEdit] =
+    useState<Announcement | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const {
+    announcements,
+    fetchAnnouncements,
+    addAnnouncement,
+    updateAnnouncement,
+  } = useAnnouncementStore();
 
   useEffect(() => {
     fetchAnnouncements();
-  }, [fetchAnnouncements]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // Only run once on mount
 
   const filteredAnnouncements = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -32,47 +45,139 @@ const AnnouncementPage: React.FC = React.memo(() => {
   }, []);
 
   const handleViewAnnouncement = useCallback((announcement: Announcement) => {
-    setSelectedAnnouncement(announcement);
+    setSelectedAnnouncementId(announcement.id);
     setShowViewModal(true);
   }, []);
 
-  const handleDeleteAnnouncement = useCallback(async (announcement: Announcement) => {
-    await deleteAnnouncement(announcement.id);
-    await fetchAnnouncements();
-  }, [deleteAnnouncement, fetchAnnouncements]);
+  const handleEditAnnouncement = useCallback((announcement: Announcement) => {
+    setSelectedAnnouncementForEdit(announcement);
+    setShowEditModal(true);
+  }, []);
 
-  const handleSaveAnnouncement = useCallback(async (data: {
-    title: string;
-    description: string;
-    scheduledDate: string;
-    announcementType: string;
-    employeeId?: string;
-    files?: File[];
-  }) => {
-    // Determine assigned value based on type
-    let assignedValue = 'All Departments';
-    if (data.announcementType === 'employee' && data.employeeId) {
-      // In real app, fetch employee name from ID
-      assignedValue = 'Selected Employee';
-    } else if (data.announcementType === 'department') {
-      assignedValue = 'Selected Department';
-    }
+  const handleAnnouncementDeleted = useCallback(
+    async (announcementId: string) => {
+      // Refresh the list after deletion
+      await fetchAnnouncements();
+    },
+    [fetchAnnouncements]
+  );
 
-    // Create new announcement
-    await addAnnouncement({
-      announcementName: data.title,
-      description: data.description,
-      createdAt: new Date().toISOString(), // Current date/time - will show as "today"
-      assigned: {
-        type: data.announcementType === 'employee' ? 'user' : 
-              data.announcementType === 'department' ? 'department' : 'all',
-        value: assignedValue,
-      },
-    });
+  const handleSaveAnnouncement = useCallback(
+    async (data: {
+      title: string;
+      description: string;
+      scheduledDate: string;
+      announcementType: string;
+      employeeIds?: string[];
+      departmentIds?: string[];
+      attachments?: {
+        documentUrl: string;
+        fileName?: string;
+        fileSize?: number;
+        fileType?: string;
+        metaData?: object;
+      }[];
+    }): Promise<{ success: boolean; message?: string }> => {
+      // Prepare target IDs based on type
+      let targetIds: string[] = [];
+      if (
+        data.announcementType === 'employee' &&
+        data.employeeIds &&
+        data.employeeIds.length > 0
+      ) {
+        targetIds = data.employeeIds;
+      } else if (
+        data.announcementType === 'department' &&
+        data.departmentIds &&
+        data.departmentIds.length > 0
+      ) {
+        targetIds = data.departmentIds;
+      }
 
-    // Refresh the list
-    await fetchAnnouncements();
-  }, [addAnnouncement, fetchAnnouncements]);
+      // Create new announcement using the API
+      const result = await addAnnouncement({
+        title: data.title,
+        description: data.description,
+        scheduledDate: data.scheduledDate,
+        targetType: data.announcementType as 'all' | 'department' | 'employee',
+        targetIds: targetIds.length > 0 ? targetIds : undefined,
+        attachments: data.attachments,
+      });
+
+      // Show success message if creation was successful
+      if (result.success) {
+        setSuccessMessage(
+          result.message || 'Announcement created successfully!'
+        );
+        // Explicitly refresh the list to ensure new data is displayed
+        await fetchAnnouncements();
+      }
+
+      // Return result so modal can handle it
+      return result;
+    },
+    [addAnnouncement, fetchAnnouncements]
+  );
+
+  const handleUpdateAnnouncement = useCallback(
+    async (
+      id: string,
+      data: {
+        title: string;
+        description: string;
+        scheduledDate: string;
+        announcementType: string;
+        employeeIds?: string[];
+        departmentIds?: string[];
+        attachments?: {
+          documentUrl: string;
+          fileName?: string;
+          fileSize?: number;
+          fileType?: string;
+          metaData?: object;
+        }[];
+      }
+    ): Promise<{ success: boolean; message?: string }> => {
+      // Prepare target IDs based on type
+      let targetIds: string[] = [];
+      if (
+        data.announcementType === 'employee' &&
+        data.employeeIds &&
+        data.employeeIds.length > 0
+      ) {
+        targetIds = data.employeeIds;
+      } else if (
+        data.announcementType === 'department' &&
+        data.departmentIds &&
+        data.departmentIds.length > 0
+      ) {
+        targetIds = data.departmentIds;
+      }
+
+      // Update announcement using the API
+      const result = await updateAnnouncement(id, {
+        title: data.title,
+        description: data.description,
+        scheduledDate: data.scheduledDate,
+        targetType: data.announcementType as 'all' | 'department' | 'employee',
+        targetIds: targetIds.length > 0 ? targetIds : undefined,
+        attachments: data.attachments,
+      });
+
+      // Show success message if update was successful
+      if (result.success) {
+        setSuccessMessage(
+          result.message || 'Announcement updated successfully!'
+        );
+        // Explicitly refresh the list to ensure updated data is displayed
+        await fetchAnnouncements();
+      }
+
+      // Return result so modal can handle it
+      return result;
+    },
+    [updateAnnouncement, fetchAnnouncements]
+  );
 
   return (
     <Box
@@ -137,7 +242,8 @@ const AnnouncementPage: React.FC = React.memo(() => {
           <AnnouncementList
             announcements={filteredAnnouncements}
             onView={handleViewAnnouncement}
-            onDelete={handleDeleteAnnouncement}
+            onEdit={handleEditAnnouncement}
+            onAnnouncementDeleted={handleAnnouncementDeleted}
           />
         </Box>
       </Paper>
@@ -152,10 +258,48 @@ const AnnouncementPage: React.FC = React.memo(() => {
         open={showViewModal}
         onClose={() => {
           setShowViewModal(false);
-          setSelectedAnnouncement(null);
+          setSelectedAnnouncementId(null);
         }}
-        announcement={selectedAnnouncement}
+        announcementId={selectedAnnouncementId}
       />
+
+      <EditAnnouncementModal
+        open={showEditModal}
+        onClose={() => {
+          setShowEditModal(false);
+          setSelectedAnnouncementForEdit(null);
+        }}
+        announcement={selectedAnnouncementForEdit}
+        onSave={async data => {
+          if (!selectedAnnouncementForEdit)
+            return { success: false, message: 'No announcement selected' };
+          const result = await handleUpdateAnnouncement(
+            selectedAnnouncementForEdit.id,
+            data
+          );
+          if (result.success) {
+            setShowEditModal(false);
+            setSelectedAnnouncementForEdit(null);
+          }
+          return result;
+        }}
+      />
+
+      {/* Success notification */}
+      <Snackbar
+        open={!!successMessage}
+        autoHideDuration={3000}
+        onClose={() => setSuccessMessage(null)}
+        anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
+      >
+        <Alert
+          onClose={() => setSuccessMessage(null)}
+          severity='success'
+          sx={{ width: '100%' }}
+        >
+          {successMessage}
+        </Alert>
+      </Snackbar>
     </Box>
   );
 });
@@ -163,4 +307,3 @@ const AnnouncementPage: React.FC = React.memo(() => {
 AnnouncementPage.displayName = 'AnnouncementPage';
 
 export default AnnouncementPage;
-

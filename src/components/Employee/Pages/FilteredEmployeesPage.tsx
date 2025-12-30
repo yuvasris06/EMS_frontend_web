@@ -18,7 +18,8 @@ type Row = {
 
 const FilteredEmployeesPage: React.FC = () => {
   const navigate = useNavigate();
-  const { departments, designations, roles, reset, search, sort } = useEmployeeFilterStore();
+  const { departments, designations, roles, reset, search, sort } =
+    useEmployeeFilterStore();
   const workspaceDepartments = useWorkspaceMasterStore(s => s.departments);
   const workspaceDesignations = useWorkspaceMasterStore(s => s.designations);
   const roleStore = useRoleStore();
@@ -29,18 +30,34 @@ const FilteredEmployeesPage: React.FC = () => {
   const lastKeyRef = useRef<string>('');
 
   const activeChips = useMemo(() => {
-    const depNames =
-      departments.map((id) => workspaceDepartments.find((d) => Number(d.id) === Number(id))?.name || String(id));
-    const desigNames =
-      designations.map((id) => workspaceDesignations.find((d) => Number(d.id) === Number(id))?.name || String(id));
-    const roleNames =
-      roles.map((id) => roleStore.roles.find((r) => Number(r.id) === Number(id))?.name || String(id));
+    const depNames = departments.map(
+      id =>
+        workspaceDepartments.find(d => Number(d.id) === Number(id))?.name ||
+        String(id)
+    );
+    const desigNames = designations.map(
+      id =>
+        workspaceDesignations.find(d => Number(d.id) === Number(id))?.name ||
+        String(id)
+    );
+    const roleNames = roles.map(
+      id =>
+        roleStore.roles.find(r => Number(r.id) === Number(id))?.name ||
+        String(id)
+    );
     return [
-      ...depNames.map((n) => ({ label: n, type: 'department' })),
-      ...desigNames.map((n) => ({ label: n, type: 'designation' })),
-      ...roleNames.map((n) => ({ label: n, type: 'role' })),
+      ...depNames.map(n => ({ label: n, type: 'department' })),
+      ...desigNames.map(n => ({ label: n, type: 'designation' })),
+      ...roleNames.map(n => ({ label: n, type: 'role' })),
     ];
-  }, [departments, designations, roles, workspaceDepartments, workspaceDesignations, roleStore.roles]);
+  }, [
+    departments,
+    designations,
+    roles,
+    workspaceDepartments,
+    workspaceDesignations,
+    roleStore.roles,
+  ]);
 
   useEffect(() => {
     const key = `${page}-${rowsPerPage}-${departments.join(',')}-${designations.join(',')}-${roles.join(',')}-${search}-${sort}`;
@@ -84,10 +101,14 @@ const FilteredEmployeesPage: React.FC = () => {
           (e?.department && typeof e.department === 'object'
             ? e.department?.name
             : typeof e?.department === 'string'
-            ? e.department
-            : undefined) || '—';
+              ? e.department
+              : undefined) || '—';
         const email =
-          e.email || e.workEmail || e.work?.workMail || e.personal?.email || '—';
+          e.email ||
+          e.workEmail ||
+          e.work?.workMail ||
+          e.personal?.email ||
+          '—';
         const phone =
           e.mobile_number || e.phone || e.mobile || e.personal?.mobile || '—';
         const joiningDate =
@@ -109,7 +130,8 @@ const FilteredEmployeesPage: React.FC = () => {
     {
       header: 'S.No',
       accessor: 'id',
-      render: (_val, _row, index) => String(page * rowsPerPage + index + 1).padStart(2, '0'),
+      render: (_val, _row, index) =>
+        String(page * rowsPerPage + index + 1).padStart(2, '0'),
     },
     { header: 'Employee ID', accessor: 'id' },
     { header: 'Employee name', accessor: 'name' },
@@ -122,7 +144,9 @@ const FilteredEmployeesPage: React.FC = () => {
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
       {/* Selected filters */}
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+      <Box
+        sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}
+      >
         {activeChips.map((c, idx) => (
           <Chip key={`${c.type}-${idx}`} label={c.label} size='small' />
         ))}
@@ -143,7 +167,11 @@ const FilteredEmployeesPage: React.FC = () => {
       <CommonTable
         columns={columns}
         data={rows}
-        headerStyle={{ backgroundColor: '#E6E3F5', fontWeight: 'bold', fontSize: 14 }}
+        headerStyle={{
+          backgroundColor: '#E6E3F5',
+          fontWeight: 'bold',
+          fontSize: 14,
+        }}
         rowStyle={{ borderBottom: '1px solid #eee', fontSize: 13 }}
       />
     </Box>

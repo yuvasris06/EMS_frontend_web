@@ -43,13 +43,13 @@ code {
 }
 
 .custom-swal-confirm {
-  background-color: #E53935;
+  background-color: #e53935;
   color: white;
   border: none;
 }
 
 .custom-swal-cancel {
-  background-color: #1976D2;
+  background-color: #1976d2;
   color: white;
   border: none;
   margin-left: 8px;

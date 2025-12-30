@@ -1,5 +1,13 @@
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
-import { Box, Button, Dialog, DialogContent, DialogTitle, IconButton, TextField } from '@mui/material';
+import {
+  Box,
+  Button,
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  IconButton,
+  TextField,
+} from '@mui/material';
 import React, { useEffect, useState } from 'react';
 
 interface Props {
@@ -32,7 +40,7 @@ const EditRequestPage: React.FC<Props> = ({ open, onClose, record }) => {
     <Dialog
       open={open}
       onClose={onClose}
-      maxWidth="xs"
+      maxWidth='xs'
       fullWidth
       PaperProps={{
         sx: {
@@ -58,8 +66,8 @@ const EditRequestPage: React.FC<Props> = ({ open, onClose, record }) => {
         }}
       >
         Edit Deduction
-        <IconButton onClick={onClose} size="small" sx={{ color: '#FFFFFF' }}>
-          <CloseRoundedIcon fontSize="small" />
+        <IconButton onClick={onClose} size='small' sx={{ color: '#FFFFFF' }}>
+          <CloseRoundedIcon fontSize='small' />
         </IconButton>
       </DialogTitle>
 
@@ -71,12 +79,12 @@ const EditRequestPage: React.FC<Props> = ({ open, onClose, record }) => {
           backgroundColor: '#F9F8FF',
         }}
       >
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 , pt: 2}}>
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 2 }}>
           <TextField
             fullWidth
-            size="small"
-            label="Request Name"
-            name="name"
+            size='small'
+            label='Request Name'
+            name='name'
             value={formData.name}
             onChange={handleChange}
             InputLabelProps={{
@@ -89,9 +97,9 @@ const EditRequestPage: React.FC<Props> = ({ open, onClose, record }) => {
 
           <TextField
             fullWidth
-            size="small"
-            label="Description"
-            name="description"
+            size='small'
+            label='Description'
+            name='description'
             value={formData.description}
             onChange={handleChange}
             multiline
@@ -116,7 +124,7 @@ const EditRequestPage: React.FC<Props> = ({ open, onClose, record }) => {
         }}
       >
         <Button
-          variant="contained"
+          variant='contained'
           fullWidth
           onClick={onClose}
           sx={{
@@ -137,5 +145,3 @@ const EditRequestPage: React.FC<Props> = ({ open, onClose, record }) => {
 };
 
 export default EditRequestPage;
-
-

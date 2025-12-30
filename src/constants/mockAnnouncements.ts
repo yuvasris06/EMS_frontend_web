@@ -4,7 +4,8 @@ export const MOCK_ANNOUNCEMENTS: Announcement[] = [
   {
     id: 'ann-1',
     announcementName: 'Holiday Notice - Diwali',
-    description: 'Office will remain closed from Nov 10-12 for Diwali celebrations.',
+    description:
+      'Office will remain closed from Nov 10-12 for Diwali celebrations.',
     createdAt: '2024-06-01T00:00:00Z',
     assigned: {
       type: 'all',
@@ -64,7 +65,8 @@ export const MOCK_ANNOUNCEMENTS: Announcement[] = [
   {
     id: 'ann-7',
     announcementName: 'Training Session',
-    description: 'Mandatory training session on React best practices scheduled for next week.',
+    description:
+      'Mandatory training session on React best practices scheduled for next week.',
     createdAt: '2024-10-15T00:00:00Z',
     assigned: {
       type: 'department',
@@ -94,7 +96,8 @@ export const MOCK_ANNOUNCEMENTS: Announcement[] = [
   {
     id: 'ann-10',
     announcementName: 'New Policy Update',
-    description: 'Updated leave policy effective from next month. Please review the changes.',
+    description:
+      'Updated leave policy effective from next month. Please review the changes.',
     createdAt: '2024-07-15T00:00:00Z',
     assigned: {
       type: 'all',
@@ -104,7 +107,8 @@ export const MOCK_ANNOUNCEMENTS: Announcement[] = [
   {
     id: 'ann-11',
     announcementName: 'Office Renovation Notice',
-    description: 'The office will undergo renovation from Dec 1-5. Work from home is mandatory.',
+    description:
+      'The office will undergo renovation from Dec 1-5. Work from home is mandatory.',
     createdAt: '2024-11-25T00:00:00Z',
     assigned: {
       type: 'all',
@@ -124,7 +128,8 @@ export const MOCK_ANNOUNCEMENTS: Announcement[] = [
   {
     id: 'ann-13',
     announcementName: 'New Employee Onboarding',
-    description: 'Welcome our new team members! Orientation session scheduled for Monday.',
+    description:
+      'Welcome our new team members! Orientation session scheduled for Monday.',
     createdAt: '2024-11-29T00:00:00Z',
     assigned: {
       type: 'department',
@@ -134,7 +139,8 @@ export const MOCK_ANNOUNCEMENTS: Announcement[] = [
   {
     id: 'ann-14',
     announcementName: 'Client Meeting Reminder',
-    description: 'Important client presentation scheduled for tomorrow at 10:00 AM.',
+    description:
+      'Important client presentation scheduled for tomorrow at 10:00 AM.',
     createdAt: '2024-11-30T00:00:00Z',
     assigned: {
       type: 'user',
@@ -144,7 +150,8 @@ export const MOCK_ANNOUNCEMENTS: Announcement[] = [
   {
     id: 'ann-15',
     announcementName: 'System Maintenance',
-    description: 'System maintenance scheduled for this weekend. Services will be unavailable.',
+    description:
+      'System maintenance scheduled for this weekend. Services will be unavailable.',
     createdAt: '2024-12-01T00:00:00Z',
     assigned: {
       type: 'all',
@@ -154,7 +161,8 @@ export const MOCK_ANNOUNCEMENTS: Announcement[] = [
   {
     id: 'ann-16',
     announcementName: 'Annual Party Invitation',
-    description: 'Join us for the annual company party on December 20 at 6:00 PM.',
+    description:
+      'Join us for the annual company party on December 20 at 6:00 PM.',
     createdAt: '2024-12-02T00:00:00Z',
     assigned: {
       type: 'all',
@@ -162,4 +170,3 @@ export const MOCK_ANNOUNCEMENTS: Announcement[] = [
     },
   },
 ];
-

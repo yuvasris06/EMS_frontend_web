@@ -1,7 +1,17 @@
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 import CalendarMonthOutlinedIcon from '@mui/icons-material/CalendarMonthOutlined';
 import HomeIcon from '@mui/icons-material/Home';
-import { Avatar, Box, Breadcrumbs, Button, InputAdornment, Paper, TextField, Typography, Popover } from '@mui/material';
+import {
+  Avatar,
+  Box,
+  Breadcrumbs,
+  Button,
+  InputAdornment,
+  Paper,
+  TextField,
+  Typography,
+  Popover,
+} from '@mui/material';
 import React, { useState, useMemo, useCallback } from 'react';
 import CommonTable, { Column } from '../../Common/Table';
 import ExportDropdown from '../../Employee/Components/ExportDropdown';
@@ -103,9 +113,12 @@ const LeaveReportPage: React.FC = React.memo(() => {
     // TODO: Implement Excel export
   }, []);
 
-  const handleOpenDate = useCallback((event: React.MouseEvent<HTMLButtonElement>) => {
-    setDateAnchorEl(event.currentTarget);
-  }, []);
+  const handleOpenDate = useCallback(
+    (event: React.MouseEvent<HTMLButtonElement>) => {
+      setDateAnchorEl(event.currentTarget);
+    },
+    []
+  );
 
   const handleCloseDate = useCallback(() => {
     setDateAnchorEl(null);
@@ -132,72 +145,76 @@ const LeaveReportPage: React.FC = React.memo(() => {
     });
   }, [searchTerm]);
 
-  const columns: Column<LeaveReportRecord>[] = useMemo(() => [
-    {
-      header: 'S.No',
-      accessor: 'id',
-      minWidth: 80,
-      render: (_val, _row, index) =>
-        String(index + 1).padStart(2, '0'),
-    },
-    {
-      header: 'Employee ID',
-      accessor: 'employeeId',
-      minWidth: 140,
-    },
-    {
-      header: 'Employee name',
-      accessor: 'employeeName',
-      minWidth: 220,
-      render: (value, row) => (
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-          <Avatar
-            sx={{
-              width: 28,
-              height: 28,
-              fontSize: 13,
-              bgcolor: '#E5E7EB',
-              color: '#111827',
-            }}
-          >
-            {row.employeeName.charAt(0)}
-          </Avatar>
-          <Typography sx={{ fontSize: 13, fontWeight: 500, color: '#111827' }}>
-            {value}
-          </Typography>
-        </Box>
-      ),
-    },
-    {
-      header: 'Department',
-      accessor: 'department',
-      minWidth: 200,
-    },
-    {
-      header: 'Remaining leaves',
-      accessor: 'remainingLeaves',
-      minWidth: 150,
-      align: 'center',
-    },
-    {
-      header: 'Total leaves',
-      accessor: 'totalLeaves',
-      minWidth: 130,
-      align: 'center',
-    },
-    {
-      header: 'Total taken',
-      accessor: 'totalTaken',
-      minWidth: 130,
-      align: 'center',
-    },
-    {
-      header: 'Carry over',
-      accessor: 'carry',
-      minWidth: 120,
-      align: 'center',
-    },
-  ], []);
+  const columns: Column<LeaveReportRecord>[] = useMemo(
+    () => [
+      {
+        header: 'S.No',
+        accessor: 'id',
+        minWidth: 80,
+        render: (_val, _row, index) => String(index + 1).padStart(2, '0'),
+      },
+      {
+        header: 'Employee ID',
+        accessor: 'employeeId',
+        minWidth: 140,
+      },
+      {
+        header: 'Employee name',
+        accessor: 'employeeName',
+        minWidth: 220,
+        render: (value, row) => (
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+            <Avatar
+              sx={{
+                width: 28,
+                height: 28,
+                fontSize: 13,
+                bgcolor: '#E5E7EB',
+                color: '#111827',
+              }}
+            >
+              {row.employeeName.charAt(0)}
+            </Avatar>
+            <Typography
+              sx={{ fontSize: 13, fontWeight: 500, color: '#111827' }}
+            >
+              {value}
+            </Typography>
+          </Box>
+        ),
+      },
+      {
+        header: 'Department',
+        accessor: 'department',
+        minWidth: 200,
+      },
+      {
+        header: 'Remaining leaves',
+        accessor: 'remainingLeaves',
+        minWidth: 150,
+        align: 'center',
+      },
+      {
+        header: 'Total leaves',
+        accessor: 'totalLeaves',
+        minWidth: 130,
+        align: 'center',
+      },
+      {
+        header: 'Total taken',
+        accessor: 'totalTaken',
+        minWidth: 130,
+        align: 'center',
+      },
+      {
+        header: 'Carry over',
+        accessor: 'carry',
+        minWidth: 120,
+        align: 'center',
+      },
+    ],
+    []
+  );
 
   return (
     <Box
@@ -242,7 +259,7 @@ const LeaveReportPage: React.FC = React.memo(() => {
           }}
         >
           <Box sx={{ mb: 1.5 }}>
-            <Breadcrumbs separator="›" aria-label="breadcrumb">
+            <Breadcrumbs separator='›' aria-label='breadcrumb'>
               <Typography
                 sx={{
                   display: 'flex',
@@ -251,9 +268,9 @@ const LeaveReportPage: React.FC = React.memo(() => {
                   cursor: 'default',
                 }}
               >
-                <HomeIcon fontSize="small" />
+                <HomeIcon fontSize='small' />
               </Typography>
-              <Typography color="text.primary" sx={{ fontSize: 14 }}>
+              <Typography color='text.primary' sx={{ fontSize: 14 }}>
                 Leave Report
               </Typography>
             </Breadcrumbs>
@@ -270,7 +287,7 @@ const LeaveReportPage: React.FC = React.memo(() => {
           >
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
               <Box
-                component="span"
+                component='span'
                 sx={{ fontSize: 20, fontWeight: 700, color: '#111827' }}
               >
                 Leave Report
@@ -286,11 +303,9 @@ const LeaveReportPage: React.FC = React.memo(() => {
               }}
             >
               <Button
-                variant="outlined"
-                size="small"
-                startIcon={
-                  <CalendarMonthOutlinedIcon sx={{ fontSize: 18 }} />
-                }
+                variant='outlined'
+                size='small'
+                startIcon={<CalendarMonthOutlinedIcon sx={{ fontSize: 18 }} />}
                 sx={{
                   textTransform: 'none',
                   borderRadius: 1,
@@ -306,14 +321,16 @@ const LeaveReportPage: React.FC = React.memo(() => {
               </Button>
 
               <TextField
-                size="small"
-                placeholder="Search by emp name/emp id"
+                size='small'
+                placeholder='Search by emp name/emp id'
                 value={searchTerm}
                 onChange={event => setSearchTerm(event.target.value)}
                 InputProps={{
                   startAdornment: (
-                    <InputAdornment position="start">
-                      <SearchRoundedIcon sx={{ fontSize: 18, color: '#9CA3AF' }} />
+                    <InputAdornment position='start'>
+                      <SearchRoundedIcon
+                        sx={{ fontSize: 18, color: '#9CA3AF' }}
+                      />
                     </InputAdornment>
                   ),
                   sx: {
@@ -387,8 +404,8 @@ const LeaveReportPage: React.FC = React.memo(() => {
             Select date
           </Typography>
           <TextField
-            type="date"
-            size="small"
+            type='date'
+            size='small'
             value={selectedDate}
             onChange={event => setSelectedDate(event.target.value)}
             InputLabelProps={{ shrink: true, sx: { fontSize: 12 } }}
@@ -403,4 +420,3 @@ const LeaveReportPage: React.FC = React.memo(() => {
 LeaveReportPage.displayName = 'LeaveReportPage';
 
 export default LeaveReportPage;
-

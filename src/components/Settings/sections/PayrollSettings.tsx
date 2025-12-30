@@ -61,7 +61,9 @@ const PayrollSettings: React.FC = () => {
             </Typography>
             <Select
               value={settings.defaultPaymentCycle}
-              onChange={e => handleChange('defaultPaymentCycle', e.target.value)}
+              onChange={e =>
+                handleChange('defaultPaymentCycle', e.target.value)
+              }
               size='small'
             >
               <MenuItem value='Monthly'>Monthly</MenuItem>
@@ -114,7 +116,9 @@ const PayrollSettings: React.FC = () => {
             control={
               <Switch
                 checked={settings.requireApproval}
-                onChange={e => handleChange('requireApproval', e.target.checked)}
+                onChange={e =>
+                  handleChange('requireApproval', e.target.checked)
+                }
               />
             }
             label='Require Approval Before Payment'
@@ -211,4 +215,3 @@ const PayrollSettings: React.FC = () => {
 };
 
 export default PayrollSettings;
-

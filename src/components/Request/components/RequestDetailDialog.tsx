@@ -35,7 +35,7 @@ interface Props {
   readonly record: RequestDetailRecord | null;
   readonly onStatusChange?: (
     id: string,
-    status: 'Pending' | 'Approved' | 'Rejected',
+    status: 'Pending' | 'Approved' | 'Rejected'
   ) => void;
 }
 
@@ -65,7 +65,7 @@ const RequestDetailDialog: React.FC<Props> = ({
     <Dialog
       open={open}
       onClose={onClose}
-      maxWidth="sm"
+      maxWidth='sm'
       fullWidth
       PaperProps={{
         sx: {
@@ -91,8 +91,8 @@ const RequestDetailDialog: React.FC<Props> = ({
         }}
       >
         Request Details
-        <IconButton onClick={onClose} size="small" sx={{ color: '#FFFFFF' }}>
-          <CloseRoundedIcon fontSize="small" />
+        <IconButton onClick={onClose} size='small' sx={{ color: '#FFFFFF' }}>
+          <CloseRoundedIcon fontSize='small' />
         </IconButton>
       </DialogTitle>
 
@@ -142,7 +142,9 @@ const RequestDetailDialog: React.FC<Props> = ({
           </Box>
 
           <Box sx={{ textAlign: 'right' }}>
-            <Typography sx={{ fontSize: 13, fontWeight: 500, color: '#111827' }}>
+            <Typography
+              sx={{ fontSize: 13, fontWeight: 500, color: '#111827' }}
+            >
               {record.department}
             </Typography>
             <Typography sx={{ fontSize: 12, color: '#6B7280', mb: 0.5 }}>
@@ -186,11 +188,11 @@ const RequestDetailDialog: React.FC<Props> = ({
             mb: 2,
           }}
         >
-          <InfoRow label="Request Type" value={record.type ?? '-'} />
-          <InfoRow label="From Date" value={record.fromDate ?? '-'} />
-          <InfoRow label="SubType" value={record.subType ?? '-'} />
-          <InfoRow label="To Date" value={record.toDate ?? '-'} />
-          <InfoRow label="Date of Request" value={record.date ?? '-'} />
+          <InfoRow label='Request Type' value={record.type ?? '-'} />
+          <InfoRow label='From Date' value={record.fromDate ?? '-'} />
+          <InfoRow label='SubType' value={record.subType ?? '-'} />
+          <InfoRow label='To Date' value={record.toDate ?? '-'} />
+          <InfoRow label='Date of Request' value={record.date ?? '-'} />
         </Box>
 
         {/* Reason */}
@@ -257,8 +259,8 @@ const RequestDetailDialog: React.FC<Props> = ({
             }}
           >
             <Button
-              variant="contained"
-              size="small"
+              variant='contained'
+              size='small'
               sx={{
                 textTransform: 'none',
                 borderRadius: 1.5,
@@ -276,8 +278,8 @@ const RequestDetailDialog: React.FC<Props> = ({
               Approve
             </Button>
             <Button
-              variant="contained"
-              size="small"
+              variant='contained'
+              size='small'
               sx={{
                 textTransform: 'none',
                 borderRadius: 1.5,
@@ -314,5 +316,3 @@ const InfoRow: React.FC<{ label: string; value?: string }> = ({
 );
 
 export default RequestDetailDialog;
-
-

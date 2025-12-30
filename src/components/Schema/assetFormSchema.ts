@@ -12,7 +12,7 @@ export const assetFormSchema = z.object({
     .string()
     .optional()
     .refine(
-      (val) => !val || /^\d+(\.\d{1,2})?$/.test(val),
+      val => !val || /^\d+(\.\d{1,2})?$/.test(val),
       'Amount must be a valid number'
     ),
   identificationName: z.string().optional(),
@@ -25,4 +25,3 @@ export const assetFormSchema = z.object({
 });
 
 export type AssetFormSchemaType = z.infer<typeof assetFormSchema>;
-

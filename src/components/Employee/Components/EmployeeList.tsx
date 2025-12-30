@@ -6,7 +6,10 @@ import BooleanBadge from '../../Common/BooleanBadge';
 import StatusBadge from '../../Common/StatusBadge';
 import CommonTable, { Column } from '../../Common/Table';
 import Swal, { SweetAlertResult } from 'sweetalert2';
-import { fetchEmployees, deleteEmployee } from '../../../services/employeeService';
+import {
+  fetchEmployees,
+  deleteEmployee,
+} from '../../../services/employeeService';
 import { useEmployeeFilterStore } from '../../../store/useEmployeeFilterStore';
 import { useRoleStore } from '../../../store/useRoleStore';
 import { useWorkspaceMasterStore } from '../../../store/useWorkspaceMasterStore';
@@ -121,10 +124,7 @@ const handleDelete = useCallback(async (id: string) => {
   }
 }, []);
 
-
-   const activeEmployees = employees.filter((emp) => !emp.isDeleted);
-
-
+  const activeEmployees = employees.filter(emp => !emp.isDeleted);
 
   const paginatedData = useMemo(() => activeEmployees, [activeEmployees]);
 
@@ -369,8 +369,8 @@ const handleDelete = useCallback(async (id: string) => {
             disabled={!row.recordId || deletingId === row.recordId}
             onClick={() => row.recordId && handleDelete(row.recordId)}
           >
-  <DeleteIcon fontSize='small' />
-</IconButton>
+            <DeleteIcon fontSize='small' />
+          </IconButton>
         </Box>
       ),
     },
@@ -380,7 +380,8 @@ const handleDelete = useCallback(async (id: string) => {
     <Box sx={{ flex: 1, overflow: 'auto', padding: 0, margin: 0 }}>
       {loading && (
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2 }}>
-          <CircularProgress size={18} /> <Typography fontSize={13}>Loading employees…</Typography>
+          <CircularProgress size={18} />{' '}
+          <Typography fontSize={13}>Loading employees…</Typography>
         </Box>
       )}
       {error && (
@@ -411,30 +412,63 @@ const handleDelete = useCallback(async (id: string) => {
       {/* Selected filter chips and Clear All */}
       {hasAnyFilter && (
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
-          {Array.from(new Set(
-            (workspaceDepartments || [])
-              .filter(d => fDepartments.includes(Number(d.id)))
-              .map(d => d.name)
-          )).map((label, idx) => (
-            <Typography key={`dep-${idx}`} sx={{ fontSize: 12, bgcolor: '#F0F0FF', px: 1, py: 0.25, borderRadius: 1 }}>
+          {Array.from(
+            new Set(
+              (workspaceDepartments || [])
+                .filter(d => fDepartments.includes(Number(d.id)))
+                .map(d => d.name)
+            )
+          ).map((label, idx) => (
+            <Typography
+              key={`dep-${idx}`}
+              sx={{
+                fontSize: 12,
+                bgcolor: '#F0F0FF',
+                px: 1,
+                py: 0.25,
+                borderRadius: 1,
+              }}
+            >
               {label}
             </Typography>
           ))}
-          {Array.from(new Set(
-            (workspaceDesignations || [])
-              .filter(d => fDesignations.includes(Number(d.id)))
-              .map(d => d.name)
-          )).map((label, idx) => (
-            <Typography key={`desig-${idx}`} sx={{ fontSize: 12, bgcolor: '#F0F0FF', px: 1, py: 0.25, borderRadius: 1 }}>
+          {Array.from(
+            new Set(
+              (workspaceDesignations || [])
+                .filter(d => fDesignations.includes(Number(d.id)))
+                .map(d => d.name)
+            )
+          ).map((label, idx) => (
+            <Typography
+              key={`desig-${idx}`}
+              sx={{
+                fontSize: 12,
+                bgcolor: '#F0F0FF',
+                px: 1,
+                py: 0.25,
+                borderRadius: 1,
+              }}
+            >
               {label}
             </Typography>
           ))}
-          {Array.from(new Set(
-            (roleStore.roles || [])
-              .filter(r => fRoles.includes(Number(r.id)))
-              .map(r => r.name)
-          )).map((label, idx) => (
-            <Typography key={`role-${idx}`} sx={{ fontSize: 12, bgcolor: '#F0F0FF', px: 1, py: 0.25, borderRadius: 1 }}>
+          {Array.from(
+            new Set(
+              (roleStore.roles || [])
+                .filter(r => fRoles.includes(Number(r.id)))
+                .map(r => r.name)
+            )
+          ).map((label, idx) => (
+            <Typography
+              key={`role-${idx}`}
+              sx={{
+                fontSize: 12,
+                bgcolor: '#F0F0FF',
+                px: 1,
+                py: 0.25,
+                borderRadius: 1,
+              }}
+            >
               {label}
             </Typography>
           ))}

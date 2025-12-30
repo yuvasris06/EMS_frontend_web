@@ -1,6 +1,6 @@
-import { create } from "zustand";
-import { fetchShifts } from "../services/employeeService";
-import { Shift } from "../services/employeeService";
+import { create } from 'zustand';
+import { fetchShifts } from '../services/employeeService';
+import { Shift } from '../services/employeeService';
 
 interface ShiftState {
   shifts: Shift[];
@@ -9,7 +9,7 @@ interface ShiftState {
   fetchShifts: () => Promise<void>;
 }
 
-export const useShiftStore = create<ShiftState>((set) => ({
+export const useShiftStore = create<ShiftState>(set => ({
   shifts: [],
   isLoading: false,
   error: null,
@@ -23,7 +23,7 @@ export const useShiftStore = create<ShiftState>((set) => ({
       set({
         shifts: [],
         isLoading: false,
-        error: err?.message || "Failed to fetch shifts",
+        error: err?.message || 'Failed to fetch shifts',
       });
     }
   },

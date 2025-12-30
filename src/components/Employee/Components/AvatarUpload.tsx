@@ -19,21 +19,30 @@ interface AvatarUploaderProps {
   initialUrl?: string;
 }
 
-const AvatarUploader: React.FC<AvatarUploaderProps> = ({ onUpload, initialUrl }) => {
+const AvatarUploader: React.FC<AvatarUploaderProps> = ({
+  onUpload,
+  initialUrl,
+}) => {
   const [showActions, setShowActions] = useState(false);
-  const [localPreview, setLocalPreview] = useState<string | null>(initialUrl || null);
+  const [localPreview, setLocalPreview] = useState<string | null>(
+    initialUrl || null
+  );
   const fileInputRef = useRef<HTMLInputElement>(null);
   const actionBoxRef = useRef<HTMLDivElement>(null);
 
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
-  const { uploadedFiles, uploadFileAction, removeFile, isLoading } = useFileStore();
+  const { uploadedFiles, uploadFileAction, removeFile, isLoading } =
+    useFileStore();
   const displayedImage = uploadedFiles['photo']?.fileURL || localPreview || '';
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (actionBoxRef.current && !actionBoxRef.current.contains(event.target as Node)) {
+      if (
+        actionBoxRef.current &&
+        !actionBoxRef.current.contains(event.target as Node)
+      ) {
         setShowActions(false);
       }
     };
@@ -63,10 +72,16 @@ const AvatarUploader: React.FC<AvatarUploaderProps> = ({ onUpload, initialUrl })
   };
 
   return (
-    <Box sx={{ position: 'relative', width: isMobile ? 100 : 140, height: isMobile ? 100 : 140 }}>
+    <Box
+      sx={{
+        position: 'relative',
+        width: isMobile ? 100 : 140,
+        height: isMobile ? 100 : 140,
+      }}
+    >
       <Avatar
         src={displayedImage}
-        alt="User profile image"
+        alt='User profile image'
         sx={{
           width: '100%',
           height: '100%',
@@ -81,7 +96,7 @@ const AvatarUploader: React.FC<AvatarUploaderProps> = ({ onUpload, initialUrl })
       </Avatar>
 
       {!showActions && !isLoading && (
-        <Tooltip title="Edit avatar">
+        <Tooltip title='Edit avatar'>
           <IconButton
             onClick={() => setShowActions(true)}
             sx={{
@@ -95,7 +110,7 @@ const AvatarUploader: React.FC<AvatarUploaderProps> = ({ onUpload, initialUrl })
               '&:hover': { transform: 'scale(1.1)' },
             }}
           >
-            <AddIcon fontSize="small" />
+            <AddIcon fontSize='small' />
           </IconButton>
         </Tooltip>
       )}
@@ -116,14 +131,14 @@ const AvatarUploader: React.FC<AvatarUploaderProps> = ({ onUpload, initialUrl })
             alignItems: 'center',
           }}
         >
-          <Tooltip title="Upload image">
-            <IconButton size="small" onClick={handleCameraClick}>
-              <PhotoCameraIcon fontSize="small" />
+          <Tooltip title='Upload image'>
+            <IconButton size='small' onClick={handleCameraClick}>
+              <PhotoCameraIcon fontSize='small' />
             </IconButton>
           </Tooltip>
-          <Tooltip title="Delete image">
-            <IconButton size="small" color="error" onClick={handleDelete}>
-              <DeleteIcon fontSize="small" />
+          <Tooltip title='Delete image'>
+            <IconButton size='small' color='error' onClick={handleDelete}>
+              <DeleteIcon fontSize='small' />
             </IconButton>
           </Tooltip>
         </Box>
@@ -131,8 +146,8 @@ const AvatarUploader: React.FC<AvatarUploaderProps> = ({ onUpload, initialUrl })
 
       <input
         ref={fileInputRef}
-        type="file"
-        accept="image/*"
+        type='file'
+        accept='image/*'
         style={{ display: 'none' }}
         onChange={handleFileChange}
       />

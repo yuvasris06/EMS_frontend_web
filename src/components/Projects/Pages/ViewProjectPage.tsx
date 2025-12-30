@@ -21,7 +21,7 @@ const ViewProjectPage: React.FC = () => {
   const navigate = useNavigate();
 
   const project = useMemo(
-    () => projects.find((item) => item.id === projectId),
+    () => projects.find(item => item.id === projectId),
     [projectId]
   );
 
@@ -35,7 +35,7 @@ const ViewProjectPage: React.FC = () => {
           minHeight: '60vh',
         }}
       >
-        <Typography variant="h6" color="text.secondary">
+        <Typography variant='h6' color='text.secondary'>
           Project not found.
         </Typography>
       </Box>
@@ -103,12 +103,17 @@ const ViewProjectPage: React.FC = () => {
           gap: 2,
         }}
       >
-        <Breadcrumbs separator="›">
+        <Breadcrumbs separator='›'>
           <Box
-            sx={{ display: 'flex', alignItems: 'center', cursor: 'pointer', color: 'text.secondary' }}
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              cursor: 'pointer',
+              color: 'text.secondary',
+            }}
             onClick={() => navigate('/dashboard')}
           >
-            <HomeIcon fontSize="small" />
+            <HomeIcon fontSize='small' />
           </Box>
           <Typography
             sx={{ cursor: 'pointer', fontSize: 14 }}
@@ -116,13 +121,16 @@ const ViewProjectPage: React.FC = () => {
           >
             Projects
           </Typography>
-          <Typography color="text.primary" sx={{ fontSize: 14, fontWeight: 600 }}>
+          <Typography
+            color='text.primary'
+            sx={{ fontSize: 14, fontWeight: 600 }}
+          >
             View Projects
           </Typography>
         </Breadcrumbs>
         <Button
-          variant="contained"
-          startIcon={<EditIcon fontSize="small" />}
+          variant='contained'
+          startIcon={<EditIcon fontSize='small' />}
           sx={{
             textTransform: 'none',
             backgroundColor: '#1A165B',
@@ -167,14 +175,22 @@ const ViewProjectPage: React.FC = () => {
             >
               <Typography fontWeight={600}>Project Details</Typography>
             </Box>
-            <Box sx={{ p: 3, display: 'flex', flexDirection: 'column', gap: 2, flex: 1 }}>
-              <DetailRow label="Client" value={projectDetails.client} />
-              <DetailRow label="Created on" value={projectDetails.createdOn} />
-              <DetailRow label="Started on" value={projectDetails.startedOn} />
-              <DetailRow label="Due Date" value={projectDetails.dueDate} />
-              <DetailRow label="Priority" value={projectDetails.priority} />
-              <DetailRow label="Created by" value={projectDetails.createdBy} />
-              
+            <Box
+              sx={{
+                p: 3,
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 2,
+                flex: 1,
+              }}
+            >
+              <DetailRow label='Client' value={projectDetails.client} />
+              <DetailRow label='Created on' value={projectDetails.createdOn} />
+              <DetailRow label='Started on' value={projectDetails.startedOn} />
+              <DetailRow label='Due Date' value={projectDetails.dueDate} />
+              <DetailRow label='Priority' value={projectDetails.priority} />
+              <DetailRow label='Created by' value={projectDetails.createdBy} />
+
               {/* Tasks Details inside Project Details */}
               <Box
                 sx={{
@@ -193,11 +209,19 @@ const ViewProjectPage: React.FC = () => {
                 >
                   Tasks Details
                 </Typography>
-                <Typography sx={{ fontSize: 14, fontWeight: 500, color: '#111827', mb: 1 }}>
-                  Tasks Done: {projectDetails.tasksDone}/{projectDetails.totalTasks}
+                <Typography
+                  sx={{
+                    fontSize: 14,
+                    fontWeight: 500,
+                    color: '#111827',
+                    mb: 1,
+                  }}
+                >
+                  Tasks Done: {projectDetails.tasksDone}/
+                  {projectDetails.totalTasks}
                 </Typography>
                 <LinearProgress
-                  variant="determinate"
+                  variant='determinate'
                   value={completionPercentage}
                   sx={{
                     height: 8,
@@ -209,7 +233,9 @@ const ViewProjectPage: React.FC = () => {
                     },
                   }}
                 />
-                <Typography sx={{ fontSize: 14, fontWeight: 500, color: '#111827' }}>
+                <Typography
+                  sx={{ fontSize: 14, fontWeight: 500, color: '#111827' }}
+                >
                   {completionPercentage}% Completed
                 </Typography>
               </Box>
@@ -241,10 +267,22 @@ const ViewProjectPage: React.FC = () => {
             >
               <Typography fontWeight={600}>{project.name}</Typography>
             </Box>
-            <Box sx={{ p: 3, display: 'flex', flexDirection: 'column', gap: 2.5, flex: 1 }}>
+            <Box
+              sx={{
+                p: 3,
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 2.5,
+                flex: 1,
+              }}
+            >
               {/* Status */}
               <Box>
-                <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.5 }}>
+                <Typography
+                  variant='caption'
+                  color='text.secondary'
+                  sx={{ display: 'block', mb: 0.5 }}
+                >
                   Status
                 </Typography>
                 <Chip
@@ -261,14 +299,20 @@ const ViewProjectPage: React.FC = () => {
 
               {/* Team */}
               <Box>
-                <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1 }}>
+                <Typography
+                  variant='caption'
+                  color='text.secondary'
+                  sx={{ display: 'block', mb: 1 }}
+                >
                   Team
                 </Typography>
                 <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
                   {projectDetails.teamMembers.map((member, index) => (
                     <Chip
                       key={index}
-                      icon={<PersonIcon sx={{ fontSize: 16, color: '#6B7280' }} />}
+                      icon={
+                        <PersonIcon sx={{ fontSize: 16, color: '#6B7280' }} />
+                      }
                       label={member}
                       sx={{
                         backgroundColor: '#F3F4F6',
@@ -284,7 +328,11 @@ const ViewProjectPage: React.FC = () => {
 
               {/* Team Leader */}
               <Box>
-                <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1 }}>
+                <Typography
+                  variant='caption'
+                  color='text.secondary'
+                  sx={{ display: 'block', mb: 1 }}
+                >
                   Team Leader
                 </Typography>
                 <Chip
@@ -302,7 +350,11 @@ const ViewProjectPage: React.FC = () => {
 
               {/* Project Manager */}
               <Box>
-                <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1 }}>
+                <Typography
+                  variant='caption'
+                  color='text.secondary'
+                  sx={{ display: 'block', mb: 1 }}
+                >
                   Project Manager
                 </Typography>
                 <Chip
@@ -319,14 +371,20 @@ const ViewProjectPage: React.FC = () => {
               </Box>
 
               {/* Deadline */}
-              <DetailRow label="Deadline" value={projectDetails.deadline} />
+              <DetailRow label='Deadline' value={projectDetails.deadline} />
 
               {/* Description */}
               <Box>
-                <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1 }}>
+                <Typography
+                  variant='caption'
+                  color='text.secondary'
+                  sx={{ display: 'block', mb: 1 }}
+                >
                   Description
                 </Typography>
-                <Typography sx={{ fontSize: 14, color: '#6B7280', lineHeight: 1.6 }}>
+                <Typography
+                  sx={{ fontSize: 14, color: '#6B7280', lineHeight: 1.6 }}
+                >
                   {projectDetails.description}
                 </Typography>
               </Box>
@@ -343,7 +401,11 @@ const ViewProjectPage: React.FC = () => {
 
 const DetailRow = ({ label, value }: { label: string; value: string }) => (
   <Box>
-    <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.5 }}>
+    <Typography
+      variant='caption'
+      color='text.secondary'
+      sx={{ display: 'block', mb: 0.5 }}
+    >
       {label}
     </Typography>
     <Typography fontWeight={600} sx={{ fontSize: 14 }}>
@@ -353,4 +415,3 @@ const DetailRow = ({ label, value }: { label: string; value: string }) => (
 );
 
 export default ViewProjectPage;
-

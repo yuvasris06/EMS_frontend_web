@@ -30,9 +30,12 @@ const AttendancePage: React.FC = React.memo(() => {
     // TODO: Implement Excel export
   }, []);
 
-  const handleOpenDate = useCallback((event: React.MouseEvent<HTMLButtonElement>) => {
-    setDateAnchorEl(event.currentTarget);
-  }, []);
+  const handleOpenDate = useCallback(
+    (event: React.MouseEvent<HTMLButtonElement>) => {
+      setDateAnchorEl(event.currentTarget);
+    },
+    []
+  );
 
   const handleCloseDate = useCallback(() => {
     setDateAnchorEl(null);
@@ -81,7 +84,7 @@ const AttendancePage: React.FC = React.memo(() => {
           flexDirection: 'column',
           overflow: 'hidden',
         }}
-        >
+      >
         {/* Header with breadcrumbs */}
         <Box
           sx={{
@@ -94,7 +97,7 @@ const AttendancePage: React.FC = React.memo(() => {
           }}
         >
           <Box sx={{ mb: 1.5 }}>
-            <Breadcrumbs separator="›" aria-label="breadcrumb">
+            <Breadcrumbs separator='›' aria-label='breadcrumb'>
               <Typography
                 sx={{
                   display: 'flex',
@@ -103,9 +106,9 @@ const AttendancePage: React.FC = React.memo(() => {
                   cursor: 'default',
                 }}
               >
-                <HomeIcon fontSize="small" />
+                <HomeIcon fontSize='small' />
               </Typography>
-              <Typography color="text.primary" sx={{ fontSize: 14 }}>
+              <Typography color='text.primary' sx={{ fontSize: 14 }}>
                 Attendance
               </Typography>
             </Breadcrumbs>
@@ -122,14 +125,19 @@ const AttendancePage: React.FC = React.memo(() => {
           >
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
               <Box
-                component="span"
+                component='span'
                 sx={{ fontSize: 20, fontWeight: 700, color: '#111827' }}
               >
                 Attendance
               </Box>
               <Box
-                component="span"
-                sx={{ display: 'block', fontSize: 13, color: '#6B7280', mt: 0.5 }}
+                component='span'
+                sx={{
+                  display: 'block',
+                  fontSize: 13,
+                  color: '#6B7280',
+                  mt: 0.5,
+                }}
               >
                 Daily attendance overview for all employees.
               </Box>
@@ -144,14 +152,16 @@ const AttendancePage: React.FC = React.memo(() => {
               }}
             >
               <TextField
-                size="small"
-                placeholder="Search by EMP ID / name"
+                size='small'
+                placeholder='Search by EMP ID / name'
                 value={searchTerm}
                 onChange={event => setSearchTerm(event.target.value)}
                 InputProps={{
                   startAdornment: (
-                    <InputAdornment position="start">
-                      <SearchRoundedIcon sx={{ fontSize: 18, color: '#9CA3AF' }} />
+                    <InputAdornment position='start'>
+                      <SearchRoundedIcon
+                        sx={{ fontSize: 18, color: '#9CA3AF' }}
+                      />
                     </InputAdornment>
                   ),
                   sx: {
@@ -169,11 +179,9 @@ const AttendancePage: React.FC = React.memo(() => {
               />
 
               <Button
-                variant="outlined"
-                size="small"
-                startIcon={
-                  <CalendarMonthOutlinedIcon sx={{ fontSize: 18 }} />
-                }
+                variant='outlined'
+                size='small'
+                startIcon={<CalendarMonthOutlinedIcon sx={{ fontSize: 18 }} />}
                 sx={{
                   textTransform: 'none',
                   borderRadius: 1,
@@ -213,24 +221,26 @@ const AttendancePage: React.FC = React.memo(() => {
             horizontal: 'right',
           }}
         >
-          <Box sx={{ p: 2, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+          <Box
+            sx={{ p: 2, display: 'flex', flexDirection: 'column', gap: 1.5 }}
+          >
             <Typography sx={{ fontSize: 13, fontWeight: 600 }}>
               Select date range
             </Typography>
             <Box sx={{ display: 'flex', gap: 1.5 }}>
               <TextField
-                label="From"
-                type="date"
-                size="small"
+                label='From'
+                type='date'
+                size='small'
                 value={dateFrom}
                 onChange={event => setDateFrom(event.target.value)}
                 InputLabelProps={{ shrink: true, sx: { fontSize: 12 } }}
                 sx={{ '& .MuiInputBase-input': { fontSize: 13 } }}
               />
               <TextField
-                label="To"
-                type="date"
-                size="small"
+                label='To'
+                type='date'
+                size='small'
                 value={dateTo}
                 onChange={event => setDateTo(event.target.value)}
                 InputLabelProps={{ shrink: true, sx: { fontSize: 12 } }}
@@ -239,7 +249,7 @@ const AttendancePage: React.FC = React.memo(() => {
             </Box>
             <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1 }}>
               <Button
-                size="small"
+                size='small'
                 onClick={() => {
                   setDateFrom('');
                   setDateTo('');
@@ -249,8 +259,8 @@ const AttendancePage: React.FC = React.memo(() => {
                 Clear
               </Button>
               <Button
-                size="small"
-                variant="contained"
+                size='small'
+                variant='contained'
                 sx={{
                   textTransform: 'none',
                   borderRadius: 1.5,
@@ -277,7 +287,7 @@ const AttendancePage: React.FC = React.memo(() => {
             margin: 0,
           }}
         >
-        <AttendanceList searchTerm={searchTerm} />
+          <AttendanceList searchTerm={searchTerm} />
         </Box>
       </Paper>
     </Box>
@@ -287,5 +297,3 @@ const AttendancePage: React.FC = React.memo(() => {
 AttendancePage.displayName = 'AttendancePage';
 
 export default AttendancePage;
-
-

@@ -49,7 +49,6 @@ export const API_ENDPOINTS = {
     SHIFTS: '/api/v1/workspaceshift/get',
   },
 
- 
   EMPLOYEES: {
     LIST: '/api/v1/employees/list',
     CREATE: '/api/v1/employees/create',
@@ -66,12 +65,19 @@ export const API_ENDPOINTS = {
     DELETE: (id: string | number): string => `/api/v1/assets/${id}`,
   },
 
+  ANNOUNCEMENTS: {
+    LIST: '/api/v1/announcements/list',
+    CREATE: '/api/v1/announcements/create',
+    VIEW: (id: string | number): string => `/api/v1/announcements/${id}`,
+    UPDATE: (id: string | number): string => `/api/v1/announcements/${id}`,
+    DELETE: (id: string | number): string => `/api/v1/announcements/${id}`,
+  },
+
   USER: {
     PROFILE: '/user/profile',
     UPDATE: '/user/update',
     LIST: '/api/v1/users/list', // List all users from auth.users
   },
-  
 };
 
 export const HTTP_STATUS = {

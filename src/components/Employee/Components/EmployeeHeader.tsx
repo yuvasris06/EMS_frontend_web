@@ -30,7 +30,9 @@ const EmployeeHeader = () => {
   const triggerFetch = useEmployeeFilterStore(s => s.triggerFetch);
   const [searchInput, setSearchInput] = useState('');
   const [sort, setSort] = useState('');
-  const [debounceTimer, setDebounceTimer] = useState<number | undefined>(undefined);
+  const [debounceTimer, setDebounceTimer] = useState<number | undefined>(
+    undefined
+  );
 
   const handleExportPDF = () => {
     // TODO: Implement PDF export functionality
@@ -139,7 +141,7 @@ const EmployeeHeader = () => {
                 height: 36,
               },
             }}
-            onChange={(e) => {
+            onChange={e => {
               const val = e.target.value;
               setSearchInput(val);
               if (debounceTimer) window.clearTimeout(debounceTimer);
@@ -149,7 +151,7 @@ const EmployeeHeader = () => {
               }, 350);
               setDebounceTimer(t);
             }}
-            onKeyDown={(e) => {
+            onKeyDown={e => {
               if (e.key === 'Enter') {
                 if (debounceTimer) window.clearTimeout(debounceTimer);
                 triggerFetch();
@@ -161,7 +163,7 @@ const EmployeeHeader = () => {
             size='small'
             value={sort}
             displayEmpty
-            onChange={(e) => {
+            onChange={e => {
               setSort(e.target.value as string);
               setFilters({ sort: e.target.value as string });
               triggerFetch();

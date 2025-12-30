@@ -28,8 +28,10 @@ const EmployeeFilterPanel: React.FC<Props> = ({ onClose }) => {
   const [selectedRole, setSelectedRole] = useState('');
 
   const [hasFetchedRoles, setHasFetchedRoles] = useState(false);
-  const [hasFetchedDepartmentsOnce, setHasFetchedDepartmentsOnce] = useState(false);
-  const [hasFetchedDesignationsOnce, setHasFetchedDesignationsOnce] = useState(false);
+  const [hasFetchedDepartmentsOnce, setHasFetchedDepartmentsOnce] =
+    useState(false);
+  const [hasFetchedDesignationsOnce, setHasFetchedDesignationsOnce] =
+    useState(false);
 
   const {
     departments,
@@ -290,7 +292,9 @@ const EmployeeFilterPanel: React.FC<Props> = ({ onClose }) => {
         >
           <MenuItem value=''>Select role</MenuItem>
           {roles.map(r => (
-            <MenuItem key={r.id} value={String(r.id)}>{r.name}</MenuItem>
+            <MenuItem key={r.id} value={String(r.id)}>
+              {r.name}
+            </MenuItem>
           ))}
         </Select>
 
@@ -305,9 +309,15 @@ const EmployeeFilterPanel: React.FC<Props> = ({ onClose }) => {
               px: 2,
             }}
             onClick={() => {
-              setSelectedDepartments(activeDepartments.map(id => id.toString()));
-              setSelectedDesignations(activeDesignations.map(id => id.toString()));
-              setSelectedRole(activeRoles[0] != null ? activeRoles[0].toString() : '');
+              setSelectedDepartments(
+                activeDepartments.map(id => id.toString())
+              );
+              setSelectedDesignations(
+                activeDesignations.map(id => id.toString())
+              );
+              setSelectedRole(
+                activeRoles[0] != null ? activeRoles[0].toString() : ''
+              );
               setShowDeptList(false);
               setShowDesigList(false);
               onClose?.();
