@@ -7,6 +7,7 @@ export interface Project {
   priority: 'High' | 'Medium' | 'Low';
   status: 'On-Going' | 'Completed' | 'On-Hold' | 'Yet-to-start';
   completion: number;
+  rawData?: any; // Store raw backend data for table rendering
 }
 
 export const projects: Project[] = [

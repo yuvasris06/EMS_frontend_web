@@ -12,6 +12,7 @@ import {
   Breadcrumbs,
   Button,
   Chip,
+  CircularProgress,
   Drawer,
   IconButton,
   InputAdornment,
@@ -21,13 +22,14 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material';
-import React, { useMemo, useState, useCallback } from 'react';
+import React, { useMemo, useState, useCallback, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import CommonTable, { Column } from '../../Common/Table';
 import ExportDropdown from '../../Employee/Components/ExportDropdown';
-import { projects, Project } from '../../../constants/mockProjects';
+import { Project } from '../../../constants/mockProjects';
 import KanbanView from '../Components/KanbanView';
 import ProjectFilterPanel from '../Components/ProjectFilterPanel';
+import { fetchProjects } from '../../../services/projectService';
 
 const ProjectsPage: React.FC = React.memo(() => {
   const navigate = useNavigate();
@@ -38,16 +40,160 @@ const ProjectsPage: React.FC = React.memo(() => {
   const [priorityFilter, setPriorityFilter] = useState('All');
   const [statusFilter, setStatusFilter] = useState('All');
   const [showFilter, setShowFilter] = useState(false);
+  
+  // API state
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [totalCount, setTotalCount] = useState(0);
+  
+  // Refs to prevent duplicate API calls
+  const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const lastApiCallRef = useRef<{ page: number; search: string; sort: string } | null>(null);
+  const isInitialMountRef = useRef(true);
+  const previousPageRef = useRef(page);
+  const previousSearchRef = useRef(searchQuery);
+  const isResettingPageRef = useRef(false);
 
+  // Fetch projects from API with debounced search
+  useEffect(() => {
+    // Clear previous timeout
+    if (searchTimeoutRef.current) {
+      clearTimeout(searchTimeoutRef.current);
+      searchTimeoutRef.current = null;
+    }
+
+    const makeApiCall = async (searchValue: string, currentPage: number) => {
+      const currentSearch = searchValue || '';
+      const currentSort = 'desc';
+      
+      // Prevent duplicate API calls with the same parameters
+      if (
+        lastApiCallRef.current &&
+        lastApiCallRef.current.page === currentPage &&
+        lastApiCallRef.current.search === currentSearch &&
+        lastApiCallRef.current.sort === currentSort
+      ) {
+        return; // Skip duplicate call
+      }
+
+      // Update last API call parameters
+      lastApiCallRef.current = { 
+        page: currentPage, 
+        search: currentSearch,
+        sort: currentSort 
+      };
+
+      setLoading(true);
+      setError(null);
+      
+      try {
+        // Always use server-side pagination (filters are applied client-side)
+        const response = await fetchProjects(currentPage + 1, rowsPerPage, {
+          search: currentSearch || undefined,
+          sort: currentSort,
+        });
+
+        if (response.page && Array.isArray(response.page)) {
+          // Transform backend data to frontend format
+          const transformedProjects: Project[] = response.page.map((proj: any) => ({
+            id: proj.id,
+            name: proj.project_name || '',
+            teamHead: proj.team_head_names?.[0] || 'N/A',
+            team: proj.team_member_names || [],
+            deadline: proj.deadline
+              ? new Date(proj.deadline).toLocaleDateString('en-GB', {
+                  day: '2-digit',
+                  month: '2-digit',
+                  year: 'numeric',
+                })
+              : 'N/A',
+            priority: capitalizeFirst(proj.priority || 'low') as 'High' | 'Medium' | 'Low',
+            status: formatStatus(proj.status || 'yet-to-start'),
+            completion: proj.completion || 0,
+            // Store raw data for table rendering
+            rawData: proj,
+          }));
+
+          setProjects(transformedProjects);
+          setTotalCount(response.totalCount || 0);
+        } else {
+          setProjects([]);
+          setTotalCount(0);
+        }
+      } catch (err: any) {
+        console.error('Error fetching projects:', err);
+        setError(err?.message || 'Failed to load projects');
+        setProjects([]);
+        setTotalCount(0);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    // Determine if this is a page change or search change
+    const isPageChange = previousPageRef.current !== page;
+    const isSearchChange = previousSearchRef.current !== searchQuery;
+
+    // Skip if we're resetting page due to search change
+    if (isResettingPageRef.current && isPageChange && page === 0) {
+      isResettingPageRef.current = false;
+      previousPageRef.current = page;
+      return; // Don't make API call, wait for search debounce
+    }
+
+    // On initial mount, call immediately without debounce
+    if (isInitialMountRef.current) {
+      isInitialMountRef.current = false;
+      previousPageRef.current = page;
+      previousSearchRef.current = searchQuery;
+      makeApiCall(searchQuery, page);
+    } else if (isPageChange && !isResettingPageRef.current) {
+      // Page change - call immediately (no debounce)
+      previousPageRef.current = page;
+      makeApiCall(searchQuery, page);
+    } else if (isSearchChange) {
+      // Search change - debounce the call and reset to page 0
+      previousSearchRef.current = searchQuery;
+      // Reset page immediately (before debounce) to avoid double call
+      if (page !== 0) {
+        isResettingPageRef.current = true;
+        setPage(0);
+      }
+      searchTimeoutRef.current = setTimeout(() => {
+        makeApiCall(searchQuery, 0); // Always use page 0 for new search
+        isResettingPageRef.current = false;
+      }, 500);
+    }
+
+    return () => {
+      if (searchTimeoutRef.current) {
+        clearTimeout(searchTimeoutRef.current);
+        searchTimeoutRef.current = null;
+      }
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page, rowsPerPage, searchQuery]);
+
+  // Helper function to capitalize first letter
+  const capitalizeFirst = (str: string): string => {
+    return str.charAt(0).toUpperCase() + str.slice(1);
+  };
+
+  // Helper function to format status
+  const formatStatus = (status: string): 'On-Going' | 'Completed' | 'On-Hold' | 'Yet-to-start' => {
+    const statusMap: Record<string, 'On-Going' | 'Completed' | 'On-Hold' | 'Yet-to-start'> = {
+      'on-going': 'On-Going',
+      'completed': 'Completed',
+      'on-hold': 'On-Hold',
+      'yet-to-start': 'Yet-to-start',
+    };
+    return statusMap[status.toLowerCase()] || 'Yet-to-start';
+  };
+
+  // Client-side filtering for priority and status (since backend filter may not be fully implemented)
   const filteredProjects = useMemo(() => {
     let filtered = projects;
-
-    // Search filter
-    if (searchQuery.trim()) {
-      filtered = filtered.filter(project =>
-        project.name.toLowerCase().includes(searchQuery.toLowerCase())
-      );
-    }
 
     // Priority filter
     if (priorityFilter !== 'All') {
@@ -62,7 +208,7 @@ const ProjectsPage: React.FC = React.memo(() => {
     }
 
     return filtered;
-  }, [searchQuery, priorityFilter, statusFilter]);
+  }, [projects, priorityFilter, statusFilter]);
 
   const paginatedProjects = useMemo(
     () =>
@@ -70,7 +216,7 @@ const ProjectsPage: React.FC = React.memo(() => {
         page * rowsPerPage,
         page * rowsPerPage + rowsPerPage
       ),
-    [filteredProjects, page]
+    [filteredProjects, page, rowsPerPage]
   );
 
   const handleChangePage = useCallback((_event: unknown, newPage: number) => {
@@ -94,9 +240,9 @@ const ProjectsPage: React.FC = React.memo(() => {
       case 'High':
         return { bg: '#FEE2E2', color: '#991B1B', border: '#991B1B' };
       case 'Medium':
-        return { bg: '#D1FAE5', color: '#065F46', border: '#065F46' };
-      case 'Low':
         return { bg: '#FEF3C7', color: '#92400E', border: '#92400E' };
+      case 'Low':
+        return { bg: '#D1FAE5', color: '#065F46', border: '#065F46' };
       default:
         return { bg: '#E5E7EB', color: '#374151', border: '#374151' };
     }
@@ -123,18 +269,30 @@ const ProjectsPage: React.FC = React.memo(() => {
         header: 'S.No',
         accessor: 'id',
         minWidth: 80,
-        render: (_val, _row, index) =>
-          String(page * rowsPerPage + index + 1).padStart(2, '0'),
+        align: 'center',
+        render: (_val, _row, index) => (
+          <Typography sx={{ fontSize: 13, fontWeight: 500, color: '#111827' }}>
+            {page * rowsPerPage + index + 1}
+          </Typography>
+        ),
       },
       {
         header: 'Project ID',
         accessor: 'id',
-        minWidth: 100,
+        minWidth: 120,
+        render: (_val, _row, index) => {
+          const projectNumber = String(page * rowsPerPage + index + 1).padStart(3, '0');
+          return (
+            <Typography sx={{ fontSize: 13, fontWeight: 500, color: '#111827' }}>
+              PRO-{projectNumber}
+            </Typography>
+          );
+        },
       },
       {
         header: 'Project name',
         accessor: 'name',
-        minWidth: 180,
+        minWidth: 200,
         render: (value, row) => (
           <Typography
             sx={{
@@ -154,53 +312,59 @@ const ProjectsPage: React.FC = React.memo(() => {
         header: 'Team head',
         accessor: 'teamHead',
         minWidth: 150,
-        render: value => (
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-            <Avatar
-              sx={{
-                width: 28,
-                height: 28,
-                fontSize: 13,
-                bgcolor: '#E5E7EB',
-                color: '#111827',
-              }}
-            >
-              {value.charAt(0)}
-            </Avatar>
-            <Typography
-              sx={{ fontSize: 13, fontWeight: 500, color: '#111827' }}
-            >
-              {value}
-            </Typography>
-          </Box>
-        ),
+        render: (value, row) => {
+          const teamHeadName = row.rawData?.team_head_names?.[0] || value || 'N/A';
+          return (
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+              <Avatar
+                sx={{
+                  width: 28,
+                  height: 28,
+                  fontSize: 13,
+                  bgcolor: '#E5E7EB',
+                  color: '#111827',
+                }}
+              >
+                {teamHeadName !== 'N/A' ? teamHeadName.charAt(0).toUpperCase() : 'N'}
+              </Avatar>
+              <Typography
+                sx={{ fontSize: 13, fontWeight: 500, color: '#111827' }}
+              >
+                {teamHeadName}
+              </Typography>
+            </Box>
+          );
+        },
       },
       {
-        header: 'Teams',
+        header: 'Team members',
         accessor: 'team',
-        minWidth: 120,
-        align: 'center',
-        render: value => (
-          <Box
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 0.5,
-            }}
-          >
-            {value.map((emoji: string, idx: number) => (
-              <Typography key={idx} sx={{ fontSize: 20 }}>
-                {emoji}
+        minWidth: 180,
+        render: (value, row) => {
+          const teamMembers = row.rawData?.team_member_names || value || [];
+          if (teamMembers.length === 0) {
+            return (
+              <Typography sx={{ fontSize: 13, color: '#9CA3AF' }}>
+                No members
               </Typography>
-            ))}
-          </Box>
-        ),
+            );
+          }
+          return (
+            <Typography sx={{ fontSize: 13, fontWeight: 500, color: '#111827' }}>
+              {teamMembers.join(', ')}
+            </Typography>
+          );
+        },
       },
       {
         header: 'Deadline',
         accessor: 'deadline',
         minWidth: 130,
+        render: (value) => (
+          <Typography sx={{ fontSize: 13, fontWeight: 500, color: '#111827' }}>
+            {value}
+          </Typography>
+        ),
       },
       {
         header: 'Priority',
@@ -459,7 +623,6 @@ const ProjectsPage: React.FC = React.memo(() => {
                 value={searchQuery}
                 onChange={e => {
                   setSearchQuery(e.target.value);
-                  setPage(0);
                 }}
                 InputProps={{
                   startAdornment: (
@@ -664,7 +827,56 @@ const ProjectsPage: React.FC = React.memo(() => {
               </Box>
             )}
 
-          {viewMode === 'grid' ? (
+          {loading ? (
+            <Box
+              sx={{
+                flex: 1,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                minHeight: 400,
+              }}
+            >
+              <CircularProgress />
+            </Box>
+          ) : error ? (
+            <Box
+              sx={{
+                flex: 1,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                minHeight: 400,
+                flexDirection: 'column',
+                gap: 2,
+              }}
+            >
+              <Typography color='error'>{error}</Typography>
+              <Button
+                variant='outlined'
+                onClick={() => {
+                  setError(null);
+                  setPage(0);
+                }}
+              >
+                Retry
+              </Button>
+            </Box>
+          ) : projects.length === 0 ? (
+            <Box
+              sx={{
+                flex: 1,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                minHeight: 400,
+              }}
+            >
+              <Typography color='text.secondary'>
+                No projects found
+              </Typography>
+            </Box>
+          ) : viewMode === 'grid' ? (
             <Box sx={{ flex: 1, overflow: 'auto' }}>
               <KanbanView
                 projects={filteredProjects}
@@ -696,7 +908,11 @@ const ProjectsPage: React.FC = React.memo(() => {
               </Box>
               <TablePagination
                 component='div'
-                count={filteredProjects.length}
+                count={
+                  priorityFilter !== 'All' || statusFilter !== 'All'
+                    ? filteredProjects.length
+                    : totalCount
+                }
                 page={page}
                 onPageChange={handleChangePage}
                 rowsPerPage={rowsPerPage}

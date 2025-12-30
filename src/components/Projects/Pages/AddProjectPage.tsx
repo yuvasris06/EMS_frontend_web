@@ -1,6 +1,7 @@
 import HomeIcon from '@mui/icons-material/Home';
 import CloseIcon from '@mui/icons-material/Close';
 import {
+  Autocomplete,
   Box,
   Breadcrumbs,
   Button,
@@ -14,9 +15,17 @@ import {
   Theme,
 } from '@mui/material';
 import dayjs, { Dayjs } from 'dayjs';
-import React, { useState, useRef, useCallback } from 'react';
+import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
+import { fetchEmployees } from '../../../services/employeeService';
+
+interface Employee {
+  id: string;
+  name: string;
+  employeeCode?: string;
+  roleId?: number;
+}
 
 interface ProjectFormData {
   projectName: string;
@@ -27,9 +36,9 @@ interface ProjectFormData {
   endDate: Dayjs | null;
   status: string;
   priority: string;
-  teamMembers: string[];
-  teamHead: string[];
-  projectManager: string[];
+  teamMembers: string[]; // Employee IDs
+  teamHead: string[]; // Employee IDs
+  projectManager: string[]; // Employee IDs
   description: string;
 }
 
@@ -89,15 +98,50 @@ const FieldGrid: React.FC<{
   </Box>
 );
 
+// High-level role IDs: Super Admin (1), Admin (2), HR (3), Manager (5), Team Lead (6)
+const HIGH_LEVEL_ROLE_IDS = [1, 2, 3, 5, 6];
+
 const AddProjectPage: React.FC = () => {
   const navigate = useNavigate();
   const [formData, setFormData] = useState<ProjectFormData>(INITIAL_FORM_STATE);
-  const [newTeamMember, setNewTeamMember] = useState('');
-  const [newTeamHead, setNewTeamHead] = useState('');
-  const [newProjectManager, setNewProjectManager] = useState('');
-  const teamMemberInputRef = useRef<HTMLInputElement>(null);
-  const teamHeadInputRef = useRef<HTMLInputElement>(null);
-  const projectManagerInputRef = useRef<HTMLInputElement>(null);
+  const [allEmployees, setAllEmployees] = useState<Employee[]>([]);
+  const [highLevelEmployees, setHighLevelEmployees] = useState<Employee[]>([]);
+  const [loadingEmployees, setLoadingEmployees] = useState(false);
+  const [teamMemberInput, setTeamMemberInput] = useState('');
+  const [teamHeadInput, setTeamHeadInput] = useState('');
+  const [projectManagerInput, setProjectManagerInput] = useState('');
+
+  // Fetch employees on component mount
+  useEffect(() => {
+    const loadEmployees = async () => {
+      setLoadingEmployees(true);
+      try {
+        const response = await fetchEmployees(1, 1000);
+        const employees = response?.page || response?.data?.page || [];
+        
+        const mappedEmployees: Employee[] = employees.map((emp: any) => ({
+          id: emp.id || emp.employee_id,
+          name: emp.name || 'Unknown',
+          employeeCode: emp.employeeCode || emp.employee_code,
+          roleId: emp.roleId || emp.role?.id || emp.role_id,
+        }));
+
+        setAllEmployees(mappedEmployees);
+        
+        // Filter high-level employees for project manager
+        const highLevel = mappedEmployees.filter((emp: Employee) => 
+          emp.roleId && HIGH_LEVEL_ROLE_IDS.includes(emp.roleId)
+        );
+        setHighLevelEmployees(highLevel);
+      } catch (error) {
+        console.error('Error fetching employees:', error);
+      } finally {
+        setLoadingEmployees(false);
+      }
+    };
+
+    loadEmployees();
+  }, []);
 
   const handleInputChange = useCallback(
     (field: keyof ProjectFormData, value: any) => {
@@ -106,73 +150,30 @@ const AddProjectPage: React.FC = () => {
     []
   );
 
-  const handleAddTeamMember = () => {
-    if (
-      newTeamMember.trim() &&
-      !formData.teamMembers.includes(newTeamMember.trim())
-    ) {
-      handleInputChange('teamMembers', [
-        ...formData.teamMembers,
-        newTeamMember.trim(),
-      ]);
-      setNewTeamMember('');
-      setTimeout(() => {
-        if (teamMemberInputRef.current) {
-          teamMemberInputRef.current.focus();
-        }
-      }, 10);
-    }
-  };
-
-  const handleRemoveTeamMember = (member: string) => {
+  const handleRemoveTeamMember = (memberId: string) => {
     handleInputChange(
       'teamMembers',
-      formData.teamMembers.filter(m => m !== member)
+      formData.teamMembers.filter(m => m !== memberId)
     );
   };
 
-  const handleAddTeamHead = () => {
-    if (newTeamHead.trim() && !formData.teamHead.includes(newTeamHead.trim())) {
-      handleInputChange('teamHead', [...formData.teamHead, newTeamHead.trim()]);
-      setNewTeamHead('');
-      requestAnimationFrame(() => {
-        if (teamHeadInputRef.current) {
-          teamHeadInputRef.current.focus();
-        }
-      });
-    }
-  };
-
-  const handleRemoveTeamHead = (head: string) => {
+  const handleRemoveTeamHead = (headId: string) => {
     handleInputChange(
       'teamHead',
-      formData.teamHead.filter(h => h !== head)
+      formData.teamHead.filter(h => h !== headId)
     );
   };
 
-  const handleAddProjectManager = () => {
-    if (
-      newProjectManager.trim() &&
-      !formData.projectManager.includes(newProjectManager.trim())
-    ) {
-      handleInputChange('projectManager', [
-        ...formData.projectManager,
-        newProjectManager.trim(),
-      ]);
-      setNewProjectManager('');
-      requestAnimationFrame(() => {
-        if (projectManagerInputRef.current) {
-          projectManagerInputRef.current.focus();
-        }
-      });
-    }
-  };
-
-  const handleRemoveProjectManager = (manager: string) => {
+  const handleRemoveProjectManager = (managerId: string) => {
     handleInputChange(
       'projectManager',
-      formData.projectManager.filter(m => m !== manager)
+      formData.projectManager.filter(m => m !== managerId)
     );
+  };
+
+  const getEmployeeName = (employeeId: string, employees: Employee[]): string => {
+    const employee = employees.find(emp => emp.id === employeeId);
+    return employee?.name || 'Unknown';
   };
 
   const handleCancel = useCallback(() => {
@@ -423,89 +424,57 @@ const AddProjectPage: React.FC = () => {
                   >
                     Team Members
                   </Typography>
-                  <Box
-                    sx={{
-                      border: '1px solid #E0E0E0',
-                      borderRadius: 1,
-                      p: 1.5,
-                      minHeight: 56,
-                      display: 'flex',
-                      flexWrap: 'wrap',
-                      gap: 1,
-                      alignItems: 'center',
-                      backgroundColor: '#F8F7FA',
-                      '&:hover': {
-                        borderColor: '#9CA3AF',
-                      },
-                      '&:focus-within': {
-                        borderColor: '#1A165B',
-                        borderWidth: 2,
-                      },
+                  <Autocomplete
+                    multiple
+                    options={allEmployees.filter(
+                      emp => !formData.teamMembers.includes(emp.id)
+                    )}
+                    getOptionLabel={(option) => option.name}
+                    value={allEmployees.filter(emp =>
+                      formData.teamMembers.includes(emp.id)
+                    )}
+                    onChange={(_, newValue) => {
+                      handleInputChange(
+                        'teamMembers',
+                        newValue.map(emp => emp.id)
+                      );
                     }}
-                  >
-                    {formData.teamMembers.map(member => (
-                      <Chip
-                        key={member}
-                        label={member}
-                        onDelete={() => handleRemoveTeamMember(member)}
-                        deleteIcon={<CloseIcon sx={{ fontSize: 16 }} />}
-                        sx={{
-                          height: 28,
-                          fontSize: 13,
-                          backgroundColor: '#E5E7EB',
-                          color: '#111827',
-                          '& .MuiChip-deleteIcon': {
-                            color: '#6B7280',
-                            '&:hover': {
-                              color: '#111827',
-                            },
-                          },
-                        }}
-                      />
-                    ))}
-                    <Box
-                      sx={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 1,
-                        flex: 1,
-                        minWidth: 120,
-                      }}
-                      data-chip-input
-                    >
+                    inputValue={teamMemberInput}
+                    onInputChange={(_, newInputValue) => {
+                      setTeamMemberInput(newInputValue);
+                    }}
+                    loading={loadingEmployees}
+                    renderInput={(params) => (
                       <TextField
-                        inputRef={teamMemberInputRef}
-                        placeholder='Add new'
-                        value={newTeamMember}
-                        onChange={e => setNewTeamMember(e.target.value)}
-                        onKeyDown={e => {
-                          if (e.key === 'Enter') {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            handleAddTeamMember();
-                          }
-                        }}
-                        autoComplete='off'
-                        size='small'
-                        InputProps={{
-                          disableUnderline: true,
-                          sx: {
-                            fontSize: 13,
-                            '& input': {
-                              padding: 0,
-                            },
-                          },
-                        }}
-                        sx={{
-                          flex: 1,
-                          '& .MuiInputBase-root': {
-                            border: 'none',
-                            backgroundColor: 'transparent',
-                          },
-                        }}
+                        {...params}
+                        placeholder='Select employees'
+                        sx={fieldStyle}
                       />
-                    </Box>
-                  </Box>
+                    )}
+                    renderTags={(value, getTagProps) =>
+                      value.map((option, index) => (
+                        <Chip
+                          {...getTagProps({ index })}
+                          key={option.id}
+                          label={option.name}
+                          onDelete={() => handleRemoveTeamMember(option.id)}
+                          deleteIcon={<CloseIcon sx={{ fontSize: 16 }} />}
+                          sx={{
+                            height: 28,
+                            fontSize: 13,
+                            backgroundColor: '#E5E7EB',
+                            color: '#111827',
+                            '& .MuiChip-deleteIcon': {
+                              color: '#6B7280',
+                              '&:hover': {
+                                color: '#111827',
+                              },
+                            },
+                          }}
+                        />
+                      ))
+                    }
+                  />
                 </Box>
                 <Box>
                   <Typography
@@ -516,86 +485,57 @@ const AddProjectPage: React.FC = () => {
                   >
                     Team Head
                   </Typography>
-                  <Box
-                    sx={{
-                      border: '1px solid #E0E0E0',
-                      borderRadius: 1,
-                      p: 1.5,
-                      minHeight: 56,
-                      display: 'flex',
-                      flexWrap: 'wrap',
-                      gap: 1,
-                      alignItems: 'center',
-                      backgroundColor: '#F8F7FA',
-                      '&:hover': {
-                        borderColor: '#9CA3AF',
-                      },
-                      '&:focus-within': {
-                        borderColor: '#1A165B',
-                        borderWidth: 2,
-                      },
+                  <Autocomplete
+                    multiple
+                    options={allEmployees.filter(
+                      emp => !formData.teamHead.includes(emp.id)
+                    )}
+                    getOptionLabel={(option) => option.name}
+                    value={allEmployees.filter(emp =>
+                      formData.teamHead.includes(emp.id)
+                    )}
+                    onChange={(_, newValue) => {
+                      handleInputChange(
+                        'teamHead',
+                        newValue.map(emp => emp.id)
+                      );
                     }}
-                  >
-                    {formData.teamHead.map(head => (
-                      <Chip
-                        key={head}
-                        label={head}
-                        onDelete={() => handleRemoveTeamHead(head)}
-                        deleteIcon={<CloseIcon sx={{ fontSize: 16 }} />}
-                        sx={{
-                          height: 28,
-                          fontSize: 13,
-                          backgroundColor: '#E5E7EB',
-                          color: '#111827',
-                          '& .MuiChip-deleteIcon': {
-                            color: '#6B7280',
-                            '&:hover': {
-                              color: '#111827',
-                            },
-                          },
-                        }}
-                      />
-                    ))}
-                    <Box
-                      sx={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 1,
-                        flex: 1,
-                        minWidth: 120,
-                      }}
-                    >
+                    inputValue={teamHeadInput}
+                    onInputChange={(_, newInputValue) => {
+                      setTeamHeadInput(newInputValue);
+                    }}
+                    loading={loadingEmployees}
+                    renderInput={(params) => (
                       <TextField
-                        inputRef={teamHeadInputRef}
-                        placeholder='Add new'
-                        value={newTeamHead}
-                        onChange={event => setNewTeamHead(event.target.value)}
-                        onKeyDown={event => {
-                          if (event.key === 'Enter') {
-                            event.preventDefault();
-                            handleAddTeamHead();
-                          }
-                        }}
-                        size='small'
-                        InputProps={{
-                          disableUnderline: true,
-                          sx: {
-                            fontSize: 13,
-                            '& input': {
-                              padding: 0,
-                            },
-                          },
-                        }}
-                        sx={{
-                          flex: 1,
-                          '& .MuiInputBase-root': {
-                            border: 'none',
-                            backgroundColor: 'transparent',
-                          },
-                        }}
+                        {...params}
+                        placeholder='Select team head'
+                        sx={fieldStyle}
                       />
-                    </Box>
-                  </Box>
+                    )}
+                    renderTags={(value, getTagProps) =>
+                      value.map((option, index) => (
+                        <Chip
+                          {...getTagProps({ index })}
+                          key={option.id}
+                          label={option.name}
+                          onDelete={() => handleRemoveTeamHead(option.id)}
+                          deleteIcon={<CloseIcon sx={{ fontSize: 16 }} />}
+                          sx={{
+                            height: 28,
+                            fontSize: 13,
+                            backgroundColor: '#E5E7EB',
+                            color: '#111827',
+                            '& .MuiChip-deleteIcon': {
+                              color: '#6B7280',
+                              '&:hover': {
+                                color: '#111827',
+                              },
+                            },
+                          }}
+                        />
+                      ))
+                    }
+                  />
                 </Box>
               </FieldGrid>
               <FieldGrid columns={{ xs: 1, sm: 2 }} sx={{ mt: 2 }}>
@@ -606,90 +546,60 @@ const AddProjectPage: React.FC = () => {
                     mb={1}
                     sx={{ fontSize: '0.85rem', color: '#7C7C7C' }}
                   >
-                    Project Manager
+                    Project Manager (High Level Only)
                   </Typography>
-                  <Box
-                    sx={{
-                      border: '1px solid #E0E0E0',
-                      borderRadius: 1,
-                      p: 1.5,
-                      minHeight: 56,
-                      display: 'flex',
-                      flexWrap: 'wrap',
-                      gap: 1,
-                      alignItems: 'center',
-                      backgroundColor: '#F8F7FA',
-                      '&:hover': {
-                        borderColor: '#9CA3AF',
-                      },
-                      '&:focus-within': {
-                        borderColor: '#1A165B',
-                        borderWidth: 2,
-                      },
+                  <Autocomplete
+                    multiple
+                    options={highLevelEmployees.filter(
+                      emp => !formData.projectManager.includes(emp.id)
+                    )}
+                    getOptionLabel={(option) => option.name}
+                    value={highLevelEmployees.filter(emp =>
+                      formData.projectManager.includes(emp.id)
+                    )}
+                    onChange={(_, newValue) => {
+                      handleInputChange(
+                        'projectManager',
+                        newValue.map(emp => emp.id)
+                      );
                     }}
-                  >
-                    {formData.projectManager.map(manager => (
-                      <Chip
-                        key={manager}
-                        label={manager}
-                        onDelete={() => handleRemoveProjectManager(manager)}
-                        deleteIcon={<CloseIcon sx={{ fontSize: 16 }} />}
-                        sx={{
-                          height: 28,
-                          fontSize: 13,
-                          backgroundColor: '#E5E7EB',
-                          color: '#111827',
-                          '& .MuiChip-deleteIcon': {
-                            color: '#6B7280',
-                            '&:hover': {
-                              color: '#111827',
-                            },
-                          },
-                        }}
-                      />
-                    ))}
-                    <Box
-                      sx={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 1,
-                        flex: 1,
-                        minWidth: 120,
-                      }}
-                    >
+                    inputValue={projectManagerInput}
+                    onInputChange={(_, newInputValue) => {
+                      setProjectManagerInput(newInputValue);
+                    }}
+                    loading={loadingEmployees}
+                    renderInput={(params) => (
                       <TextField
-                        inputRef={projectManagerInputRef}
-                        placeholder='Add new'
-                        value={newProjectManager}
-                        onChange={event =>
-                          setNewProjectManager(event.target.value)
-                        }
-                        onKeyDown={event => {
-                          if (event.key === 'Enter') {
-                            event.preventDefault();
-                            handleAddProjectManager();
-                          }
-                        }}
-                        size='small'
-                        InputProps={{
-                          disableUnderline: true,
-                          sx: {
-                            fontSize: 13,
-                            '& input': {
-                              padding: 0,
-                            },
-                          },
-                        }}
-                        sx={{
-                          flex: 1,
-                          '& .MuiInputBase-root': {
-                            border: 'none',
-                            backgroundColor: 'transparent',
-                          },
-                        }}
+                        {...params}
+                        placeholder='Select project manager'
+                        helperText='Only high-level employees (Admin, Manager, HR, Team Lead)'
+                        sx={fieldStyle}
                       />
-                    </Box>
-                  </Box>
+                    )}
+                    renderTags={(value, getTagProps) =>
+                      value.map((option, index) => (
+                        <Chip
+                          {...getTagProps({ index })}
+                          key={option.id}
+                          label={option.name}
+                          onDelete={() => handleRemoveProjectManager(option.id)}
+                          deleteIcon={<CloseIcon sx={{ fontSize: 16 }} />}
+                          sx={{
+                            height: 28,
+                            fontSize: 13,
+                            backgroundColor: '#E5E7EB',
+                            color: '#111827',
+                            '& .MuiChip-deleteIcon': {
+                              color: '#6B7280',
+                              '&:hover': {
+                                color: '#111827',
+                              },
+                            },
+                          }}
+                        />
+                      ))
+                    }
+                  />
                 </Box>
               </FieldGrid>
               <Box sx={{ mt: 2 }}>

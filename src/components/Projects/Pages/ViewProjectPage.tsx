@@ -7,60 +7,107 @@ import {
   Breadcrumbs,
   Button,
   Chip,
+  CircularProgress,
   LinearProgress,
   Paper,
   Typography,
 } from '@mui/material';
-import React, { useMemo, useCallback } from 'react';
+import React, { useMemo, useCallback, useEffect, useState, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { projects, Project } from '../../../constants/mockProjects';
 import NotesAndTasksPanel from '../Components/NotesAndTasksPanel';
+import { getProjectById } from '../../../services/projectService';
+import { ProjectViewResponse } from '../../../services/projectService';
 
 const ViewProjectPage: React.FC = () => {
   const { projectId } = useParams<{ projectId: string }>();
   const navigate = useNavigate();
 
-  const project = useMemo(
-    () => projects.find(item => item.id === projectId),
-    [projectId]
-  );
+  // API state
+  const [project, setProject] = useState<ProjectViewResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  
+  // Ref to prevent duplicate API calls
+  const lastFetchedIdRef = useRef<string | null>(null);
+  const isFetchingRef = useRef(false);
 
-  if (!project) {
-    return (
-      <Box
-        sx={{
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          minHeight: '60vh',
-        }}
-      >
-        <Typography variant='h6' color='text.secondary'>
-          Project not found.
-        </Typography>
-      </Box>
-    );
-  }
+  // Fetch project data from API
+  useEffect(() => {
+    const loadProject = async () => {
+      if (!projectId) {
+        setError('Project ID is required');
+        setLoading(false);
+        return;
+      }
 
-  // Mock data for project details (extend Project interface as needed)
-  const projectDetails = {
-    client: 'Jacob',
-    createdOn: '14 Nov 2024',
-    startedOn: '20 Nov 2024',
-    dueDate: '10 Jan 2025',
-    priority: 'Medium',
-    createdBy: 'Renjith',
-    tasksDone: 40,
-    totalTasks: 100,
-    status: 'On-Hold',
-    teamMembers: ['Santhosh', 'Ashanthini', 'Yuvasri'],
-    teamLeader: 'Ajith Kumar',
-    projectManager: 'Renjith',
-    deadline: '10 Jan 2025',
-    description:
-      'A brief elaboration on the headline, highlighting key benefits or unique selling points.',
-  };
+      // If projectId changed, reset the refs to allow fetching
+      if (lastFetchedIdRef.current && lastFetchedIdRef.current !== projectId) {
+        lastFetchedIdRef.current = null;
+        isFetchingRef.current = false;
+      }
 
+      // Prevent duplicate calls for the same project ID
+      if (lastFetchedIdRef.current === projectId || isFetchingRef.current) {
+        return;
+      }
+
+      // Mark as fetching and update last fetched ID
+      isFetchingRef.current = true;
+      lastFetchedIdRef.current = projectId;
+
+      setLoading(true);
+      setError(null);
+
+      try {
+        const projectData = await getProjectById(projectId);
+        if (projectData) {
+          setProject(projectData);
+        } else {
+          setError('Project not found');
+        }
+      } catch (err: any) {
+        console.error('Error fetching project:', err);
+        setError(err?.message || 'Failed to load project');
+      } finally {
+        setLoading(false);
+        isFetchingRef.current = false;
+      }
+    };
+
+    loadProject();
+  }, [projectId]);
+
+  // Helper function to format date
+  const formatDate = useCallback((dateString?: string | null): string => {
+    if (!dateString) return 'N/A';
+    try {
+      return new Date(dateString).toLocaleDateString('en-GB', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+      });
+    } catch {
+      return 'N/A';
+    }
+  }, []);
+
+  // Helper function to capitalize first letter
+  const capitalizeFirst = useCallback((str: string): string => {
+    return str.charAt(0).toUpperCase() + str.slice(1);
+  }, []);
+
+  // Helper function to format status
+  const formatStatus = useCallback((status: string): string => {
+    const statusMap: Record<string, string> = {
+      'on-going': 'On-Going',
+      'completed': 'Completed',
+      'on-hold': 'On-Hold',
+      'yet-to-start': 'Yet-to-start',
+    };
+    return statusMap[status.toLowerCase()] || status;
+  }, []);
+
+  // Helper function to get status color
   const getStatusColor = useCallback((status: string) => {
     switch (status) {
       case 'On-Going':
@@ -76,10 +123,77 @@ const ViewProjectPage: React.FC = () => {
     }
   }, []);
 
-  const statusColors = getStatusColor(projectDetails.status);
-  const completionPercentage = Math.round(
-    (projectDetails.tasksDone / projectDetails.totalTasks) * 100
-  );
+  // Transform project data for display
+  const projectDetails = useMemo(() => {
+    if (!project) return null;
+
+    return {
+      client: project.client_name || 'N/A',
+      createdOn: formatDate(project.created_at),
+      startedOn: formatDate(project.start_date),
+      dueDate: formatDate(project.end_date),
+      deadline: formatDate(project.deadline),
+      priority: capitalizeFirst(project.priority || 'low'),
+      status: formatStatus(project.status || 'yet-to-start'),
+      description: project.description || 'No description available',
+      completion: project.completion || 0,
+      teamMembers: project.team_member_names || [],
+      teamLeader: project.team_head_names?.[0] || 'N/A',
+      projectManager: project.project_manager_names?.[0] || 'N/A',
+      projectName: project.project_name || 'N/A',
+      projectValue: project.project_value,
+      priceType: project.price_type,
+      createdBy: project.created_by || 'N/A',
+    };
+  }, [project, formatDate, capitalizeFirst, formatStatus]);
+
+  // Calculate status colors and completion (only if projectDetails exists)
+  const statusColors = projectDetails
+    ? getStatusColor(projectDetails.status)
+    : { bg: '#E5E7EB', color: '#374151' };
+  const completionPercentage = projectDetails?.completion || 0;
+
+  // Loading state
+  if (loading) {
+    return (
+      <Box
+        sx={{
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          minHeight: '60vh',
+        }}
+      >
+        <CircularProgress />
+      </Box>
+    );
+  }
+
+  // Error state
+  if (error || !project || !projectDetails) {
+    return (
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'center',
+          alignItems: 'center',
+          minHeight: '60vh',
+          gap: 2,
+        }}
+      >
+        <Typography variant='h6' color='error'>
+          {error || 'Project not found'}
+        </Typography>
+        <Button
+          variant='outlined'
+          onClick={() => navigate('/projects')}
+        >
+          Back to Projects
+        </Button>
+      </Box>
+    );
+  }
 
   return (
     <Box
@@ -131,6 +245,7 @@ const ViewProjectPage: React.FC = () => {
         <Button
           variant='contained'
           startIcon={<EditIcon fontSize='small' />}
+          onClick={() => navigate(`/projects/edit/${projectId}`)}
           sx={{
             textTransform: 'none',
             backgroundColor: '#1A165B',
@@ -217,8 +332,7 @@ const ViewProjectPage: React.FC = () => {
                     mb: 1,
                   }}
                 >
-                  Tasks Done: {projectDetails.tasksDone}/
-                  {projectDetails.totalTasks}
+                  Completion: {completionPercentage}%
                 </Typography>
                 <LinearProgress
                   variant='determinate'
@@ -265,7 +379,7 @@ const ViewProjectPage: React.FC = () => {
                 py: 1.5,
               }}
             >
-              <Typography fontWeight={600}>{project.name}</Typography>
+              <Typography fontWeight={600}>{projectDetails.projectName}</Typography>
             </Box>
             <Box
               sx={{
@@ -307,7 +421,7 @@ const ViewProjectPage: React.FC = () => {
                   Team
                 </Typography>
                 <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-                  {projectDetails.teamMembers.map((member, index) => (
+                  {projectDetails.teamMembers.map((member: string, index: number) => (
                     <Chip
                       key={index}
                       icon={

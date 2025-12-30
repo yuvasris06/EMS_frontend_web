@@ -73,6 +73,16 @@ export const API_ENDPOINTS = {
     DELETE: (id: string | number): string => `/api/v1/announcements/${id}`,
   },
 
+  
+
+  PROJECTS: {
+    LIST: '/api/v1/projects/list',
+    CREATE: '/api/v1/projects/create',
+    VIEW: (id: string | number): string => `/api/v1/projects/${id}`,
+    UPDATE: (id: string | number): string => `/api/v1/projects/${id}`,
+    DELETE: (id: string | number): string => `/api/v1/projects/${id}`,
+  },
+
   USER: {
     PROFILE: '/user/profile',
     UPDATE: '/user/update',
