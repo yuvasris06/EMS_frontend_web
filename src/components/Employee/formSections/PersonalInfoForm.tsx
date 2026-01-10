@@ -1,5 +1,3 @@
-<<<<<<< HEAD
-=======
 import React, {
   useEffect,
   useState,
@@ -7,7 +5,6 @@ import React, {
   useMemo,
   useRef,
 } from 'react';
->>>>>>> 12bc651cba49d9fcbf8cba4d5ce82de4dc8ea4e8
 import {
   Box,
   TextField,
@@ -22,7 +19,6 @@ import {
   CircularProgress,
   SelectChangeEvent,
 } from '@mui/material';
-import React, { useEffect, useState } from 'react';
 import { z, ZodIssue } from 'zod';
 
 import { useGenderStore } from '../../../store/useGenderStore';
