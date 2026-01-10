@@ -1,5 +1,5 @@
 import DeleteIcon from '@mui/icons-material/Delete';
-import { Box, Link, IconButton, TablePagination, CircularProgress, Typography, Button } from '@mui/material';
+import { Box, Link, IconButton, TablePagination, CircularProgress, Typography, Button, Avatar } from '@mui/material';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import Swal, { SweetAlertResult } from 'sweetalert2';
@@ -12,6 +12,9 @@ import { useEmployeeFilterStore } from '../../../store/useEmployeeFilterStore';
 import { useRoleStore } from '../../../store/useRoleStore';
 import { useWorkspaceMasterStore } from '../../../store/useWorkspaceMasterStore';
 import { EMPLOYEE_PAGINATION, EMPTY_VALUE_PLACEHOLDER } from '../../../utils/employeeConstants';
+import CommonTable, { Column } from '../../Common/Table';
+import StatusBadge from '../../Common/StatusBadge';
+import BooleanBadge from '../../Common/BooleanBadge';
 
 interface Employee {
   id: string;
@@ -172,6 +175,7 @@ const handleDelete = useCallback(async (id: string) => {
               e.employeeCode ||
               EMPTY_VALUE_PLACEHOLDER,
             name: e.name || e.fullName || e.personal?.fullName || EMPTY_VALUE_PLACEHOLDER,
+            profilePic: e.profile_pic || e.profilePic || e.personal?.profilePic || e.personal?.profile_pic || e.avatar || null,
             department: departmentName,
             email:
               e.email ||
@@ -318,14 +322,14 @@ const handleDelete = useCallback(async (id: string) => {
     {
       header: 'S.No',
       accessor: 'id',
-      render: (_val, _row, index) =>
+      render: (_val: any, _row: Employee, index: number) =>
         String(page * rowsPerPage + index + 1).padStart(2, '0'),
     },
     { header: 'Employee Code', accessor: 'displayId' },
     {
       header: 'Employee Name',
       accessor: 'name',
-      render: (_val, row) => (
+      render: (_val: any, row: Employee) => (
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
           <Avatar
             src={row.profilePic || undefined}
@@ -353,17 +357,17 @@ const handleDelete = useCallback(async (id: string) => {
     {
       header: 'Status',
       accessor: 'status',
-      render: val => <StatusBadge status={val} />,
+      render: (val: any) => <StatusBadge status={val} />,
     },
     {
       header: 'Is Suspended',
       accessor: 'isSuspended',
-      render: val => <BooleanBadge value={val} />,
+      render: (val: any) => <BooleanBadge value={val} />,
     },
     {
       header: '',
       accessor: 'id',
-      render: (_val, row) => (
+      render: (_val: any, row: Employee) => (
         <Box sx={{ display: 'flex', gap: 5 }}>
           {row.recordId ? (
             <Link

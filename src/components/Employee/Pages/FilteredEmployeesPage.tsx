@@ -80,6 +80,8 @@ const FilteredEmployeesPage: React.FC = () => {
         employeeCode?: string;
         name?: string;
         fullName?: string;
+        profile_pic?: string | null;
+        profilePic?: string | null;
         department?: string | { name?: string };
         email?: string;
         workEmail?: string;
@@ -96,6 +98,7 @@ const FilteredEmployeesPage: React.FC = () => {
           email?: string;
           mobile?: string;
           fullName?: string;
+          profilePic?: string | null;
         };
       }
       const mapped: Row[] = list.map((e: EmployeeData, idx: number) => {
@@ -134,14 +137,14 @@ const FilteredEmployeesPage: React.FC = () => {
     {
       header: 'S.No',
       accessor: 'id',
-      render: (_val, _row, index) =>
+      render: (_val: any, _row: Row, index: number) =>
         String(page * rowsPerPage + index + 1).padStart(2, '0'),
     },
     { header: 'Employee ID', accessor: 'id' },
     {
       header: 'Employee name',
       accessor: 'name',
-      render: (_val, row) => (
+      render: (_val: any, row: Row) => (
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
           <Avatar
             src={row.profilePic || undefined}
