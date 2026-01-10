@@ -1,15 +1,17 @@
-import { Box, Button, Chip, Typography } from '@mui/material';
+import { Box, Button, Chip, Typography, Avatar } from '@mui/material';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import CommonTable, { Column } from '../../Common/Table';
+import { useNavigate } from 'react-router-dom';
+
 import { fetchEmployees } from '../../../services/employeeService';
 import { useEmployeeFilterStore } from '../../../store/useEmployeeFilterStore';
 import { useRoleStore } from '../../../store/useRoleStore';
-import { useNavigate } from 'react-router-dom';
 import { useWorkspaceMasterStore } from '../../../store/useWorkspaceMasterStore';
+import CommonTable, { Column } from '../../Common/Table';
 
 type Row = {
   id: string;
   name: string;
+  profilePic?: string | null;
   department: string;
   email: string;
   phone: string;
@@ -92,6 +94,8 @@ const FilteredEmployeesPage: React.FC = () => {
         return {
           id: e.id || e.employeeId || e.employeeCode || `R-${idx}`,
           name: e.name || e.fullName || e.personal?.fullName || '—',
+          profilePic:
+            e.profile_pic || e.profilePic || e.personal?.profilePic || null,
           department: departmentName,
           email: String(email),
           phone: String(phone),
@@ -110,7 +114,30 @@ const FilteredEmployeesPage: React.FC = () => {
         String(page * rowsPerPage + index + 1).padStart(2, '0'),
     },
     { header: 'Employee ID', accessor: 'id' },
-    { header: 'Employee name', accessor: 'name' },
+    {
+      header: 'Employee name',
+      accessor: 'name',
+      render: (_val, row) => (
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+          <Avatar
+            src={row.profilePic || undefined}
+            sx={{
+              width: 36,
+              height: 36,
+              fontSize: 14,
+              bgcolor: '#E5E7EB',
+              color: '#111827',
+              fontWeight: 600,
+            }}
+          >
+            {(row.name || 'E').charAt(0).toUpperCase()}
+          </Avatar>
+          <Typography sx={{ fontSize: 13, color: '#111827', fontWeight: 500 }}>
+            {row.name}
+          </Typography>
+        </Box>
+      ),
+    },
     { header: 'Department', accessor: 'department' },
     { header: 'Email', accessor: 'email' },
     { header: 'Phone no', accessor: 'phone' },

@@ -1,6 +1,6 @@
-import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import CheckRoundedIcon from '@mui/icons-material/CheckRounded';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
+import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import {
   Box,
   Button,
@@ -15,6 +15,7 @@ import {
 import React, { useEffect, useMemo, useState } from 'react';
 
 import CommonTable, { Column } from '../../Common/Table';
+
 import AddDeductionDialog, {
   AddDeductionFormValues,
 } from './AddDeductionDialog';

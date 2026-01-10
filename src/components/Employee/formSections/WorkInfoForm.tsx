@@ -13,13 +13,12 @@ import {
 import React, { useState } from 'react';
 import { z, ZodIssue } from 'zod';
 
-import { workInfoSchema } from '../../Schema/employeeFormSchema';
-import { WorkInfoData } from '../../Schema/employeeInitialStates';
-
 // STORES
 import { useRoleStore } from '../../../store/useRoleStore';
 import { useShiftStore } from '../../../store/useShiftStore';
 import { useWorkspaceMasterStore } from '../../../store/useWorkspaceMasterStore';
+import { workInfoSchema } from '../../Schema/employeeFormSchema';
+import { WorkInfoData } from '../../Schema/employeeInitialStates';
 
 interface WorkInfoFormProps {
   values: WorkInfoData;

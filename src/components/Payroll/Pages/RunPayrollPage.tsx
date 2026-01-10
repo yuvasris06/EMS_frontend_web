@@ -1,5 +1,5 @@
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import AddIcon from '@mui/icons-material/Add';
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import HomeIcon from '@mui/icons-material/Home';
 import {
   Avatar,
@@ -14,6 +14,7 @@ import {
 } from '@mui/material';
 import React, { useMemo, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
+
 import CommonTable, { Column } from '../../Common/Table';
 import AddDeductionModal from '../Components/AddDeductionModal';
 import AddOtherAllowanceModal from '../Components/AddOtherAllowanceModal';

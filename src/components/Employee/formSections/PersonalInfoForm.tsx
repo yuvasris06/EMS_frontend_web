@@ -1,4 +1,3 @@
-import React, { useEffect, useState } from 'react';
 import {
   Box,
   TextField,
@@ -13,11 +12,13 @@ import {
   CircularProgress,
   SelectChangeEvent,
 } from '@mui/material';
+import React, { useEffect, useState } from 'react';
 import { z, ZodIssue } from 'zod';
+
+import { useGenderStore } from '../../../store/useGenderStore';
 import { employeeSchema } from '../../Schema/employeeFormSchema';
 import { initialPersonalInfo } from '../../Schema/employeeInitialStates';
 import AvatarUploader from '../Components/AvatarUpload';
-import { useGenderStore } from '../../../store/useGenderStore';
 
 // Type for form props
 type PersonalInfoFormProps = {

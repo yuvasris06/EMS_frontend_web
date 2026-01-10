@@ -1,5 +1,5 @@
-import HomeIcon from '@mui/icons-material/Home';
 import EditIcon from '@mui/icons-material/Edit';
+import HomeIcon from '@mui/icons-material/Home';
 import PersonIcon from '@mui/icons-material/Person';
 import {
   Avatar,
@@ -12,11 +12,21 @@ import {
   Paper,
   Typography,
 } from '@mui/material';
-import React, { useMemo, useCallback, useEffect, useState, useRef } from 'react';
+import React, {
+  useMemo,
+  useCallback,
+  useEffect,
+  useState,
+  useRef,
+} from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+
+import {
+  getProjectById,
+  ProjectViewResponse,
+} from '../../../services/projectService';
+import { logger } from '../../../utils/logger';
 import NotesAndTasksPanel from '../Components/NotesAndTasksPanel';
-import { getProjectById } from '../../../services/projectService';
-import { ProjectViewResponse } from '../../../services/projectService';
 
 const ViewProjectPage: React.FC = () => {
   const { projectId } = useParams<{ projectId: string }>();
@@ -26,7 +36,7 @@ const ViewProjectPage: React.FC = () => {
   const [project, setProject] = useState<ProjectViewResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  
+
   // Ref to prevent duplicate API calls
   const lastFetchedIdRef = useRef<string | null>(null);
   const isFetchingRef = useRef(false);
@@ -58,15 +68,49 @@ const ViewProjectPage: React.FC = () => {
       setLoading(true);
       setError(null);
 
+      logger.log('[ViewProjectPage] Calling view API for project:', projectId);
+
       try {
         const projectData = await getProjectById(projectId);
+        logger.log('[ViewProjectPage] API response:', projectData);
         if (projectData) {
           setProject(projectData);
+          logger.log('[ViewProjectPage] Project set:', {
+            projectName: projectData.projectName,
+            clientName: projectData.clientName,
+            createdBy: projectData.createdBy,
+            createdByName: projectData.createdByName,
+            createdByProfilePic: projectData.createdByProfilePic,
+            created_at: projectData.created_at,
+            teamMembers: projectData.teamMembers?.length || 0,
+            teamHeads: projectData.teamHeads?.length || 0,
+            projectManagers: projectData.projectManagers?.length || 0,
+          });
+
+          // Debug: Check if createdByName is missing
+          if (!projectData.createdByName && projectData.createdBy) {
+            logger.warn(
+              '[ViewProjectPage] ⚠️ WARNING: createdByName is missing but createdBy (UUID) exists:',
+              projectData.createdBy
+            );
+            logger.warn(
+              '[ViewProjectPage] This means the backend could not find the employee for user_id/employee_id:',
+              projectData.createdBy
+            );
+            logger.warn(
+              '[ViewProjectPage] Check backend logs for lookup attempts'
+            );
+          } else if (projectData.createdByName) {
+            logger.log(
+              '[ViewProjectPage] ✅ Created by name found:',
+              projectData.createdByName
+            );
+          }
         } else {
           setError('Project not found');
         }
       } catch (err: any) {
-        console.error('Error fetching project:', err);
+        logger.error('[ViewProjectPage] Error fetching project:', err);
         setError(err?.message || 'Failed to load project');
       } finally {
         setLoading(false);
@@ -100,7 +144,7 @@ const ViewProjectPage: React.FC = () => {
   const formatStatus = useCallback((status: string): string => {
     const statusMap: Record<string, string> = {
       'on-going': 'On-Going',
-      'completed': 'Completed',
+      completed: 'Completed',
       'on-hold': 'On-Hold',
       'yet-to-start': 'Yet-to-start',
     };
@@ -127,23 +171,44 @@ const ViewProjectPage: React.FC = () => {
   const projectDetails = useMemo(() => {
     if (!project) return null;
 
+    // Backend returns camelCase fields: projectName, clientName, startDate, endDate, etc.
+    // Backend returns teamMembers, teamHeads, projectManagers as arrays of objects: [{ id, name, email, profilePic }]
+
+    // Store full team member objects (with profile pictures)
+    const teamMembersData = (project.teamMembers || []).filter(
+      (member: any) => member?.name || member?.email
+    );
+
+    // Store full team head objects (with profile pictures)
+    const teamHeadsData = (project.teamHeads || []).filter(
+      (head: any) => head?.name || head?.email
+    );
+
+    // Store full project manager objects (with profile pictures)
+    const projectManagersData = (project.projectManagers || []).filter(
+      (manager: any) => manager?.name || manager?.email
+    );
+
     return {
-      client: project.client_name || 'N/A',
+      client: project.clientName || 'N/A',
       createdOn: formatDate(project.created_at),
-      startedOn: formatDate(project.start_date),
-      dueDate: formatDate(project.end_date),
+      startedOn: formatDate(project.startDate),
+      dueDate: formatDate(project.endDate),
       deadline: formatDate(project.deadline),
       priority: capitalizeFirst(project.priority || 'low'),
       status: formatStatus(project.status || 'yet-to-start'),
       description: project.description || 'No description available',
       completion: project.completion || 0,
-      teamMembers: project.team_member_names || [],
-      teamLeader: project.team_head_names?.[0] || 'N/A',
-      projectManager: project.project_manager_names?.[0] || 'N/A',
-      projectName: project.project_name || 'N/A',
-      projectValue: project.project_value,
-      priceType: project.price_type,
-      createdBy: project.created_by || 'N/A',
+      teamMembers: teamMembersData, // Array of objects with name, email, profilePic
+      teamLeaders: teamHeadsData, // Array of all team heads with profile pictures (not just first one)
+      projectManager: projectManagersData[0] || null, // Full object with profile picture
+      projectName: project.projectName || 'N/A',
+      projectValue: project.projectValue,
+      priceType: project.currency || project.currencyDetails?.name,
+      // Created by: Prioritize name from backend, but show "Unknown" if only UUID is available (don't show UUID to user)
+      createdBy: project.createdByName || 'Unknown',
+      createdByProfilePic: project.createdByProfilePic || null, // Profile picture of creator
+      createdById: project.createdBy || null, // Keep UUID for reference but don't display
     };
   }, [project, formatDate, capitalizeFirst, formatStatus]);
 
@@ -185,10 +250,7 @@ const ViewProjectPage: React.FC = () => {
         <Typography variant='h6' color='error'>
           {error || 'Project not found'}
         </Typography>
-        <Button
-          variant='outlined'
-          onClick={() => navigate('/projects')}
-        >
+        <Button variant='outlined' onClick={() => navigate('/projects')}>
           Back to Projects
         </Button>
       </Box>
@@ -304,7 +366,6 @@ const ViewProjectPage: React.FC = () => {
               <DetailRow label='Started on' value={projectDetails.startedOn} />
               <DetailRow label='Due Date' value={projectDetails.dueDate} />
               <DetailRow label='Priority' value={projectDetails.priority} />
-              <DetailRow label='Created by' value={projectDetails.createdBy} />
 
               {/* Tasks Details inside Project Details */}
               <Box
@@ -379,7 +440,9 @@ const ViewProjectPage: React.FC = () => {
                 py: 1.5,
               }}
             >
-              <Typography fontWeight={600}>{projectDetails.projectName}</Typography>
+              <Typography fontWeight={600}>
+                {projectDetails.projectName}
+              </Typography>
             </Box>
             <Box
               sx={{
@@ -399,16 +462,22 @@ const ViewProjectPage: React.FC = () => {
                 >
                   Status
                 </Typography>
-                <Chip
-                  label={projectDetails.status}
+                <Box
                   sx={{
+                    px: 1.5,
+                    py: 0.5,
+                    borderRadius: 1,
+                    fontSize: 12,
+                    fontWeight: 500,
+                    display: 'inline-block',
                     backgroundColor: statusColors.bg,
                     color: statusColors.color,
-                    fontWeight: 500,
-                    fontSize: 12,
-                    height: 24,
+                    textAlign: 'center',
+                    minWidth: 100,
                   }}
-                />
+                >
+                  {projectDetails.status}
+                </Box>
               </Box>
 
               {/* Team */}
@@ -421,26 +490,47 @@ const ViewProjectPage: React.FC = () => {
                   Team
                 </Typography>
                 <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-                  {projectDetails.teamMembers.map((member: string, index: number) => (
-                    <Chip
-                      key={index}
-                      icon={
-                        <PersonIcon sx={{ fontSize: 16, color: '#6B7280' }} />
-                      }
-                      label={member}
-                      sx={{
-                        backgroundColor: '#F3F4F6',
-                        color: '#111827',
-                        fontWeight: 400,
-                        fontSize: 12,
-                        height: 28,
-                      }}
-                    />
-                  ))}
+                  {projectDetails.teamMembers.map(
+                    (member: any, index: number) => {
+                      const memberName =
+                        member?.name || member?.email || 'Unknown';
+                      const memberProfilePic = member?.profilePic || null;
+                      return (
+                        <Chip
+                          key={member?.id || index}
+                          avatar={
+                            <Avatar
+                              src={memberProfilePic || undefined}
+                              sx={{
+                                width: 24,
+                                height: 24,
+                                fontSize: 12,
+                                bgcolor: '#E5E7EB',
+                                color: '#111827',
+                              }}
+                            >
+                              {memberName.charAt(0).toUpperCase()}
+                            </Avatar>
+                          }
+                          label={memberName}
+                          sx={{
+                            backgroundColor: '#F3F4F6',
+                            color: '#111827',
+                            fontWeight: 400,
+                            fontSize: 12,
+                            height: 28,
+                            '& .MuiChip-avatar': {
+                              marginLeft: 0.5,
+                            },
+                          }}
+                        />
+                      );
+                    }
+                  )}
                 </Box>
               </Box>
 
-              {/* Team Leader */}
+              {/* Team Leader (Multiple) */}
               <Box>
                 <Typography
                   variant='caption'
@@ -449,17 +539,54 @@ const ViewProjectPage: React.FC = () => {
                 >
                   Team Leader
                 </Typography>
-                <Chip
-                  icon={<PersonIcon sx={{ fontSize: 16, color: '#6B7280' }} />}
-                  label={projectDetails.teamLeader}
-                  sx={{
-                    backgroundColor: '#F3F4F6',
-                    color: '#111827',
-                    fontWeight: 400,
-                    fontSize: 12,
-                    height: 28,
-                  }}
-                />
+                {projectDetails.teamLeaders &&
+                projectDetails.teamLeaders.length > 0 ? (
+                  <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+                    {projectDetails.teamLeaders.map(
+                      (leader: any, index: number) => {
+                        const leaderName =
+                          leader?.name || leader?.email || 'Unknown';
+                        const leaderProfilePic = leader?.profilePic || null;
+                        return (
+                          <Chip
+                            key={leader?.id || index}
+                            avatar={
+                              <Avatar
+                                src={leaderProfilePic || undefined}
+                                sx={{
+                                  width: 24,
+                                  height: 24,
+                                  fontSize: 12,
+                                  bgcolor: '#E5E7EB',
+                                  color: '#111827',
+                                }}
+                              >
+                                {leaderName.charAt(0).toUpperCase()}
+                              </Avatar>
+                            }
+                            label={leaderName}
+                            sx={{
+                              backgroundColor: '#F3F4F6',
+                              color: '#111827',
+                              fontWeight: 400,
+                              fontSize: 12,
+                              height: 28,
+                              '& .MuiChip-avatar': {
+                                marginLeft: 0.5,
+                              },
+                            }}
+                          />
+                        );
+                      }
+                    )}
+                  </Box>
+                ) : (
+                  <Typography
+                    sx={{ fontSize: 14, color: '#9CA3AF', fontStyle: 'italic' }}
+                  >
+                    N/A
+                  </Typography>
+                )}
               </Box>
 
               {/* Project Manager */}
@@ -471,17 +598,53 @@ const ViewProjectPage: React.FC = () => {
                 >
                   Project Manager
                 </Typography>
-                <Chip
-                  icon={<PersonIcon sx={{ fontSize: 16, color: '#6B7280' }} />}
-                  label={projectDetails.projectManager}
-                  sx={{
-                    backgroundColor: '#F3F4F6',
-                    color: '#111827',
-                    fontWeight: 400,
-                    fontSize: 12,
-                    height: 28,
-                  }}
-                />
+                {projectDetails.projectManager ? (
+                  <Chip
+                    avatar={
+                      <Avatar
+                        src={
+                          projectDetails.projectManager.profilePic || undefined
+                        }
+                        sx={{
+                          width: 24,
+                          height: 24,
+                          fontSize: 12,
+                          bgcolor: '#E5E7EB',
+                          color: '#111827',
+                        }}
+                      >
+                        {(
+                          projectDetails.projectManager.name ||
+                          projectDetails.projectManager.email ||
+                          'U'
+                        )
+                          .charAt(0)
+                          .toUpperCase()}
+                      </Avatar>
+                    }
+                    label={
+                      projectDetails.projectManager.name ||
+                      projectDetails.projectManager.email ||
+                      'N/A'
+                    }
+                    sx={{
+                      backgroundColor: '#F3F4F6',
+                      color: '#111827',
+                      fontWeight: 400,
+                      fontSize: 12,
+                      height: 28,
+                      '& .MuiChip-avatar': {
+                        marginLeft: 0.5,
+                      },
+                    }}
+                  />
+                ) : (
+                  <Typography
+                    sx={{ fontSize: 14, color: '#9CA3AF', fontStyle: 'italic' }}
+                  >
+                    N/A
+                  </Typography>
+                )}
               </Box>
 
               {/* Deadline */}

@@ -1,10 +1,12 @@
-import React from 'react';
 import { Box, CircularProgress, Typography } from '@mui/material';
-import EmployeeCardTemplate from './EmployeeCardTemplate';
+import React from 'react';
+
 import {
   EmployeeData,
   EmployeeCardTemplate as TemplateType,
 } from '../../../types/employeeCardTemplate';
+
+import EmployeeCardTemplate from './EmployeeCardTemplate';
 
 interface EmployeeCardGridProps {
   employees: EmployeeData[];

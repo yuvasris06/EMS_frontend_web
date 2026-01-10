@@ -1,8 +1,10 @@
 import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined';
 import { IconButton, Typography } from '@mui/material';
 import React, { useMemo, useState, useEffect } from 'react';
+
 import { Column } from '../../Common/Table';
 import MasterTableCard from '../../Masters/MasterTableCard';
+
 import AddDepartmentModal from './AddDepartmentModal';
 
 export interface DepartmentRecord {

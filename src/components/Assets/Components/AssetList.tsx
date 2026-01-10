@@ -12,8 +12,8 @@ import React, { useEffect, useMemo, useState, useCallback } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import Swal, { SweetAlertResult } from 'sweetalert2';
 
-import { AssetRecord, AssetStatus } from '../../../types/asset';
 import { deleteAsset } from '../../../services/assetService';
+import { AssetRecord, AssetStatus } from '../../../types/asset';
 import CommonTable, { Column } from '../../Common/Table';
 
 const statusStyles: Record<
@@ -176,10 +176,11 @@ const AssetList: React.FC<AssetListProps> = React.memo(
           render: (_val, row) => (
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
               <Avatar
+                src={row.profilePic || undefined}
                 sx={{
-                  width: 28,
-                  height: 28,
-                  fontSize: 13,
+                  width: 36,
+                  height: 36,
+                  fontSize: 14,
                   bgcolor: '#E5E7EB',
                   color: '#111827',
                 }}
@@ -187,7 +188,7 @@ const AssetList: React.FC<AssetListProps> = React.memo(
                 {getInitials(row.assignedTo)}
               </Avatar>
               <Typography
-                sx={{ fontSize: 13, fontWeight: 500, color: '#111827' }}
+                sx={{ fontSize: 14, fontWeight: 500, color: '#111827' }}
               >
                 {row.assignedTo && row.assignedTo !== '—'
                   ? row.assignedTo

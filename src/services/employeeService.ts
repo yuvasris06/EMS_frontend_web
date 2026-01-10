@@ -1,6 +1,8 @@
 import axios from 'axios';
-import { apiService } from './api';
+
 import { API_ENDPOINTS, AUTH_CONFIG, API_CONFIG } from '../constants/api';
+
+import { apiService } from './api';
 
 // =====================
 // 🔹 Types

@@ -35,12 +35,28 @@ const AssetPage: React.FC = React.memo(() => {
         });
 
         // Handle different response structures
-        const assetsList =
+        const rawAssetsList =
           data?.page ||
           data?.assets ||
           data?.data ||
           data?.items ||
           (Array.isArray(data) ? data : []);
+
+        // Map assets to extract profile pictures from various possible locations
+        // Backend now returns profilePic directly in the asset object
+        const assetsList = (rawAssetsList as any[]).map((asset: any) => ({
+          ...asset,
+          profilePic:
+            asset.profilePic ||
+            asset.profile_pic ||
+            asset.employeeBasicDetails?.profilePic ||
+            asset.employeeBasicDetails?.profile_pic ||
+            asset.assignedEmployee?.profile_pic ||
+            asset.assignedEmployee?.profilePic ||
+            asset.asset_user_informations?.[0]?.assigned_to_employee_information
+              ?.profile_pic ||
+            null,
+        }));
 
         const count =
           data?.totalCount ||

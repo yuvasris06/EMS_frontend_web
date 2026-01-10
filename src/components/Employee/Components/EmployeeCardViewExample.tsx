@@ -1,7 +1,9 @@
-import React from 'react';
 import { Box, Paper, Typography } from '@mui/material';
-import EmployeeCardGrid from './EmployeeCardGrid';
+import React from 'react';
+
 import { EmployeeData } from '../../../types/employeeCardTemplate';
+
+import EmployeeCardGrid from './EmployeeCardGrid';
 
 /**
  * Example usage of the Employee Card Template System

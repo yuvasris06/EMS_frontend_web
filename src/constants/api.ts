@@ -33,60 +33,71 @@ export const API_ENDPOINTS = {
   },
 
   WORKSPACE: {
-    GET_LOGO: '/api/v1/workspace/getLogo',
-    DEPARTMENTS: '/api/v1/workspace/departments',
-    DESIGNATIONS: '/api/v1/workspace/designations',
+    GET_LOGO: '/api/v1/private/workspace/getLogo',
+    DEPARTMENTS: '/api/v1/private/workspace/departments',
+    DESIGNATIONS: '/api/v1/private/workspace/designations',
   },
 
   UPLOAD: {
-    FILE_UPLOAD: '/api/v1/uploadFile/upload',
+    FILE_UPLOAD: '/api/v1/private/uploadFile/upload',
   },
   MASTER_DATA: {
     DEPARTMENTS: '/api/v1/department/',
     DESIGNATIONS: '/api/v1/designation/',
-    ROLES: '/api/v1/masteuserrole/list',
-    GENDERS: '/api/v1/mastergender/list',
-    SHIFTS: '/api/v1/workspaceshift/get',
+    ROLES: '/api/v1/private/masteuserrole/list',
+    GENDERS: '/api/v1/private/mastergender/list',
+    SHIFTS: '/api/v1/private/workspaceshift/get',
+    CURRENCIES: '/api/v1/private/mastercurrency/list',
+    PROJECT_STATUSES: '/api/v1/private/masterprojectstatus/list',
+    PROJECT_PRIORITIES: '/api/v1/private/masterprojectpriority/list',
+    TASK_STATUSES: '/api/v1/private/mastertaskstatus/list',
+  },
+  PROJECT_TEAM: {
+    MEMBERS: '/api/v1/private/projectteammember/list',
+    HEADS: '/api/v1/private/projectteamhead/list',
+    MANAGERS: '/api/v1/private/projectmanager/list',
   },
 
   EMPLOYEES: {
-    LIST: '/api/v1/employees/list',
-    CREATE: '/api/v1/employees/create',
-    VIEW: (id: string | number): string => `/api/v1/employees/${id}`,
-    UPDATE: (id: string | number): string => `/api/v1/employees/${id}`,
-    DELETE: (id: string | number): string => `/api/v1/employees/${id}`,
+    LIST: '/api/v1/private/employees/list',
+    CREATE: '/api/v1/private/employees/create',
+    VIEW: (id: string | number): string => `/api/v1/private/employees/${id}`,
+    UPDATE: (id: string | number): string => `/api/v1/private/employees/${id}`,
+    DELETE: (id: string | number): string => `/api/v1/private/employees/${id}`,
+    BASIC_INFO: '/api/v1/private/employees/basic-info',
   },
 
   ASSETS: {
-    LIST: '/api/v1/assets/list',
-    CREATE: '/api/v1/assets/create',
-    VIEW: (id: string | number): string => `/api/v1/assets/${id}`,
-    UPDATE: (id: string | number): string => `/api/v1/assets/${id}`,
-    DELETE: (id: string | number): string => `/api/v1/assets/${id}`,
+    LIST: '/api/v1/private/assets/list',
+    CREATE: '/api/v1/private/assets/create',
+    VIEW: (id: string | number): string => `/api/v1/private/assets/${id}`,
+    UPDATE: (id: string | number): string => `/api/v1/private/assets/${id}`,
+    DELETE: (id: string | number): string => `/api/v1/private/assets/${id}`,
   },
 
   ANNOUNCEMENTS: {
-    LIST: '/api/v1/announcements/list',
-    CREATE: '/api/v1/announcements/create',
-    VIEW: (id: string | number): string => `/api/v1/announcements/${id}`,
-    UPDATE: (id: string | number): string => `/api/v1/announcements/${id}`,
-    DELETE: (id: string | number): string => `/api/v1/announcements/${id}`,
+    LIST: '/api/v1/private/announcements/list',
+    CREATE: '/api/v1/private/announcements/create',
+    VIEW: (id: string | number): string =>
+      `/api/v1/private/announcements/${id}`,
+    UPDATE: (id: string | number): string =>
+      `/api/v1/private/announcements/${id}`,
+    DELETE: (id: string | number): string =>
+      `/api/v1/private/announcements/${id}`,
   },
 
-  
-
   PROJECTS: {
-    LIST: '/api/v1/projects/list',
-    CREATE: '/api/v1/projects/create',
-    VIEW: (id: string | number): string => `/api/v1/projects/${id}`,
-    UPDATE: (id: string | number): string => `/api/v1/projects/${id}`,
-    DELETE: (id: string | number): string => `/api/v1/projects/${id}`,
+    LIST: '/api/v1/private/projects/list',
+    CREATE: '/api/v1/private/projects/create',
+    VIEW: (id: string | number): string => `/api/v1/private/projects/${id}`,
+    UPDATE: (id: string | number): string => `/api/v1/private/projects/${id}`,
+    DELETE: (id: string | number): string => `/api/v1/private/projects/${id}`,
   },
 
   USER: {
     PROFILE: '/user/profile',
     UPDATE: '/user/update',
-    LIST: '/api/v1/users/list', // List all users from auth.users
+    LIST: '/api/v1/private/users/list', // List all users from auth.users
   },
 };
 

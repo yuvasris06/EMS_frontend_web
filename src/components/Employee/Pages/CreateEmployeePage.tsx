@@ -11,14 +11,18 @@ import {
 } from '@mui/material';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import { z } from 'zod';
 import Swal from 'sweetalert2';
+import { z } from 'zod';
 
 import {
   EMPLOYEE_CREATION_STEPS,
   EmployeeStep,
 } from '../../../constants/employeeSteps';
+import { ROLE_MAP } from '../../../constants/roles';
 import { getEmployeeById } from '../../../services/employeeService';
+import { useAuthStore } from '../../../store/authStore';
+import { useEmployeeCreateStore } from '../../../store/employeeCreateStore';
+import { DocumentInfo } from '../../../types/employee';
 import { employeeSchema } from '../../Schema/employeeFormSchema';
 import { initialPersonalInfo } from '../../Schema/employeeInitialStates';
 import SidebarNav from '../Components/SidebarNav';
@@ -27,10 +31,6 @@ import PasswordSetup from '../formSections/PasswordSetupForm';
 import PersonalInfoForm from '../formSections/PersonalInfoForm';
 import SalaryDetailsForm from '../formSections/SalaryDetailsForm';
 import WorkInfoForm from '../formSections/WorkInfoForm';
-import { DocumentInfo } from '../../../types/employee';
-import { useEmployeeCreateStore } from '../../../store/employeeCreateStore';
-import { useAuthStore } from '../../../store/authStore';
-import { ROLE_MAP } from '../../../constants/roles';
 
 type UploadedDoc = {
   name: string;

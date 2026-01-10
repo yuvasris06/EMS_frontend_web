@@ -1,13 +1,15 @@
-import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
-import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined';
+import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
+import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import { IconButton, Typography } from '@mui/material';
 import React, { useMemo, useState } from 'react';
+
 import { Column } from '../../../Common/Table';
 import MasterTableCard from '../../MasterTableCard';
-import ViewContractPage from './ViewContractpage';
-import EditContractPage from './EditContractpage';
+
 import AddContractPage from './AddContractPage';
+import EditContractPage from './EditContractpage';
+import ViewContractPage from './ViewContractpage';
 
 export interface ContractPageRecord {
   id: string;

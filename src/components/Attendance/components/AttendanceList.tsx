@@ -7,8 +7,8 @@ import {
 } from '@mui/material';
 import React, { useEffect, useMemo, useState } from 'react';
 
-import CommonTable, { Column } from '../../Common/Table';
 import StatusBadge from '../../Common/StatusBadge';
+import CommonTable, { Column } from '../../Common/Table';
 
 type AttendanceStatus = 'Active' | 'Inactive';
 

@@ -1,11 +1,11 @@
-import HomeIcon from '@mui/icons-material/Home';
-import SearchIcon from '@mui/icons-material/Search';
+import AddIcon from '@mui/icons-material/Add';
+import DeleteIcon from '@mui/icons-material/Delete';
+import EditIcon from '@mui/icons-material/Edit';
 import FilterListIcon from '@mui/icons-material/FilterList';
 import GridViewIcon from '@mui/icons-material/GridView';
+import HomeIcon from '@mui/icons-material/Home';
+import SearchIcon from '@mui/icons-material/Search';
 import ViewListIcon from '@mui/icons-material/ViewList';
-import EditIcon from '@mui/icons-material/Edit';
-import DeleteIcon from '@mui/icons-material/Delete';
-import AddIcon from '@mui/icons-material/Add';
 import {
   Avatar,
   Box,
@@ -22,17 +22,81 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material';
-import React, { useMemo, useState, useCallback, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, {
+  useMemo,
+  useState,
+  useCallback,
+  useEffect,
+  useRef,
+} from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
+import Swal from 'sweetalert2';
+
+import { logger } from '../../../utils/logger';
 import CommonTable, { Column } from '../../Common/Table';
 import ExportDropdown from '../../Employee/Components/ExportDropdown';
-import { Project } from '../../../constants/mockProjects';
+// Project interface matching backend API response
+interface Project {
+  id: string;
+  name: string;
+  teamHead: string[]; // Array of team head names from API
+  team: string[]; // Array of team member names from API
+  deadline: string;
+  priority: 'High' | 'Medium' | 'Low';
+  status: 'On-Going' | 'Completed' | 'On-Hold' | 'Yet-to-start';
+  completion: number;
+  rawData?: any; // Store raw backend API response for table rendering
+}
 import KanbanView from '../Components/KanbanView';
 import ProjectFilterPanel from '../Components/ProjectFilterPanel';
-import { fetchProjects } from '../../../services/projectService';
+import { fetchProjects, deleteProject } from '../../../services/projectService';
+
+// Helper functions - defined outside component to keep them stable
+const capitalizeFirst = (str: string): string => {
+  return str.charAt(0).toUpperCase() + str.slice(1);
+};
+
+const formatStatus = (
+  status: string
+): 'On-Going' | 'Completed' | 'On-Hold' | 'Yet-to-start' => {
+  if (!status) return 'Yet-to-start';
+
+  // Normalize status name (backend returns values like "On Going", "Yet to Start", etc.)
+  const normalizedStatus = status.toLowerCase().trim();
+
+  // Map various formats to display format
+  const statusMap: Record<
+    string,
+    'On-Going' | 'Completed' | 'On-Hold' | 'Yet-to-start'
+  > = {
+    // Hyphenated formats (legacy)
+    'on-going': 'On-Going',
+    completed: 'Completed',
+    'on-hold': 'On-Hold',
+    'yet-to-start': 'Yet-to-start',
+    // Space-separated formats (from database)
+    'on going': 'On-Going',
+    'yet to start': 'Yet-to-start',
+    'on hold': 'On-Hold',
+    // Underscore formats
+    on_going: 'On-Going',
+    yet_to_start: 'Yet-to-start',
+    on_hold: 'On-Hold',
+    // Variations
+    ongoing: 'On-Going',
+    'in progress': 'On-Going',
+    'in-progress': 'On-Going',
+    in_progress: 'On-Going',
+    complete: 'Completed',
+    paused: 'On-Hold',
+  };
+
+  return statusMap[normalizedStatus] || 'Yet-to-start';
+};
 
 const ProjectsPage: React.FC = React.memo(() => {
   const navigate = useNavigate();
+  const location = useLocation();
   const [page, setPage] = useState(0);
   const rowsPerPage = 10;
   const [searchQuery, setSearchQuery] = useState('');
@@ -40,23 +104,59 @@ const ProjectsPage: React.FC = React.memo(() => {
   const [priorityFilter, setPriorityFilter] = useState('All');
   const [statusFilter, setStatusFilter] = useState('All');
   const [showFilter, setShowFilter] = useState(false);
-  
+
   // API state
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [totalCount, setTotalCount] = useState(0);
-  
+  const [deletingProjectId, setDeletingProjectId] = useState<string | null>(
+    null
+  );
+
   // Refs to prevent duplicate API calls
   const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const lastApiCallRef = useRef<{ page: number; search: string; sort: string } | null>(null);
+  const lastApiCallRef = useRef<{
+    page: number;
+    search: string;
+    sort: string;
+    status: string;
+    priority: string;
+  } | null>(null);
   const isInitialMountRef = useRef(true);
+  const hasInitialCallBeenMadeRef = useRef(false);
+  const abortControllerRef = useRef<AbortController | null>(null);
   const previousPageRef = useRef(page);
   const previousSearchRef = useRef(searchQuery);
+  const previousStatusFilterRef = useRef(statusFilter);
+  const previousPriorityFilterRef = useRef(priorityFilter);
   const isResettingPageRef = useRef(false);
+  const refreshFromAddRef = useRef(false);
+
+  // Check if we're coming back from Add page with refresh flag
+  useEffect(() => {
+    const state = location.state as { refresh?: boolean } | null;
+    if (state?.refresh) {
+      refreshFromAddRef.current = true;
+      // Clear the state to prevent re-triggering on re-renders
+      window.history.replaceState({}, document.title);
+      // Reset lastApiCallRef to force a fresh API call
+      lastApiCallRef.current = null;
+    }
+  }, [location.state, location.pathname]);
 
   // Fetch projects from API with debounced search
   useEffect(() => {
+    // Only call API when on the exact projects list page (/projects)
+    // Don't call API for add, view, or edit pages
+    if (location.pathname !== '/projects') {
+      logger.log(
+        '[ProjectsPage] Skipping API call - not on list page:',
+        location.pathname
+      );
+      return;
+    }
+
     // Clear previous timeout
     if (searchTimeoutRef.current) {
       clearTimeout(searchTimeoutRef.current);
@@ -64,56 +164,142 @@ const ProjectsPage: React.FC = React.memo(() => {
     }
 
     const makeApiCall = async (searchValue: string, currentPage: number) => {
+      // Abort previous request if still pending
+      if (abortControllerRef.current) {
+        abortControllerRef.current.abort();
+      }
+
+      abortControllerRef.current = new AbortController();
+
       const currentSearch = searchValue || '';
       const currentSort = 'desc';
-      
+      // Use actual filter values for comparison (not empty strings)
+      const currentStatus = statusFilter !== 'All' ? statusFilter : 'All';
+      const currentPriority = priorityFilter !== 'All' ? priorityFilter : 'All';
+
       // Prevent duplicate API calls with the same parameters
+      // Skip this check if we're refreshing from Add page or on initial mount
       if (
+        !refreshFromAddRef.current &&
+        !isInitialMountRef.current &&
         lastApiCallRef.current &&
         lastApiCallRef.current.page === currentPage &&
         lastApiCallRef.current.search === currentSearch &&
-        lastApiCallRef.current.sort === currentSort
+        lastApiCallRef.current.sort === currentSort &&
+        lastApiCallRef.current.status === currentStatus &&
+        lastApiCallRef.current.priority === currentPriority
       ) {
+        logger.log('[ProjectsPage] Skipping duplicate API call');
         return; // Skip duplicate call
       }
 
-      // Update last API call parameters
-      lastApiCallRef.current = { 
-        page: currentPage, 
+      // Update last API call parameters BEFORE making the call
+      lastApiCallRef.current = {
+        page: currentPage,
         search: currentSearch,
-        sort: currentSort 
+        sort: currentSort,
+        status: currentStatus,
+        priority: currentPriority,
       };
 
       setLoading(true);
       setError(null);
-      
+
+      logger.log('[ProjectsPage] Calling list API', {
+        page: currentPage + 1,
+        search: currentSearch,
+        status: currentStatus || 'All',
+        priority: currentPriority || 'All',
+        statusFilter: statusFilter,
+        priorityFilter: priorityFilter,
+        isInitialMount: isInitialMountRef.current,
+        refreshFromAdd: refreshFromAddRef.current,
+        hasInitialCallBeenMade: hasInitialCallBeenMadeRef.current,
+      });
+
       try {
-        // Always use server-side pagination (filters are applied client-side)
-        const response = await fetchProjects(currentPage + 1, rowsPerPage, {
-          search: currentSearch || undefined,
-          sort: currentSort,
-        });
+        // Include status and priority filters in API call (backend handles filtering)
+        // Only send filters if they're not 'All'
+        const response = await fetchProjects(
+          currentPage + 1,
+          rowsPerPage,
+          {
+            search: currentSearch || undefined,
+            sort: currentSort,
+            status: statusFilter !== 'All' ? statusFilter : undefined,
+            priority: priorityFilter !== 'All' ? priorityFilter : undefined,
+          },
+          abortControllerRef.current.signal
+        );
 
         if (response.page && Array.isArray(response.page)) {
-          // Transform backend data to frontend format
-          const transformedProjects: Project[] = response.page.map((proj: any) => ({
-            id: proj.id,
-            name: proj.project_name || '',
-            teamHead: proj.team_head_names?.[0] || 'N/A',
-            team: proj.team_member_names || [],
-            deadline: proj.deadline
-              ? new Date(proj.deadline).toLocaleDateString('en-GB', {
-                  day: '2-digit',
-                  month: '2-digit',
-                  year: 'numeric',
-                })
-              : 'N/A',
-            priority: capitalizeFirst(proj.priority || 'low') as 'High' | 'Medium' | 'Low',
-            status: formatStatus(proj.status || 'yet-to-start'),
-            completion: proj.completion || 0,
-            // Store raw data for table rendering
-            rawData: proj,
-          }));
+          // Transform backend data to frontend format - use API response directly
+          const transformedProjects: Project[] = response.page.map(
+            (proj: any) => {
+              // Ensure team_head_names is always an array (backend returns array from API)
+              const teamHeadNames = Array.isArray(proj.team_head_names)
+                ? proj.team_head_names
+                : proj.team_head_names
+                  ? [proj.team_head_names]
+                  : [];
+
+              // Ensure team_member_names is always an array (backend returns array from API)
+              const teamMemberNames = Array.isArray(proj.team_member_names)
+                ? proj.team_member_names
+                : proj.team_member_names
+                  ? [proj.team_member_names]
+                  : [];
+
+              // Extract status - backend returns status name from status_master table (e.g., "On Going", "Yet to Start")
+              // Backend code: status: status ? status.name : null (line 319 in projects.ts service)
+              // If status_master association loads, proj.status will be the status name (e.g., "On Going")
+              // Also check statusDetails.name as fallback (new format with full object)
+              // Fallback to statusDetails or status_master if status is null
+              const statusValue =
+                proj.status ||
+                proj.statusDetails?.name ||
+                (proj.status_master && typeof proj.status_master === 'object'
+                  ? proj.status_master.name
+                  : null) ||
+                null;
+
+              // Debug logging for status extraction (only log if status is actually missing)
+              if (!statusValue && proj.id) {
+                logger.warn(
+                  '[ProjectsPage] ⚠️ Status missing for project (status_master association may not have loaded):',
+                  {
+                    projectId: proj.id,
+                    projectName: proj.project_name,
+                    status: proj.status,
+                    status_id: proj.status_id,
+                    statusDetails: proj.statusDetails,
+                    status_master: proj.status_master,
+                  }
+                );
+              }
+
+              return {
+                id: proj.id,
+                name: proj.project_name || '',
+                teamHead: teamHeadNames, // Store all team heads as array from API (not mock)
+                team: teamMemberNames, // Store all team members as array from API (not mock)
+                deadline: proj.deadline
+                  ? new Date(proj.deadline).toLocaleDateString('en-GB', {
+                      day: '2-digit',
+                      month: '2-digit',
+                      year: 'numeric',
+                    })
+                  : 'N/A',
+                priority: capitalizeFirst(
+                  proj.priority || proj.priorityDetails?.name || 'low'
+                ) as 'High' | 'Medium' | 'Low',
+                status: formatStatus(statusValue || 'yet-to-start'), // Format status name from backend
+                completion: proj.completion || 0,
+                // Store raw backend API response for table rendering (includes team_head_names, team_head_profile_pics, etc.)
+                rawData: proj,
+              };
+            }
+          );
 
           setProjects(transformedProjects);
           setTotalCount(response.totalCount || 0);
@@ -122,38 +308,130 @@ const ProjectsPage: React.FC = React.memo(() => {
           setTotalCount(0);
         }
       } catch (err: any) {
-        console.error('Error fetching projects:', err);
+        // Ignore abort errors
+        if (err.name === 'AbortError' || err.name === 'CanceledError') {
+          logger.log('[ProjectsPage] Request aborted');
+          return;
+        }
+        logger.error('Error fetching projects:', err);
         setError(err?.message || 'Failed to load projects');
         setProjects([]);
         setTotalCount(0);
       } finally {
         setLoading(false);
+        // Reset refresh flag after API call completes
+        refreshFromAddRef.current = false;
+        // Mark initial mount as complete after first API call
+        if (isInitialMountRef.current) {
+          isInitialMountRef.current = false;
+          hasInitialCallBeenMadeRef.current = true;
+        }
       }
     };
 
-    // Determine if this is a page change or search change
+    // Determine if this is a page change, search change, or filter change
     const isPageChange = previousPageRef.current !== page;
     const isSearchChange = previousSearchRef.current !== searchQuery;
+    const isStatusFilterChange =
+      previousStatusFilterRef.current !== statusFilter;
+    const isPriorityFilterChange =
+      previousPriorityFilterRef.current !== priorityFilter;
+    const isFilterChange = isStatusFilterChange || isPriorityFilterChange;
 
     // Skip if we're resetting page due to search change
-    if (isResettingPageRef.current && isPageChange && page === 0) {
+    if (
+      isResettingPageRef.current &&
+      isPageChange &&
+      page === 0 &&
+      !isFilterChange
+    ) {
       isResettingPageRef.current = false;
       previousPageRef.current = page;
       return; // Don't make API call, wait for search debounce
     }
 
-    // On initial mount, call immediately without debounce
-    if (isInitialMountRef.current) {
-      isInitialMountRef.current = false;
+    // If we're coming back from Add page, refresh the list once
+    if (refreshFromAddRef.current) {
       previousPageRef.current = page;
       previousSearchRef.current = searchQuery;
+      previousStatusFilterRef.current = statusFilter;
+      previousPriorityFilterRef.current = priorityFilter;
       makeApiCall(searchQuery, page);
-    } else if (isPageChange && !isResettingPageRef.current) {
-      // Page change - call immediately (no debounce)
+      return;
+    }
+
+    // On initial mount, call immediately without debounce - but only once
+    if (isInitialMountRef.current && !hasInitialCallBeenMadeRef.current) {
+      previousPageRef.current = page;
+      previousSearchRef.current = searchQuery;
+      previousStatusFilterRef.current = statusFilter;
+      previousPriorityFilterRef.current = priorityFilter;
+      hasInitialCallBeenMadeRef.current = true; // Mark as called BEFORE making the call
+      makeApiCall(searchQuery, page);
+      return;
+    }
+
+    // If initial mount but already called, skip
+    if (isInitialMountRef.current && hasInitialCallBeenMadeRef.current) {
+      return;
+    }
+
+    // Handle filter changes (like employee filter's refreshKey - trigger immediate refetch)
+    if (
+      isFilterChange &&
+      !isInitialMountRef.current &&
+      hasInitialCallBeenMadeRef.current
+    ) {
+      logger.log(
+        '[ProjectsPage] Filter change detected, triggering refetch with new filters:',
+        {
+          status: statusFilter,
+          priority: priorityFilter,
+          currentPage: page,
+        }
+      );
+      // Update refs to track the change
+      previousStatusFilterRef.current = statusFilter;
+      previousPriorityFilterRef.current = priorityFilter;
+      previousSearchRef.current = searchQuery;
+
+      // Reset page to 0 when filters change (like employee filter)
+      const targetPage = 0;
+      if (page !== targetPage) {
+        previousPageRef.current = page; // Save current page before resetting
+        setPage(targetPage);
+        // Page change will trigger useEffect again, but we need to make API call now with new filters
+        // Clear timeout first
+        if (searchTimeoutRef.current) {
+          clearTimeout(searchTimeoutRef.current);
+          searchTimeoutRef.current = null;
+        }
+        // Trigger API call immediately with new filters at page 0
+        // The page change will be handled in the next useEffect run, but this ensures we call with new filters
+        makeApiCall(searchQuery, targetPage);
+        return;
+      }
+
+      // If already on page 0, clear timeout and trigger immediate API call with new filters
+      if (searchTimeoutRef.current) {
+        clearTimeout(searchTimeoutRef.current);
+        searchTimeoutRef.current = null;
+      }
+      previousPageRef.current = page;
+      // Trigger immediate API call with new filters (page 0)
+      makeApiCall(searchQuery, 0);
+      return;
+    }
+
+    // Handle page changes
+    if (isPageChange && !isResettingPageRef.current && !isFilterChange) {
       previousPageRef.current = page;
       makeApiCall(searchQuery, page);
-    } else if (isSearchChange) {
-      // Search change - debounce the call and reset to page 0
+      return;
+    }
+
+    // Handle search changes with debounce
+    if (isSearchChange && !isFilterChange) {
       previousSearchRef.current = searchQuery;
       // Reset page immediately (before debounce) to avoid double call
       if (page !== 0) {
@@ -167,48 +445,25 @@ const ProjectsPage: React.FC = React.memo(() => {
     }
 
     return () => {
+      // Abort any pending API calls
+      if (abortControllerRef.current) {
+        abortControllerRef.current.abort();
+        abortControllerRef.current = null;
+      }
+      // Clear search timeout on unmount or when dependencies change
       if (searchTimeoutRef.current) {
         clearTimeout(searchTimeoutRef.current);
         searchTimeoutRef.current = null;
       }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page, rowsPerPage, searchQuery]);
+  }, [page, rowsPerPage, searchQuery, statusFilter, priorityFilter]); // Include filters to trigger refetch when they change
 
-  // Helper function to capitalize first letter
-  const capitalizeFirst = (str: string): string => {
-    return str.charAt(0).toUpperCase() + str.slice(1);
-  };
-
-  // Helper function to format status
-  const formatStatus = (status: string): 'On-Going' | 'Completed' | 'On-Hold' | 'Yet-to-start' => {
-    const statusMap: Record<string, 'On-Going' | 'Completed' | 'On-Hold' | 'Yet-to-start'> = {
-      'on-going': 'On-Going',
-      'completed': 'Completed',
-      'on-hold': 'On-Hold',
-      'yet-to-start': 'Yet-to-start',
-    };
-    return statusMap[status.toLowerCase()] || 'Yet-to-start';
-  };
-
-  // Client-side filtering for priority and status (since backend filter may not be fully implemented)
+  // Use projects directly from API (backend handles filtering by status and priority)
+  // No client-side filtering needed since backend filters the results
   const filteredProjects = useMemo(() => {
-    let filtered = projects;
-
-    // Priority filter
-    if (priorityFilter !== 'All') {
-      filtered = filtered.filter(
-        project => project.priority === priorityFilter
-      );
-    }
-
-    // Status filter
-    if (statusFilter !== 'All') {
-      filtered = filtered.filter(project => project.status === statusFilter);
-    }
-
-    return filtered;
-  }, [projects, priorityFilter, statusFilter]);
+    return projects;
+  }, [projects]);
 
   const paginatedProjects = useMemo(
     () =>
@@ -232,8 +487,202 @@ const ProjectsPage: React.FC = React.memo(() => {
   }, []);
 
   const handleAddProject = useCallback(() => {
+    // Navigate to add page - NO API CALLS should be triggered
+    logger.log(
+      '[ProjectsPage] Navigating to Add Project page - NO LIST API CALL'
+    );
     navigate('/projects/add');
   }, [navigate]);
+
+  const handleDeleteProject = useCallback(
+    async (projectId: string, projectName: string) => {
+      const result = await Swal.fire({
+        icon: 'warning',
+        title: 'Delete Project?',
+        text: `Are you sure you want to delete "${projectName}"? This action cannot be undone.`,
+        showCancelButton: true,
+        confirmButtonText: 'Delete',
+        cancelButtonText: 'Cancel',
+        confirmButtonColor: '#DC2626',
+        cancelButtonColor: '#6B7280',
+        allowOutsideClick: false,
+        allowEscapeKey: true,
+        customClass: {
+          popup: 'custom-swal-popup',
+          title: 'custom-swal-title',
+          htmlContainer: 'custom-swal-text',
+          confirmButton: 'custom-swal-confirm',
+          cancelButton: 'custom-swal-cancel',
+        },
+        buttonsStyling: false,
+      });
+
+      if (result.isConfirmed) {
+        setDeletingProjectId(projectId);
+        try {
+          logger.log(
+            '[ProjectsPage] Calling Delete API for project:',
+            projectId
+          );
+          const success = await deleteProject(projectId);
+          logger.log('[ProjectsPage] Delete API response:', success);
+
+          if (success) {
+            logger.log(
+              '[ProjectsPage] Project deleted successfully, refreshing list...'
+            );
+
+            // Refresh the project list from API to ensure data consistency
+            try {
+              setLoading(true);
+              const response = await fetchProjects(page + 1, rowsPerPage, {
+                search: searchQuery || undefined,
+                sort: 'desc',
+              });
+
+              if (response.page && Array.isArray(response.page)) {
+                const transformedProjects: Project[] = response.page.map(
+                  (proj: any) => {
+                    // Ensure team_head_names is always an array (backend returns array from API)
+                    const teamHeadNames = Array.isArray(proj.team_head_names)
+                      ? proj.team_head_names
+                      : proj.team_head_names
+                        ? [proj.team_head_names]
+                        : [];
+
+                    // Ensure team_member_names is always an array (backend returns array from API)
+                    const teamMemberNames = Array.isArray(
+                      proj.team_member_names
+                    )
+                      ? proj.team_member_names
+                      : proj.team_member_names
+                        ? [proj.team_member_names]
+                        : [];
+
+                    // Extract status - backend returns status name from status_master table (e.g., "On Going", "Yet to Start")
+                    // Backend returns: proj.status (which is status.name from status_master association)
+                    // Also check statusDetails.name as fallback (new format with full object)
+                    // Fallback to statusDetails or status_master if status is null
+                    const statusValue =
+                      proj.status ||
+                      proj.statusDetails?.name ||
+                      (proj.status_master &&
+                      typeof proj.status_master === 'object'
+                        ? proj.status_master.name
+                        : null) ||
+                      null;
+
+                    // Debug logging for status extraction (only log if status is actually missing)
+                    if (!statusValue && proj.id) {
+                      logger.warn(
+                        '[ProjectsPage] ⚠️ Status missing for project:',
+                        {
+                          projectId: proj.id,
+                          projectName: proj.project_name,
+                          status: proj.status,
+                          statusDetails: proj.statusDetails,
+                          status_master: proj.status_master,
+                        }
+                      );
+                    }
+
+                    return {
+                      id: proj.id,
+                      name: proj.project_name || '',
+                      teamHead: teamHeadNames, // Store all team heads as array from API (not mock)
+                      team: teamMemberNames, // Store all team members as array from API (not mock)
+                      deadline: proj.deadline
+                        ? new Date(proj.deadline).toLocaleDateString('en-GB', {
+                            day: '2-digit',
+                            month: '2-digit',
+                            year: 'numeric',
+                          })
+                        : 'N/A',
+                      priority: capitalizeFirst(
+                        proj.priority || proj.priorityDetails?.name || 'low'
+                      ) as 'High' | 'Medium' | 'Low',
+                      status: formatStatus(statusValue || 'yet-to-start'), // Format status name from backend
+                      completion: proj.completion || 0,
+                      // Store raw backend API response for table rendering (includes team_head_names, team_head_profile_pics, etc.)
+                      rawData: proj,
+                    };
+                  }
+                );
+
+                setProjects(transformedProjects);
+                setTotalCount(response.totalCount || 0);
+
+                // Adjust page if current page becomes empty after deletion
+                if (transformedProjects.length === 0 && page > 0) {
+                  setPage(page - 1);
+                }
+              } else {
+                setProjects([]);
+                setTotalCount(0);
+              }
+            } catch (refreshError: any) {
+              logger.error(
+                '[ProjectsPage] Error refreshing project list:',
+                refreshError
+              );
+              // Still show success even if refresh fails - the delete was successful
+              // Remove from local state as fallback
+              setProjects(prev => prev.filter(p => p.id !== projectId));
+              setTotalCount(prev => Math.max(0, prev - 1));
+            } finally {
+              setLoading(false);
+              // Reset API call ref to allow fresh fetch
+              lastApiCallRef.current = null;
+            }
+
+            Swal.fire({
+              icon: 'success',
+              title: 'Project deleted!',
+              text: 'The project has been deleted successfully.',
+              timer: 1500,
+              showConfirmButton: false,
+              customClass: {
+                popup: 'custom-swal-popup',
+                title: 'custom-swal-title',
+                htmlContainer: 'custom-swal-text',
+              },
+            });
+          } else {
+            Swal.fire({
+              icon: 'error',
+              title: 'Error',
+              text: 'Failed to delete project. Please try again.',
+              customClass: {
+                popup: 'custom-swal-popup',
+                title: 'custom-swal-title',
+                htmlContainer: 'custom-swal-text',
+                confirmButton: 'custom-swal-confirm',
+              },
+              buttonsStyling: false,
+            });
+          }
+        } catch (error: any) {
+          logger.error('[ProjectsPage] Error deleting project:', error);
+          Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text:
+              error?.message || 'Failed to delete project. Please try again.',
+            customClass: {
+              popup: 'custom-swal-popup',
+              title: 'custom-swal-title',
+              htmlContainer: 'custom-swal-text',
+              confirmButton: 'custom-swal-confirm',
+            },
+            buttonsStyling: false,
+          });
+        } finally {
+          setDeletingProjectId(null);
+        }
+      }
+    },
+    [page, rowsPerPage, searchQuery]
+  );
 
   const getPriorityColor = useCallback((priority: string) => {
     switch (priority) {
@@ -281,9 +730,21 @@ const ProjectsPage: React.FC = React.memo(() => {
         accessor: 'id',
         minWidth: 120,
         render: (_val, _row, index) => {
-          const projectNumber = String(page * rowsPerPage + index + 1).padStart(3, '0');
+          // Display formatted Project ID as PRO-001, PRO-002, etc. with bold and minimal font
+          const projectNumber = String(page * rowsPerPage + index + 1).padStart(
+            3,
+            '0'
+          );
           return (
-            <Typography sx={{ fontSize: 13, fontWeight: 500, color: '#111827' }}>
+            <Typography
+              sx={{
+                fontSize: 13,
+                fontWeight: 700, // Bold
+                color: '#222',
+                fontFamily: 'Noto Sans',
+                letterSpacing: '0.02em', // Minimal, clean spacing
+              }}
+            >
               PRO-{projectNumber}
             </Typography>
           );
@@ -311,27 +772,69 @@ const ProjectsPage: React.FC = React.memo(() => {
       {
         header: 'Team head',
         accessor: 'teamHead',
-        minWidth: 150,
+        minWidth: 120,
         render: (value, row) => {
-          const teamHeadName = row.rawData?.team_head_names?.[0] || value || 'N/A';
-          return (
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-              <Avatar
-                sx={{
-                  width: 28,
-                  height: 28,
-                  fontSize: 13,
-                  bgcolor: '#E5E7EB',
-                  color: '#111827',
-                }}
-              >
-                {teamHeadName !== 'N/A' ? teamHeadName.charAt(0).toUpperCase() : 'N'}
-              </Avatar>
-              <Typography
-                sx={{ fontSize: 13, fontWeight: 500, color: '#111827' }}
-              >
-                {teamHeadName}
+          const teamHeads = row.rawData?.team_head_names || value || [];
+          const teamHeadProfilePics = row.rawData?.team_head_profile_pics || [];
+
+          if (teamHeads.length === 0) {
+            return (
+              <Typography sx={{ fontSize: 13, color: '#9CA3AF' }}>
+                No team head
               </Typography>
+            );
+          }
+
+          // Calculate avatar size based on number of team heads
+          // More team heads = smaller avatars to fit in one line
+          const headCount = teamHeads.length;
+          let avatarSize = 32;
+          let fontSize = 14;
+          let gap = 0.75;
+
+          if (headCount >= 8) {
+            avatarSize = 24;
+            fontSize = 10;
+            gap = 0.5;
+          } else if (headCount >= 6) {
+            avatarSize = 28;
+            fontSize = 12;
+            gap = 0.6;
+          } else if (headCount >= 5) {
+            avatarSize = 30;
+            fontSize = 13;
+            gap = 0.65;
+          }
+
+          return (
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: gap,
+                overflow: 'hidden',
+                flexWrap: 'nowrap',
+              }}
+            >
+              {teamHeads.map((headName: string, index: number) => {
+                const profilePic = teamHeadProfilePics[index] || null;
+                return (
+                  <Avatar
+                    key={index}
+                    src={profilePic || undefined}
+                    sx={{
+                      width: avatarSize,
+                      height: avatarSize,
+                      fontSize: fontSize,
+                      bgcolor: '#E5E7EB',
+                      color: '#111827',
+                      flexShrink: 0,
+                    }}
+                  >
+                    {headName.charAt(0).toUpperCase()}
+                  </Avatar>
+                );
+              })}
             </Box>
           );
         },
@@ -339,9 +842,11 @@ const ProjectsPage: React.FC = React.memo(() => {
       {
         header: 'Team members',
         accessor: 'team',
-        minWidth: 180,
+        minWidth: 120,
         render: (value, row) => {
           const teamMembers = row.rawData?.team_member_names || value || [];
+          const teamMemberProfilePics =
+            row.rawData?.team_member_profile_pics || [];
           if (teamMembers.length === 0) {
             return (
               <Typography sx={{ fontSize: 13, color: '#9CA3AF' }}>
@@ -349,10 +854,58 @@ const ProjectsPage: React.FC = React.memo(() => {
               </Typography>
             );
           }
+
+          // Calculate avatar size based on number of members
+          // More members = smaller avatars to fit in one line
+          const memberCount = teamMembers.length;
+          let avatarSize = 32;
+          let fontSize = 14;
+          let gap = 0.75;
+
+          if (memberCount >= 8) {
+            avatarSize = 24;
+            fontSize = 10;
+            gap = 0.5;
+          } else if (memberCount >= 6) {
+            avatarSize = 28;
+            fontSize = 12;
+            gap = 0.6;
+          } else if (memberCount >= 5) {
+            avatarSize = 30;
+            fontSize = 13;
+            gap = 0.65;
+          }
+
           return (
-            <Typography sx={{ fontSize: 13, fontWeight: 500, color: '#111827' }}>
-              {teamMembers.join(', ')}
-            </Typography>
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: gap,
+                overflow: 'hidden',
+                flexWrap: 'nowrap',
+              }}
+            >
+              {teamMembers.map((memberName: string, index: number) => {
+                const profilePic = teamMemberProfilePics[index] || null;
+                return (
+                  <Avatar
+                    key={index}
+                    src={profilePic || undefined}
+                    sx={{
+                      width: avatarSize,
+                      height: avatarSize,
+                      fontSize: fontSize,
+                      bgcolor: '#E5E7EB',
+                      color: '#111827',
+                      flexShrink: 0,
+                    }}
+                  >
+                    {memberName.charAt(0).toUpperCase()}
+                  </Avatar>
+                );
+              })}
+            </Box>
           );
         },
       },
@@ -360,7 +913,7 @@ const ProjectsPage: React.FC = React.memo(() => {
         header: 'Deadline',
         accessor: 'deadline',
         minWidth: 130,
-        render: (value) => (
+        render: value => (
           <Typography sx={{ fontSize: 13, fontWeight: 500, color: '#111827' }}>
             {value}
           </Typography>
@@ -399,8 +952,24 @@ const ProjectsPage: React.FC = React.memo(() => {
         accessor: 'status',
         minWidth: 130,
         align: 'center',
-        render: value => {
-          const colors = getStatusColor(value);
+        render: (value, row) => {
+          // value should already be formatted status from transformation
+          // But add fallback in case transformation didn't work
+          let statusValue = value;
+          if (!statusValue || statusValue === 'N/A') {
+            // Fallback: extract status from rawData if value is missing
+            const rawStatus =
+              row.rawData?.status ||
+              row.rawData?.statusDetails?.name ||
+              row.rawData?.status_master?.name;
+            if (rawStatus) {
+              statusValue = formatStatus(rawStatus);
+            } else {
+              statusValue = 'Yet-to-start'; // Default fallback
+            }
+          }
+
+          const colors = getStatusColor(statusValue);
           return (
             <Box
               sx={{
@@ -416,7 +985,7 @@ const ProjectsPage: React.FC = React.memo(() => {
                 minWidth: 100,
               }}
             >
-              {value}
+              {statusValue}
             </Box>
           );
         },
@@ -453,7 +1022,7 @@ const ProjectsPage: React.FC = React.memo(() => {
                 '&:hover': { backgroundColor: '#D1FAE5' },
               }}
               onClick={() => {
-                navigate(`/projects/view/${row.id}`);
+                navigate(`/projects/edit/${row.id}`);
               }}
             >
               <EditIcon sx={{ fontSize: 18 }} />
@@ -463,18 +1032,34 @@ const ProjectsPage: React.FC = React.memo(() => {
               sx={{
                 color: '#DC2626',
                 '&:hover': { backgroundColor: '#FEE2E2' },
+                '&:disabled': {
+                  opacity: 0.6,
+                },
               }}
               onClick={() => {
-                // TODO: Implement delete action
+                handleDeleteProject(row.id, row.name);
               }}
+              disabled={deletingProjectId === row.id}
             >
-              <DeleteIcon sx={{ fontSize: 18 }} />
+              {deletingProjectId === row.id ? (
+                <CircularProgress size={18} sx={{ color: '#DC2626' }} />
+              ) : (
+                <DeleteIcon sx={{ fontSize: 18 }} />
+              )}
             </IconButton>
           </Box>
         ),
       },
     ],
-    [page, rowsPerPage, navigate, getPriorityColor, getStatusColor]
+    [
+      page,
+      rowsPerPage,
+      navigate,
+      getPriorityColor,
+      getStatusColor,
+      handleDeleteProject,
+      deletingProjectId,
+    ]
   );
 
   return (
@@ -738,54 +1323,79 @@ const ProjectsPage: React.FC = React.memo(() => {
                 flexWrap: 'wrap',
               }}
             >
-              {priorityFilter !== 'All' && (
-                <Typography
-                  sx={{
-                    fontSize: 12,
-                    bgcolor: '#F0F0FF',
-                    px: 1.5,
-                    py: 0.5,
-                    borderRadius: 1,
-                    color: '#1A165B',
-                    fontWeight: 500,
-                  }}
-                >
-                  {priorityFilter}
-                </Typography>
-              )}
+              <Typography
+                sx={{
+                  fontSize: 12,
+                  color: '#6B7280',
+                  fontWeight: 500,
+                  mr: 0.5,
+                }}
+              >
+                Filters:
+              </Typography>
               {statusFilter !== 'All' && (
-                <Typography
+                <Chip
+                  label={`Status: ${statusFilter}`}
+                  onDelete={() => {
+                    setStatusFilter('All');
+                    setPage(0);
+                  }}
                   sx={{
                     fontSize: 12,
                     bgcolor: '#F0F0FF',
-                    px: 1.5,
-                    py: 0.5,
-                    borderRadius: 1,
                     color: '#1A165B',
                     fontWeight: 500,
+                    '& .MuiChip-deleteIcon': {
+                      color: '#1A165B',
+                      fontSize: 16,
+                      '&:hover': {
+                        color: '#15124A',
+                      },
+                    },
                   }}
-                >
-                  {statusFilter}
-                </Typography>
+                />
+              )}
+              {priorityFilter !== 'All' && (
+                <Chip
+                  label={`Priority: ${priorityFilter}`}
+                  onDelete={() => {
+                    setPriorityFilter('All');
+                    setPage(0);
+                  }}
+                  sx={{
+                    fontSize: 12,
+                    bgcolor: '#F0F0FF',
+                    color: '#1A165B',
+                    fontWeight: 500,
+                    '& .MuiChip-deleteIcon': {
+                      color: '#1A165B',
+                      fontSize: 16,
+                      '&:hover': {
+                        color: '#15124A',
+                      },
+                    },
+                  }}
+                />
               )}
               <Typography
                 onClick={() => {
                   setPriorityFilter('All');
                   setStatusFilter('All');
-                  setViewMode('list');
+                  setPage(0);
                 }}
                 sx={{
-                  ml: 1,
-                  color: '#DC2626',
+                  ml: 0.5,
                   fontSize: 12,
-                  cursor: 'pointer',
+                  color: '#3B82F6',
                   fontWeight: 500,
+                  cursor: 'pointer',
+                  textDecoration: 'underline',
                   '&:hover': {
-                    textDecoration: 'underline',
+                    color: '#2563EB',
                   },
                 }}
               >
-                Clear All
+                Clear all
               </Typography>
             </Box>
           )}
@@ -872,9 +1482,7 @@ const ProjectsPage: React.FC = React.memo(() => {
                 minHeight: 400,
               }}
             >
-              <Typography color='text.secondary'>
-                No projects found
-              </Typography>
+              <Typography color='text.secondary'>No projects found</Typography>
             </Box>
           ) : viewMode === 'grid' ? (
             <Box sx={{ flex: 1, overflow: 'auto' }}>

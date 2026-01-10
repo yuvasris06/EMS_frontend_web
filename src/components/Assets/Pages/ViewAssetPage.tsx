@@ -1,5 +1,5 @@
-import HomeIcon from '@mui/icons-material/Home';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
+import HomeIcon from '@mui/icons-material/Home';
 import {
   Avatar,
   Box,

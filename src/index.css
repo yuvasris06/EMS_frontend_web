@@ -54,3 +54,12 @@ code {
   border: none;
   margin-left: 8px;
 }
+
+/* Ensure SweetAlert2 modals appear above Material-UI Dialogs */
+.swal2-container {
+  z-index: 1500 !important;
+}
+
+.swal2-backdrop-show {
+  z-index: 1499 !important;
+}

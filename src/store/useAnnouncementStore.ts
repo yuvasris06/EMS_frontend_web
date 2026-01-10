@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { Announcement } from '../types/announcement';
+
 import {
   getAnnouncements,
   getAnnouncementById as getAnnouncementByIdAPI,
@@ -7,6 +7,7 @@ import {
   updateAnnouncement as updateAnnouncementAPI,
   deleteAnnouncement as deleteAnnouncementAPI,
 } from '../services/announcementService';
+import { Announcement } from '../types/announcement';
 
 interface AnnouncementState {
   announcements: Announcement[];

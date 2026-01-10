@@ -11,13 +11,95 @@ import {
   TableHead,
   TableRow,
   Stack,
+  CircularProgress,
+  Avatar,
 } from '@mui/material';
+import { useEffect, useState, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 
-import { projects, Project } from '../../../constants/mockProjects';
 import useResponsiveFont from '../../../hooks/useResponsiveFont';
+import { fetchProjects } from '../../../services/projectService';
+
+// Local Project interface for dashboard card
+interface DashboardProject {
+  id: string;
+  name: string;
+  team: (string | null)[]; // Team member profile pictures (URLs or null)
+  status: string; // Formatted status (e.g., "Completed", "On-Going", etc.)
+}
+
+// Helper function to format status
+const formatStatus = (status: string | null | undefined): string => {
+  if (!status) return 'Yet-to-start';
+  const normalizedStatus = status.toLowerCase().trim();
+  const statusMap: Record<string, string> = {
+    'on-going': 'On-Going',
+    completed: 'Completed',
+    'on-hold': 'On-Hold',
+    'yet-to-start': 'Yet-to-start',
+    'on going': 'On-Going',
+    'yet to start': 'Yet-to-start',
+    'on hold': 'On-Hold',
+    ongoing: 'On-Going',
+    'in progress': 'On-Going',
+    complete: 'Completed',
+  };
+  return statusMap[normalizedStatus] || status;
+};
 
 const ProjectsCard = () => {
   const { heading, text, button } = useResponsiveFont();
+  const navigate = useNavigate();
+  const [projects, setProjects] = useState<DashboardProject[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  // Fetch recent projects for dashboard
+  const loadProjects = useCallback(async () => {
+    try {
+      setLoading(true);
+      const response = await fetchProjects(1, 5, { sort: 'desc' }); // Fetch first 5 recent projects
+
+      if (response.page && Array.isArray(response.page)) {
+        const transformedProjects: DashboardProject[] = response.page.map(
+          (proj: any, index: number) => {
+            // Get team member profile pictures (limit to first 5 for display)
+            // Backend returns: team_member_profile_pics as array of strings (or null)
+            const teamMemberProfilePics = Array.isArray(
+              proj.team_member_profile_pics
+            )
+              ? proj.team_member_profile_pics.slice(0, 5)
+              : [];
+
+            // Format status
+            const statusValue = proj.status || proj.statusDetails?.name || null;
+            const formattedStatus = formatStatus(statusValue);
+
+            // Format Project ID as PRO-001, PRO-002, etc. based on index
+            const projectIndex = index + 1; // Use map index instead of indexOf
+            const formattedId = `PRO-${String(projectIndex).padStart(3, '0')}`;
+
+            return {
+              id: formattedId, // Show formatted Project ID (PRO-001, PRO-002, etc.)
+              name: proj.project_name || '',
+              team: teamMemberProfilePics, // Array of profile picture URLs (or null)
+              status: formattedStatus,
+            };
+          }
+        );
+
+        setProjects(transformedProjects);
+      }
+    } catch (error) {
+      console.error('[ProjectsCard] Error fetching projects:', error);
+      setProjects([]); // Set empty array on error
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadProjects();
+  }, [loadProjects]);
 
   return (
     <Card
@@ -77,6 +159,7 @@ const ProjectsCard = () => {
           </Typography>
           <Button
             variant='contained'
+            onClick={() => navigate('/projects')}
             sx={{
               backgroundColor: '#191266',
               color: '#fff',
@@ -125,55 +208,157 @@ const ProjectsCard = () => {
               </TableRow>
             </TableHead>
             <TableBody>
-              {projects.map(project => (
-                <TableRow key={project.id} hover>
-                  <TableCell
-                    sx={{
-                      fontFamily: 'Noto Sans',
-                      fontSize: text,
-                      color: '#222',
-                    }}
-                  >
-                    {project.id}
-                  </TableCell>
-                  <TableCell
-                    sx={{
-                      fontFamily: 'Noto Sans',
-                      fontSize: text,
-                      color: '#222',
-                    }}
-                  >
-                    {project.name}
-                  </TableCell>
-                  <TableCell>
-                    <Stack direction='row' spacing={0.5} flexWrap='wrap'>
-                      {project.team.map((emoji, idx) => (
-                        <span
-                          key={idx}
-                          style={{ fontSize: text * 1.1, lineHeight: 1 }}
-                        >
-                          {emoji}
-                        </span>
-                      ))}
-                    </Stack>
-                  </TableCell>
-                  <TableCell>
-                    <Typography
-                      sx={{
-                        fontSize: text,
-                        fontWeight: 600,
-                        fontFamily: 'Noto Sans',
-                        color:
-                          project.status === 'Completed'
-                            ? '#009a34'
-                            : '#d60000',
-                      }}
-                    >
-                      {project.status}
-                    </Typography>
+              {loading ? (
+                <TableRow>
+                  <TableCell colSpan={4} align='center' sx={{ py: 3 }}>
+                    <CircularProgress size={24} />
                   </TableCell>
                 </TableRow>
-              ))}
+              ) : projects.length === 0 ? (
+                <TableRow>
+                  <TableCell
+                    colSpan={4}
+                    align='center'
+                    sx={{
+                      py: 2,
+                      fontFamily: 'Noto Sans',
+                      fontSize: text,
+                      color: '#666',
+                    }}
+                  >
+                    No projects found
+                  </TableCell>
+                </TableRow>
+              ) : (
+                projects.map((project: DashboardProject) => (
+                  <TableRow key={project.id} hover>
+                    <TableCell
+                      sx={{
+                        fontFamily: 'Noto Sans',
+                        fontSize: text * 0.85, // Reduced font size (85% of base text size)
+                        fontWeight: 700, // Bold
+                        color: '#222',
+                        letterSpacing: '0.02em', // Minimal, clean spacing
+                      }}
+                    >
+                      {project.id}
+                    </TableCell>
+                    <TableCell
+                      sx={{
+                        fontFamily: 'Noto Sans',
+                        fontSize: text,
+                        color: '#222',
+                      }}
+                    >
+                      {project.name}
+                    </TableCell>
+                    <TableCell>
+                      {project.team.length > 0 ? (
+                        <Stack
+                          direction='row'
+                          spacing={0.5}
+                          flexWrap='nowrap'
+                          sx={{
+                            overflow: 'hidden',
+                            flexShrink: 0,
+                          }}
+                        >
+                          {project.team.map(
+                            (profilePic: string | null, idx: number) => (
+                              <Avatar
+                                key={idx}
+                                src={profilePic || undefined}
+                                sx={{
+                                  width: { xs: 28, sm: 32, md: 32 },
+                                  height: { xs: 28, sm: 32, md: 32 },
+                                  fontSize: {
+                                    xs: text * 0.65,
+                                    sm: text * 0.7,
+                                    md: text * 0.75,
+                                  },
+                                  bgcolor: '#E5E7EB',
+                                  color: '#111827',
+                                  border: '1px solid #D1D5DB',
+                                  flexShrink: 0,
+                                }}
+                              >
+                                {/* Show initial if no profile picture */}
+                                {!profilePic && idx < 3
+                                  ? String.fromCharCode(65 + idx)
+                                  : ''}
+                              </Avatar>
+                            )
+                          )}
+                          {/* Show "+X" indicator if more than 5 members */}
+                          {project.team.length > 5 && (
+                            <Avatar
+                              sx={{
+                                width: { xs: 28, sm: 32, md: 32 },
+                                height: { xs: 28, sm: 32, md: 32 },
+                                fontSize: {
+                                  xs: text * 0.65,
+                                  sm: text * 0.7,
+                                  md: text * 0.75,
+                                },
+                                bgcolor: '#F3F4F6',
+                                color: '#6B7280',
+                                border: '1px solid #D1D5DB',
+                                flexShrink: 0,
+                              }}
+                            >
+                              +{project.team.length - 5}
+                            </Avatar>
+                          )}
+                        </Stack>
+                      ) : (
+                        <Typography
+                          sx={{
+                            fontSize: text * 0.9,
+                            fontFamily: 'Noto Sans',
+                            color: '#999',
+                            fontStyle: 'italic',
+                          }}
+                        >
+                          No team
+                        </Typography>
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      <Box
+                        sx={{
+                          px: 1.5,
+                          py: 0.5,
+                          borderRadius: 1,
+                          fontSize: text,
+                          fontWeight: 500,
+                          display: 'inline-block',
+                          backgroundColor:
+                            project.status === 'Completed'
+                              ? '#D1FAE5'
+                              : project.status === 'On-Going'
+                                ? '#DBEAFE'
+                                : project.status === 'On-Hold'
+                                  ? '#FEE2E2'
+                                  : '#F3F4F6',
+                          color:
+                            project.status === 'Completed'
+                              ? '#065F46'
+                              : project.status === 'On-Going'
+                                ? '#1E40AF'
+                                : project.status === 'On-Hold'
+                                  ? '#DC2626'
+                                  : '#374151',
+                          textAlign: 'center',
+                          minWidth: 100,
+                          fontFamily: 'Noto Sans',
+                        }}
+                      >
+                        {project.status}
+                      </Box>
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
             </TableBody>
           </Table>
         </Box>

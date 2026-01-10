@@ -17,6 +17,7 @@ export interface RequestConfig {
   timeout?: number;
   withCredentials?: boolean;
   params?: any;
+  signal?: AbortSignal;
 }
 
 export interface ApiConfig {

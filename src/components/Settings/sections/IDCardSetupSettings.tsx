@@ -1,12 +1,11 @@
-import React, { useState } from 'react';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import PersonIcon from '@mui/icons-material/Person';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import VisibilityIcon from '@mui/icons-material/Visibility';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import CloseIcon from '@mui/icons-material/Close';
-import QrCodeIcon from '@mui/icons-material/QrCode';
 import EmailIcon from '@mui/icons-material/Email';
 import LocationOnIcon from '@mui/icons-material/LocationOn';
+import PersonIcon from '@mui/icons-material/Person';
+import QrCodeIcon from '@mui/icons-material/QrCode';
+import VisibilityIcon from '@mui/icons-material/Visibility';
 import {
   Box,
   Card,
@@ -22,8 +21,10 @@ import {
   TextField,
   Divider,
 } from '@mui/material';
-import Swal from 'sweetalert2';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import Swal from 'sweetalert2';
+
 import { useIdCardTemplateStore } from '../../../store/idCardTemplateStore';
 import { IdCardTemplate } from '../../../types/idCardTemplate';
 

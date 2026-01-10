@@ -12,6 +12,7 @@ import {
   Typography,
 } from '@mui/material';
 import React, { useCallback } from 'react';
+
 import CommonTable, { Column } from '../Common/Table';
 
 export interface MasterTableCardProps<T> {

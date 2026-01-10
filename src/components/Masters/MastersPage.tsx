@@ -2,6 +2,7 @@ import HomeIcon from '@mui/icons-material/Home';
 import { Box, Breadcrumbs, Paper, Stack, Typography } from '@mui/material';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+
 import ContractPage from './forms/contract/ContractPage';
 import DeductionTypePage from './forms/deduction/DeductionTypePage';
 import LeaveCategoriesPage from './forms/leaveCategories/LeaveCategoriesPage';

@@ -1,13 +1,15 @@
-import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
-import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined';
+import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
+import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import { IconButton, Typography } from '@mui/material';
 import React, { useMemo, useState } from 'react';
+
 import { Column } from '../../../Common/Table';
 import MasterTableCard from '../../MasterTableCard';
+
 import AddLeaveManagementPage from './AddLeaveManagementPage';
-import ViewLeaveManagementPage from './ViewLeaveManagementPage';
 import EditLeaveManagementPage from './EditLeaveManagementPage';
+import ViewLeaveManagementPage from './ViewLeaveManagementPage';
 
 export interface LeaveManagementRecord {
   id: string;
