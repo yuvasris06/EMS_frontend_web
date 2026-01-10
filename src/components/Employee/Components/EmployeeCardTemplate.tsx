@@ -1,4 +1,4 @@
-import React from 'react';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import {
   Card,
   CardContent,
@@ -7,13 +7,14 @@ import {
   Typography,
   Stack,
 } from '@mui/material';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import React from 'react';
+
+import { useEmployeeCardTemplateStore } from '../../../store/employeeCardTemplateStore';
 import {
   EmployeeData,
   EmployeeCardTemplate,
   FieldConfig,
 } from '../../../types/employeeCardTemplate';
-import { useEmployeeCardTemplateStore } from '../../../store/employeeCardTemplateStore';
 
 interface EmployeeCardTemplateProps {
   employee: EmployeeData;

@@ -13,6 +13,7 @@ import {
 } from '@mui/material';
 import React, { useMemo, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
+
 import CommonTable, { Column } from '../../Common/Table';
 
 interface PayrollRecord {

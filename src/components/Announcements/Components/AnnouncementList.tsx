@@ -1,8 +1,8 @@
-import VisibilityIcon from '@mui/icons-material/Visibility';
 import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
-import PersonIcon from '@mui/icons-material/Person';
 import GroupsIcon from '@mui/icons-material/Groups';
+import PersonIcon from '@mui/icons-material/Person';
+import VisibilityIcon from '@mui/icons-material/Visibility';
 import {
   Box,
   IconButton,
@@ -13,8 +13,8 @@ import {
 import React, { useEffect, useMemo, useState, useCallback } from 'react';
 import Swal, { SweetAlertResult } from 'sweetalert2';
 
-import { Announcement } from '../../../types/announcement';
 import { deleteAnnouncement } from '../../../services/announcementService';
+import { Announcement } from '../../../types/announcement';
 import CommonTable, { Column } from '../../Common/Table';
 
 interface AnnouncementListProps {

@@ -1,4 +1,6 @@
-import React, { useState } from 'react';
+import AddIcon from '@mui/icons-material/Add';
+import DeleteIcon from '@mui/icons-material/Delete';
+import DragIndicatorIcon from '@mui/icons-material/DragIndicator';
 import {
   Box,
   Paper,
@@ -15,14 +17,13 @@ import {
   DialogContent,
   DialogActions,
 } from '@mui/material';
-import DragIndicatorIcon from '@mui/icons-material/DragIndicator';
-import DeleteIcon from '@mui/icons-material/Delete';
-import AddIcon from '@mui/icons-material/Add';
+import React, { useState } from 'react';
+
+import { useEmployeeCardTemplateStore } from '../../../store/employeeCardTemplateStore';
 import {
   EmployeeCardTemplate,
   FieldConfig,
 } from '../../../types/employeeCardTemplate';
-import { useEmployeeCardTemplateStore } from '../../../store/employeeCardTemplateStore';
 
 interface EmployeeCardTemplateConfigProps {
   onSave?: (template: EmployeeCardTemplate) => void;

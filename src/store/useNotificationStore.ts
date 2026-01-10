@@ -1,6 +1,7 @@
 import { create } from 'zustand';
-import { Notification } from '../types/notification';
+
 import { notificationService } from '../services/notificationService';
+import { Notification } from '../types/notification';
 
 interface NotificationState {
   notifications: Notification[];

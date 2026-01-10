@@ -1,13 +1,15 @@
-import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
-import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined';
+import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
+import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import { IconButton, Typography } from '@mui/material';
 import React, { useMemo, useState } from 'react';
+
 import { Column } from '../../../Common/Table';
 import MasterTableCard from '../../MasterTableCard';
+
 import AddDeductionTypePage from './AddDeductionTypePage';
-import ViewDeductionTypePage from './ViewDeductionTypePage';
 import EditDeductionTypePage from './EditDeductionTypePage';
+import ViewDeductionTypePage from './ViewDeductionTypePage';
 
 export interface DeductionTypeRecord {
   id: string;

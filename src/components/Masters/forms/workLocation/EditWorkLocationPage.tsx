@@ -1,3 +1,6 @@
+import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
+import MyLocationIcon from '@mui/icons-material/MyLocation';
+import SearchIcon from '@mui/icons-material/Search';
 import {
   Box,
   Button,
@@ -8,9 +11,6 @@ import {
   MenuItem,
   TextField,
 } from '@mui/material';
-import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
-import MyLocationIcon from '@mui/icons-material/MyLocation';
-import SearchIcon from '@mui/icons-material/Search';
 import React, { useState } from 'react';
 
 interface Props {

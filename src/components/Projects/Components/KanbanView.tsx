@@ -1,5 +1,5 @@
-import MoreVertIcon from '@mui/icons-material/MoreVert';
 import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
 import {
   Avatar,
   Box,
@@ -9,7 +9,19 @@ import {
   Typography,
 } from '@mui/material';
 import React from 'react';
-import { Project } from '../../../constants/mockProjects';
+
+// Project interface matching backend API response (same as ProjectsPage)
+interface Project {
+  id: string;
+  name: string;
+  teamHead: string[]; // Array of team head names from API (not mock)
+  team: string[]; // Array of team member names from API (not mock)
+  deadline: string;
+  priority: 'High' | 'Medium' | 'Low';
+  status: 'On-Going' | 'Completed' | 'On-Hold' | 'Yet-to-start';
+  completion: number;
+  rawData?: any; // Store raw backend API response
+}
 
 interface KanbanViewProps {
   projects: Project[];

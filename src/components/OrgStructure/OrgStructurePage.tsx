@@ -1,7 +1,7 @@
 import AddBusinessIcon from '@mui/icons-material/AddBusiness';
 import FileUploadIcon from '@mui/icons-material/FileUpload';
-import PersonAddAltIcon from '@mui/icons-material/PersonAddAlt';
 import HomeIcon from '@mui/icons-material/Home';
+import PersonAddAltIcon from '@mui/icons-material/PersonAddAlt';
 import {
   Box,
   Breadcrumbs,
@@ -15,16 +15,18 @@ import {
   Snackbar,
 } from '@mui/material';
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { Tree, TreeNode } from 'react-organizational-chart';
+import { useNavigate } from 'react-router-dom';
+
 import '../../styles/orgChart.css';
+import { resetMockData } from '../../services/mockApi';
 import {
   fetchOrgStructure,
   getMockOrgStructure,
 } from '../../services/orgStructureService';
-import { resetMockData } from '../../services/mockApi';
-import { buildOrgTree } from '../../utils/orgStructureUtils';
 import { OrgNode } from '../../types/orgStructure';
+import { buildOrgTree } from '../../utils/orgStructureUtils';
+
 import AddDepartmentModal from './AddDepartmentModal';
 import AddUserModal from './AddUserModal';
 import DepartmentCard from './DepartmentCard';

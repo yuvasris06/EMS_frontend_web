@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+
 import {
   PayslipTemplate,
   DEFAULT_PAYSLIP_TEMPLATES,

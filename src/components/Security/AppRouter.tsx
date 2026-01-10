@@ -2,9 +2,9 @@ import { Box, CircularProgress } from '@mui/material';
 import React, { lazy, Suspense, useMemo, useEffect } from 'react';
 import { Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 
-import { ErrorBoundary } from '../Common/ErrorBoundary';
 import { setNavigator } from '../../services/navigationService';
 import { useAuthStore } from '../../store/authStore';
+import { ErrorBoundary } from '../Common/ErrorBoundary';
 
 const LoginForm = lazy(() => import('../Auth/LoginForm'));
 const SignupFlow = lazy(() => import('../Auth/SignupFlow'));
@@ -281,7 +281,9 @@ const AppRouter = () => {
           element={
             <Suspense fallback={<RouteLoadingSpinner />}>
               <AppLayout title='Projects'>
-                <ProjectsPage />
+                <ErrorBoundary>
+                  <ProjectsPage />
+                </ErrorBoundary>
               </AppLayout>
             </Suspense>
           }
@@ -291,7 +293,9 @@ const AppRouter = () => {
           element={
             <Suspense fallback={<RouteLoadingSpinner />}>
               <AppLayout title='Add Projects'>
-                <AddProjectPage />
+                <ErrorBoundary>
+                  <AddProjectPage />
+                </ErrorBoundary>
               </AppLayout>
             </Suspense>
           }
@@ -301,7 +305,21 @@ const AppRouter = () => {
           element={
             <Suspense fallback={<RouteLoadingSpinner />}>
               <AppLayout title='View Project'>
-                <ViewProjectPage />
+                <ErrorBoundary>
+                  <ViewProjectPage />
+                </ErrorBoundary>
+              </AppLayout>
+            </Suspense>
+          }
+        />
+        <Route
+          path='/projects/edit/:projectId'
+          element={
+            <Suspense fallback={<RouteLoadingSpinner />}>
+              <AppLayout title='Edit Project'>
+                <ErrorBoundary>
+                  <AddProjectPage />
+                </ErrorBoundary>
               </AppLayout>
             </Suspense>
           }

@@ -1,7 +1,6 @@
-import React, { useState } from 'react';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import VisibilityIcon from '@mui/icons-material/Visibility';
 import CloseIcon from '@mui/icons-material/Close';
+import VisibilityIcon from '@mui/icons-material/Visibility';
 import {
   Box,
   Card,
@@ -21,8 +20,10 @@ import {
   useMediaQuery,
   useTheme,
 } from '@mui/material';
-import Swal from 'sweetalert2';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import Swal from 'sweetalert2';
+
 import { usePayslipTemplateStore } from '../../../store/payslipTemplateStore';
 import { PayslipTemplate } from '../../../types/payslipTemplate';
 

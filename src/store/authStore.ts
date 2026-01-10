@@ -1,6 +1,6 @@
+import { jwtDecode } from 'jwt-decode';
 import { toast } from 'react-toastify';
 import { create } from 'zustand';
-import { jwtDecode } from 'jwt-decode';
 
 import { API_ENDPOINTS, AUTH_CONFIG } from '../constants/api';
 import { ROLE_MAP } from '../constants/roles';

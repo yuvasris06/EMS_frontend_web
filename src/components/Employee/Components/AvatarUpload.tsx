@@ -12,6 +12,7 @@ import {
   CircularProgress,
 } from '@mui/material';
 import React, { useRef, useState, useEffect } from 'react';
+
 import { useFileStore } from '../../../store/useFileUploadStore';
 
 interface AvatarUploaderProps {

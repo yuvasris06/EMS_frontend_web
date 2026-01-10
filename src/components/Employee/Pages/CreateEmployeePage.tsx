@@ -12,11 +12,13 @@ import {
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import Swal from 'sweetalert2';
+import { z } from 'zod';
 
 import {
   EMPLOYEE_CREATION_STEPS,
   EmployeeStep,
 } from '../../../constants/employeeSteps';
+import { ROLE_MAP } from '../../../constants/roles';
 import { getEmployeeById } from '../../../services/employeeService';
 import { initialPersonalInfo, initialWorkInfo, initialSalaryInfo, initialPasswordInfo } from '../../Schema/employeeInitialStates';
 import SidebarNav from '../Components/SidebarNav';

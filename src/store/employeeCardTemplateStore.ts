@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+
 import {
   EmployeeCardTemplate,
   DEFAULT_EMPLOYEE_CARD_TEMPLATE,

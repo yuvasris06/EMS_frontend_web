@@ -1,7 +1,21 @@
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
-import { Box, Typography, Button, Collapse } from '@mui/material';
-import React, { useState } from 'react';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import {
+  Box,
+  Typography,
+  Button,
+  Collapse,
+  CircularProgress,
+} from '@mui/material';
+import React, { useState, useRef, useCallback } from 'react';
+
+import {
+  fetchProjectStatuses,
+  fetchProjectPriorities,
+  ProjectStatus,
+  ProjectPriority,
+} from '../../../services/projectService';
+import { logger } from '../../../utils/logger';
 
 interface ProjectFilterPanelProps {
   onClose?: () => void;
@@ -22,6 +36,88 @@ const ProjectFilterPanel: React.FC<ProjectFilterPanelProps> = ({
   const [localStatus, setLocalStatus] = useState(statusFilter);
   const [showStatusList, setShowStatusList] = useState(false);
   const [showPriorityList, setShowPriorityList] = useState(false);
+
+  // API data states
+  const [statuses, setStatuses] = useState<ProjectStatus[]>([]);
+  const [priorities, setPriorities] = useState<ProjectPriority[]>([]);
+  const [loadingStatuses, setLoadingStatuses] = useState(false);
+  const [loadingPriorities, setLoadingPriorities] = useState(false);
+
+  // Refs to prevent duplicate API calls
+  const hasFetchedStatusesRef = useRef(false);
+  const hasFetchedPrioritiesRef = useRef(false);
+  const isFetchingStatusesRef = useRef(false);
+  const isFetchingPrioritiesRef = useRef(false);
+
+  // Fetch project statuses when status dropdown is opened
+  const handleToggleStatus = useCallback(async () => {
+    const nextState = !showStatusList;
+    setShowStatusList(nextState);
+
+    if (nextState) {
+      setShowPriorityList(false);
+
+      // Only fetch if not already fetched and not currently fetching
+      if (!hasFetchedStatusesRef.current && !isFetchingStatusesRef.current) {
+        isFetchingStatusesRef.current = true;
+        setLoadingStatuses(true);
+
+        try {
+          const fetchedStatuses = await fetchProjectStatuses();
+          // Filter only active statuses
+          const activeStatuses = fetchedStatuses.filter(
+            (status: ProjectStatus) => status.is_active
+          );
+          setStatuses(activeStatuses);
+          hasFetchedStatusesRef.current = true;
+        } catch (error) {
+          logger.error('[ProjectFilterPanel] Error fetching statuses:', error);
+          setStatuses([]);
+        } finally {
+          setLoadingStatuses(false);
+          isFetchingStatusesRef.current = false;
+        }
+      }
+    }
+  }, [showStatusList]);
+
+  // Fetch project priorities when priority dropdown is opened
+  const handleTogglePriority = useCallback(async () => {
+    const nextState = !showPriorityList;
+    setShowPriorityList(nextState);
+
+    if (nextState) {
+      setShowStatusList(false);
+
+      // Only fetch if not already fetched and not currently fetching
+      if (
+        !hasFetchedPrioritiesRef.current &&
+        !isFetchingPrioritiesRef.current
+      ) {
+        isFetchingPrioritiesRef.current = true;
+        setLoadingPriorities(true);
+
+        try {
+          const fetchedPriorities = await fetchProjectPriorities();
+          // Filter only active priorities
+          const activePriorities = fetchedPriorities.filter(
+            (priority: ProjectPriority) => priority.is_active
+          );
+          setPriorities(activePriorities);
+          hasFetchedPrioritiesRef.current = true;
+        } catch (error) {
+          logger.error(
+            '[ProjectFilterPanel] Error fetching priorities:',
+            error
+          );
+          setPriorities([]);
+        } finally {
+          setLoadingPriorities(false);
+          isFetchingPrioritiesRef.current = false;
+        }
+      }
+    }
+  }, [showPriorityList]);
 
   const handleApply = () => {
     onPriorityChange(localPriority);
@@ -65,10 +161,7 @@ const ProjectFilterPanel: React.FC<ProjectFilterPanelProps> = ({
           <Button
             fullWidth
             variant='outlined'
-            onClick={() => {
-              setShowStatusList(!showStatusList);
-              setShowPriorityList(false);
-            }}
+            onClick={handleToggleStatus}
             endIcon={<ExpandMoreIcon />}
             sx={{
               justifyContent: 'space-between',
@@ -92,16 +185,28 @@ const ProjectFilterPanel: React.FC<ProjectFilterPanelProps> = ({
                 backgroundColor: '#fff',
                 border: '1px solid #E5E7EB',
                 borderRadius: 1,
-                overflow: 'hidden',
+                overflowY: 'auto',
+                overflowX: 'hidden',
                 mt: 0.5,
+                maxHeight: 200,
               }}
             >
-              {['On-Going', 'Completed', 'On-Hold', 'Yet-to-start'].map(
-                status => (
+              {loadingStatuses ? (
+                <Box sx={{ display: 'flex', justifyContent: 'center', py: 2 }}>
+                  <CircularProgress size={20} />
+                </Box>
+              ) : statuses.length === 0 ? (
+                <Box sx={{ px: 2, py: 1.5 }}>
+                  <Typography sx={{ fontSize: '0.75rem', color: '#9CA3AF' }}>
+                    No statuses available
+                  </Typography>
+                </Box>
+              ) : (
+                statuses.map((status: ProjectStatus) => (
                   <Box
-                    key={status}
+                    key={status.id}
                     onClick={() => {
-                      setLocalStatus(status);
+                      setLocalStatus(status.name);
                       setShowStatusList(false);
                     }}
                     sx={{
@@ -109,7 +214,7 @@ const ProjectFilterPanel: React.FC<ProjectFilterPanelProps> = ({
                       py: 1.5,
                       cursor: 'pointer',
                       backgroundColor:
-                        localStatus === status ? '#F3F4F6' : '#fff',
+                        localStatus === status.name ? '#F3F4F6' : '#fff',
                       '&:hover': {
                         backgroundColor: '#F9FAFB',
                       },
@@ -125,10 +230,10 @@ const ProjectFilterPanel: React.FC<ProjectFilterPanelProps> = ({
                         color: '#111827',
                       }}
                     >
-                      {status}
+                      {status.name}
                     </Typography>
                   </Box>
-                )
+                ))
               )}
             </Box>
           </Collapse>
@@ -142,10 +247,7 @@ const ProjectFilterPanel: React.FC<ProjectFilterPanelProps> = ({
           <Button
             fullWidth
             variant='outlined'
-            onClick={() => {
-              setShowPriorityList(!showPriorityList);
-              setShowStatusList(false);
-            }}
+            onClick={handleTogglePriority}
             endIcon={<ChevronRightIcon />}
             sx={{
               justifyContent: 'space-between',
@@ -169,42 +271,56 @@ const ProjectFilterPanel: React.FC<ProjectFilterPanelProps> = ({
                 backgroundColor: '#fff',
                 border: '1px solid #E5E7EB',
                 borderRadius: 1,
-                overflow: 'hidden',
+                overflowY: 'auto',
+                overflowX: 'hidden',
                 mt: 0.5,
+                maxHeight: 200,
               }}
             >
-              {['High', 'Medium', 'Low'].map(priority => (
-                <Box
-                  key={priority}
-                  onClick={() => {
-                    setLocalPriority(priority);
-                    setShowPriorityList(false);
-                  }}
-                  sx={{
-                    px: 2,
-                    py: 1.5,
-                    cursor: 'pointer',
-                    backgroundColor:
-                      localPriority === priority ? '#F3F4F6' : '#fff',
-                    '&:hover': {
-                      backgroundColor: '#F9FAFB',
-                    },
-                    borderBottom: '1px solid #F3F4F6',
-                    '&:last-child': {
-                      borderBottom: 'none',
-                    },
-                  }}
-                >
-                  <Typography
-                    sx={{
-                      fontSize: '0.75rem',
-                      color: '#111827',
-                    }}
-                  >
-                    {priority}
+              {loadingPriorities ? (
+                <Box sx={{ display: 'flex', justifyContent: 'center', py: 2 }}>
+                  <CircularProgress size={20} />
+                </Box>
+              ) : priorities.length === 0 ? (
+                <Box sx={{ px: 2, py: 1.5 }}>
+                  <Typography sx={{ fontSize: '0.75rem', color: '#9CA3AF' }}>
+                    No priorities available
                   </Typography>
                 </Box>
-              ))}
+              ) : (
+                priorities.map((priority: ProjectPriority) => (
+                  <Box
+                    key={priority.id}
+                    onClick={() => {
+                      setLocalPriority(priority.name);
+                      setShowPriorityList(false);
+                    }}
+                    sx={{
+                      px: 2,
+                      py: 1.5,
+                      cursor: 'pointer',
+                      backgroundColor:
+                        localPriority === priority.name ? '#F3F4F6' : '#fff',
+                      '&:hover': {
+                        backgroundColor: '#F9FAFB',
+                      },
+                      borderBottom: '1px solid #F3F4F6',
+                      '&:last-child': {
+                        borderBottom: 'none',
+                      },
+                    }}
+                  >
+                    <Typography
+                      sx={{
+                        fontSize: '0.75rem',
+                        color: '#111827',
+                      }}
+                    >
+                      {priority.name}
+                    </Typography>
+                  </Box>
+                ))
+              )}
             </Box>
           </Collapse>
         </Box>

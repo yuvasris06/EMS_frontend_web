@@ -2,6 +2,7 @@ import HomeIcon from '@mui/icons-material/Home';
 import { Box, Breadcrumbs, Paper, Typography } from '@mui/material';
 import React, { useState, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
+
 import DepartmentSettings from './sections/DepartmentSettings';
 import DesignationSettings from './sections/DesignationSettings';
 import ForgotPasswordSettings from './sections/ForgotPasswordSettings';

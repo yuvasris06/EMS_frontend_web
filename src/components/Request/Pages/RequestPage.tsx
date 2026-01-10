@@ -1,7 +1,7 @@
-import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 import CalendarMonthOutlinedIcon from '@mui/icons-material/CalendarMonthOutlined';
-import HomeIcon from '@mui/icons-material/Home';
 import FilterAltOutlinedIcon from '@mui/icons-material/FilterAltOutlined';
+import HomeIcon from '@mui/icons-material/Home';
+import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 import {
   Box,
   Breadcrumbs,

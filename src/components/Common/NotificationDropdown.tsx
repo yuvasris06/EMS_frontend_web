@@ -1,4 +1,10 @@
-import React, { useEffect } from 'react';
+import AccountBalanceWalletOutlinedIcon from '@mui/icons-material/AccountBalanceWalletOutlined';
+import AssessmentOutlinedIcon from '@mui/icons-material/AssessmentOutlined';
+import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
+import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined';
+import LaptopOutlinedIcon from '@mui/icons-material/LaptopOutlined';
+import NotificationsIcon from '@mui/icons-material/Notifications';
+import PersonOutlineIcon from '@mui/icons-material/PersonOutline';
 import {
   Menu,
   Box,
@@ -14,13 +20,8 @@ import {
   useTheme,
   useMediaQuery,
 } from '@mui/material';
-import NotificationsIcon from '@mui/icons-material/Notifications';
-import PersonOutlineIcon from '@mui/icons-material/PersonOutline';
-import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined';
-import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
-import AssessmentOutlinedIcon from '@mui/icons-material/AssessmentOutlined';
-import AccountBalanceWalletOutlinedIcon from '@mui/icons-material/AccountBalanceWalletOutlined';
-import LaptopOutlinedIcon from '@mui/icons-material/LaptopOutlined';
+import React, { useEffect } from 'react';
+
 import { useNotificationStore } from '../../store/useNotificationStore';
 import { Notification, NotificationType } from '../../types/notification';
 

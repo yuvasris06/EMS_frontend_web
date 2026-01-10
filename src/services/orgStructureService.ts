@@ -3,9 +3,10 @@
  * Handles API calls for org structure data
  */
 
-import { apiService } from './api';
 import { API_ENDPOINTS, AUTH_CONFIG } from '../constants/api';
 import { OrgEmployee, OrgStructureResponse } from '../types/orgStructure';
+
+import { apiService } from './api';
 
 /**
  * Fetch all employees with their manager relationships for org structure

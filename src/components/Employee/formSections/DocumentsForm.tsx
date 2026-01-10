@@ -8,8 +8,9 @@ import {
   useTheme,
 } from '@mui/material';
 import React, { useRef, useState } from 'react';
-import { UploadedDoc } from '../../Schema/employeeInitialStates';
+
 import { useFileStore } from '../../../store/useFileUploadStore';
+import { UploadedDoc } from '../../Schema/employeeInitialStates';
 
 interface DocumentFormProps {
   values: UploadedDoc[];

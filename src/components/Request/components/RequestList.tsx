@@ -10,6 +10,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 
 import CommonTable, { Column } from '../../Common/Table';
 import type { RequestRecord } from '../../Masters/forms/request/RequestPage';
+
 import RequestDetailDialog from './RequestDetailDialog';
 
 type RequestStatus = 'Pending' | 'Approved' | 'Rejected';

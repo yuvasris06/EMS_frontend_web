@@ -2,10 +2,8 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import { Box, Link, IconButton, TablePagination, CircularProgress, Typography, Button } from '@mui/material';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
-import BooleanBadge from '../../Common/BooleanBadge';
-import StatusBadge from '../../Common/StatusBadge';
-import CommonTable, { Column } from '../../Common/Table';
 import Swal, { SweetAlertResult } from 'sweetalert2';
+
 import {
   fetchEmployees,
   deleteEmployee,
@@ -20,6 +18,7 @@ interface Employee {
   recordId?: string;
   displayId?: string;
   name: string;
+  profilePic?: string | null;
   department: string;
   email: string;
   phone: string;
@@ -323,7 +322,30 @@ const handleDelete = useCallback(async (id: string) => {
         String(page * rowsPerPage + index + 1).padStart(2, '0'),
     },
     { header: 'Employee Code', accessor: 'displayId' },
-    { header: 'Employee Name', accessor: 'name' },
+    {
+      header: 'Employee Name',
+      accessor: 'name',
+      render: (_val, row) => (
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+          <Avatar
+            src={row.profilePic || undefined}
+            sx={{
+              width: 36,
+              height: 36,
+              fontSize: 14,
+              bgcolor: '#E5E7EB',
+              color: '#111827',
+              fontWeight: 600,
+            }}
+          >
+            {(row.name || 'E').charAt(0).toUpperCase()}
+          </Avatar>
+          <Typography sx={{ fontSize: 13, color: '#111827', fontWeight: 500 }}>
+            {row.name}
+          </Typography>
+        </Box>
+      ),
+    },
     { header: 'Department', accessor: 'department' },
     { header: 'Email', accessor: 'email' },
     { header: 'Phone No', accessor: 'phone' },

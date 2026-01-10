@@ -29,6 +29,7 @@ export interface AssetRecord {
   identificationType?: string;
   maintainedBy?: string;
   assignedBy?: string;
+  profilePic?: string | null; // Employee profile picture
 }
 
 // Extended interfaces for API responses with additional fields

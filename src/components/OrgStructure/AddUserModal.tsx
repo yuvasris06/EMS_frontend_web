@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import ChevronRightIcon from '@mui/icons-material/ChevronRight';
+import CloseIcon from '@mui/icons-material/Close';
 import {
   Dialog,
   DialogContent,
@@ -12,8 +13,9 @@ import {
   CircularProgress,
   Alert,
 } from '@mui/material';
-import CloseIcon from '@mui/icons-material/Close';
-import ChevronRightIcon from '@mui/icons-material/ChevronRight';
+import React, { useState, useEffect } from 'react';
+
+import type { Department, User } from '../../services/mockApi';
 import {
   fetchDepartmentsFromMock,
   fetchUsersFromMock,
@@ -21,7 +23,6 @@ import {
   getAvailableManagers,
   getUnassignedUsers,
 } from '../../services/mockOrgStructureService';
-import type { Department, User } from '../../services/mockApi';
 
 interface AddUserModalProps {
   open: boolean;

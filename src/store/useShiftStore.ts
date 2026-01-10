@@ -1,6 +1,6 @@
 import { create } from 'zustand';
-import { fetchShifts } from '../services/employeeService';
-import { Shift } from '../services/employeeService';
+
+import { fetchShifts, Shift } from '../services/employeeService';
 
 interface ShiftState {
   shifts: Shift[];
