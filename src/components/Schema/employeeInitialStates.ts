@@ -37,6 +37,13 @@ export const initialPersonalInfo: PersonalInfoData = {
   profilePic: '',
 };
 
+// Extended PersonalInfo with fullName for service layer compatibility
+export const createPersonalInfo = (data: PersonalInfoData): import('../../services/employeeService').PersonalInfo => ({
+  ...data,
+  fullName: data.name || '',
+  name: data.name,
+});
+
 export const initialWorkInfo: WorkInfoData = {
   department: '',
   designation: '',

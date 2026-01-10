@@ -36,11 +36,11 @@ const EmployeeHeader = () => {
   );
 
   const handleExportPDF = () => {
-    console.log('Exporting as PDF...');
+    // TODO: Implement PDF export functionality
   };
 
   const handleExportExcel = () => {
-    console.log('Exporting as Excel...');
+    // TODO: Implement Excel export functionality
   };
 
   return (

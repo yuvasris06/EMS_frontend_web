@@ -50,7 +50,7 @@ const Header: React.FC<HeaderProps> = ({ logout, onMenuClick, isMobile }) => {
   const { announcements } = useAnnouncementStore();
 
   // Fetch notifications on mount (only once)
-  // Announcements will be fetched when dropdown opens (lazy loading)
+  // Announcements are fetched when the dropdown is opened (in AnnouncementDropdown component)
   useEffect(() => {
     fetchNotifications();
     // eslint-disable-next-line react-hooks/exhaustive-deps

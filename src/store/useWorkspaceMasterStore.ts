@@ -14,13 +14,17 @@ type FetchOptions = {
 interface WorkspaceMasterState {
   departments: Department[];
   designations: Designation[];
+  masterDepartments: Department[]; // Store master data separately
+  masterDesignations: Designation[]; // Store master data separately
   currentWorkspaceId?: string;
   isLoadingDepartments: boolean;
   isLoadingDesignations: boolean;
   fetchWorkspaceDepartments: (options?: FetchOptions) => Promise<Department[]>;
-  fetchWorkspaceDesignations: (
-    options?: FetchOptions
-  ) => Promise<Designation[]>;
+  fetchWorkspaceDesignations: (options?: FetchOptions) => Promise<Designation[]>;
+  fetchMasterDepartments: () => Promise<Department[]>;
+  fetchMasterDesignations: () => Promise<Designation[]>;
+  getAllDepartments: () => Department[]; // Returns merged workspace + master
+  getAllDesignations: () => Designation[]; // Returns merged workspace + master
   reset: () => void;
 }
 
@@ -40,6 +44,8 @@ export const useWorkspaceMasterStore = create<WorkspaceMasterState>(
   (set, get) => ({
     departments: [],
     designations: [],
+    masterDepartments: [],
+    masterDesignations: [],
     currentWorkspaceId: undefined,
     isLoadingDepartments: false,
     isLoadingDesignations: false,
@@ -48,8 +54,54 @@ export const useWorkspaceMasterStore = create<WorkspaceMasterState>(
       set({
         departments: [],
         designations: [],
+        masterDepartments: [],
+        masterDesignations: [],
         currentWorkspaceId: undefined,
       });
+    },
+
+    fetchMasterDepartments: async () => {
+      const { masterDepartments } = get();
+      if (masterDepartments.length > 0) {
+        return masterDepartments; // Return cached if available
+      }
+      const fetched = await fetchPublicDepartments();
+      set({ masterDepartments: fetched });
+      return fetched;
+    },
+
+    fetchMasterDesignations: async () => {
+      const { masterDesignations } = get();
+      if (masterDesignations.length > 0) {
+        return masterDesignations; // Return cached if available
+      }
+      const fetched = await fetchPublicDesignations();
+      set({ masterDesignations: fetched });
+      return fetched;
+    },
+
+    getAllDepartments: () => {
+      const { departments, masterDepartments } = get();
+      // Merge workspace and master, removing duplicates by ID
+      const merged = [...departments];
+      masterDepartments.forEach(master => {
+        if (!merged.some(d => String(d.id) === String(master.id))) {
+          merged.push(master);
+        }
+      });
+      return merged;
+    },
+
+    getAllDesignations: () => {
+      const { designations, masterDesignations } = get();
+      // Merge workspace and master, removing duplicates by ID
+      const merged = [...designations];
+      masterDesignations.forEach(master => {
+        if (!merged.some(d => String(d.id) === String(master.id))) {
+          merged.push(master);
+        }
+      });
+      return merged;
     },
 
     fetchWorkspaceDepartments: async options => {
@@ -133,11 +185,7 @@ export const useWorkspaceMasterStore = create<WorkspaceMasterState>(
         });
       }
 
-      if (
-        !options?.force &&
-        currentWorkspaceId === workspaceId &&
-        designations.length
-      ) {
+      if (!options?.force && currentWorkspaceId === workspaceId && designations.length) {
         set({ isLoadingDesignations: false });
         return designations;
       }
