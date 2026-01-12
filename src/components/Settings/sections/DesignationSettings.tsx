@@ -1,71 +1,22 @@
 import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined';
-import { IconButton, Typography } from '@mui/material';
-import React, { useMemo, useState, useEffect } from 'react';
+import { IconButton, Typography, CircularProgress, Box } from '@mui/material';
+import React, { useMemo, useState, useEffect, useCallback } from 'react';
 
 import { Column } from '../../Common/Table';
 import MasterTableCard from '../../Masters/MasterTableCard';
-
 import AddDesignationModal from './AddDesignationModal';
+import { apiService } from '../../../services/api';
+import { API_ENDPOINTS } from '../../../constants/api';
+import { toast } from 'react-toastify';
 
 export interface DesignationRecord {
-  id: string;
-  department: string;
+  id: number;
+  designation: string;
+  workspaceDesignationId: string;
   createdOn: string;
   updatedOn: string;
   description: string;
 }
-
-const DESIGNATION_DATA: DesignationRecord[] = [
-  {
-    id: 'DESG-001',
-    department: 'Senior Developer',
-    createdOn: '10 May 2024, 1:12 AM',
-    updatedOn: '10 May 2024, 1:12 AM',
-    description: 'Leads development projects and mentors junior developers...',
-  },
-  {
-    id: 'DESG-002',
-    department: 'Marketing Manager',
-    createdOn: '10 May 2024, 1:15 AM',
-    updatedOn: '10 May 2024, 1:15 AM',
-    description: 'Oversees marketing strategies and campaign execution...',
-  },
-  {
-    id: 'DESG-003',
-    department: 'HR Executive',
-    createdOn: '10 May 2024, 1:18 AM',
-    updatedOn: '10 May 2024, 1:18 AM',
-    description: 'Handles recruitment and employee relations...',
-  },
-  {
-    id: 'DESG-004',
-    department: 'Finance Analyst',
-    createdOn: '10 May 2024, 1:20 AM',
-    updatedOn: '10 May 2024, 1:20 AM',
-    description: 'Analyzes financial data and prepares reports...',
-  },
-  {
-    id: 'DESG-005',
-    department: 'Operations Manager',
-    createdOn: '10 May 2024, 1:22 AM',
-    updatedOn: '10 May 2024, 1:22 AM',
-    description: 'Manages daily operations and process improvement...',
-  },
-  {
-    id: 'DESG-006',
-    department: 'Sales Executive',
-    createdOn: '10 May 2024, 1:25 AM',
-    updatedOn: '10 May 2024, 1:25 AM',
-    description: 'Builds customer relationships and drives sales...',
-  },
-  {
-    id: 'DESG-007',
-    department: 'Team Leader',
-    createdOn: '10 May 2024, 1:28 AM',
-    updatedOn: '10 May 2024, 1:28 AM',
-    description: 'Leads team activities and coordinates projects...',
-  },
-];
 
 const DesignationSettings: React.FC = () => {
   const ROWS_PER_PAGE = 10;
@@ -73,14 +24,68 @@ const DesignationSettings: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [sortAsc, setSortAsc] = useState(true);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-  const [designations, setDesignations] =
-    useState<DesignationRecord[]>(DESIGNATION_DATA);
+  const [designations, setDesignations] = useState<DesignationRecord[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  // Fetch designations from API
+  const fetchDesignations = useCallback(async () => {
+    try {
+      setLoading(true);
+      const workspaceId = localStorage.getItem('workspaceId');
+      const response = await apiService.get<{
+        designations: Array<{ 
+          id: number; 
+          name: string; 
+          description: string | null;
+          workspaceDesignationId: string;
+          createdOn: string | null;
+          updatedOn: string | null;
+        }>;
+      }>(API_ENDPOINTS.WORKSPACE.DESIGNATIONS, {
+        headers: workspaceId ? { 'x-workspace-id': workspaceId } : undefined,
+      });
+
+      if (response.success && response.data) {
+        // Transform API response to DesignationRecord format
+        const transformed = response.data.designations.map((desig) => ({
+          id: desig.id,
+          designation: desig.name,
+          workspaceDesignationId: desig.workspaceDesignationId,
+          createdOn: desig.createdOn 
+            ? new Date(desig.createdOn).toLocaleDateString('en-US', { 
+                year: 'numeric', 
+                month: 'short', 
+                day: 'numeric' 
+              })
+            : 'N/A',
+          updatedOn: desig.updatedOn 
+            ? new Date(desig.updatedOn).toLocaleDateString('en-US', { 
+                year: 'numeric', 
+                month: 'short', 
+                day: 'numeric' 
+              })
+            : 'N/A',
+          description: desig.description || '',
+        }));
+        setDesignations(transformed);
+      }
+    } catch (error: any) {
+      toast.error(error.message || 'Failed to load designations');
+      setDesignations([]);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchDesignations();
+  }, [fetchDesignations]);
 
   const filteredDesignations = useMemo(() => {
     const normalized = searchTerm.trim().toLowerCase();
     const base = normalized
       ? designations.filter(record =>
-          [record.department, record.description]
+          [record.designation, record.description]
             .filter(Boolean)
             .some(value => value.toLowerCase().includes(normalized))
         )
@@ -88,10 +93,10 @@ const DesignationSettings: React.FC = () => {
 
     return [...base].sort((a, b) =>
       sortAsc
-        ? a.department.localeCompare(b.department)
-        : b.department.localeCompare(a.department)
+        ? a.designation.localeCompare(b.designation)
+        : b.designation.localeCompare(a.designation)
     );
-  }, [searchTerm, sortAsc]);
+  }, [searchTerm, sortAsc, designations]);
 
   const paginatedData = useMemo(() => {
     const start = (page - 1) * ROWS_PER_PAGE;
@@ -121,44 +126,29 @@ const DesignationSettings: React.FC = () => {
     totalFiltered === 0 ? 0 : (page - 1) * ROWS_PER_PAGE + 1;
   const displayedTo = Math.min(page * ROWS_PER_PAGE, totalFiltered);
 
-  const handleAddDesignation = (data: {
-    name: string;
-    description: string;
-  }) => {
-    const now = new Date();
-    const day = String(now.getDate()).padStart(2, '0');
-    const monthNames = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
-    const month = monthNames[now.getMonth()];
-    const year = now.getFullYear();
-    const hours = now.getHours();
-    const minutes = String(now.getMinutes()).padStart(2, '0');
-    const ampm = hours >= 12 ? 'PM' : 'AM';
-    const displayHours = hours % 12 || 12;
-    const formattedDate = `${day} ${month} ${year}, ${displayHours}:${minutes} ${ampm}`;
+  const handleAddDesignation = () => {
+    fetchDesignations(); // Refresh list after adding
+  };
 
-    const newDesignation: DesignationRecord = {
-      id: `DESG-${String(designations.length + 1).padStart(3, '0')}`,
-      department: data.name,
-      createdOn: formattedDate,
-      updatedOn: formattedDate,
-      description: data.description || '',
-    };
+  const handleDeleteDesignation = async (workspaceDesignationId: string) => {
+    if (!window.confirm('Are you sure you want to remove this designation from your workspace?')) {
+      return;
+    }
 
-    setDesignations(prev => [newDesignation, ...prev]);
-    setIsAddModalOpen(false);
+    try {
+      const response = await apiService.delete(
+        API_ENDPOINTS.WORKSPACE.REMOVE_DESIGNATION(workspaceDesignationId)
+      );
+
+      if (response.success) {
+        toast.success('Designation removed successfully');
+        fetchDesignations(); // Refresh list
+      } else {
+        toast.error(response.message || 'Failed to remove designation');
+      }
+    } catch (error: any) {
+      toast.error(error.message || 'Failed to remove designation');
+    }
   };
 
   const columns = useMemo<Column<DesignationRecord>[]>(
@@ -174,8 +164,8 @@ const DesignationSettings: React.FC = () => {
         ),
       },
       {
-        header: 'Department',
-        accessor: 'department',
+        header: 'Designation',
+        accessor: 'designation',
         minWidth: 200,
         cellStyle: { fontWeight: 400, color: '#25224A' },
       },
@@ -216,9 +206,9 @@ const DesignationSettings: React.FC = () => {
           <IconButton
             size='small'
             sx={{ color: '#DC2626' }}
-            onClick={event => {
+            onClick={(event) => {
               event.stopPropagation();
-              console.info('Delete designation', row.id);
+              handleDeleteDesignation(row.workspaceDesignationId);
             }}
           >
             <DeleteOutlineOutlinedIcon fontSize='small' />
@@ -228,6 +218,14 @@ const DesignationSettings: React.FC = () => {
     ],
     [page]
   );
+
+  if (loading && designations.length === 0) {
+    return (
+      <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
+        <CircularProgress />
+      </Box>
+    );
+  }
 
   return (
     <>

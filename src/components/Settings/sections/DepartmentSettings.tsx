@@ -1,75 +1,21 @@
 import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined';
-import { IconButton, Typography } from '@mui/material';
-import React, { useMemo, useState, useEffect } from 'react';
-
+import { IconButton, Typography, CircularProgress, Box } from '@mui/material';
+import React, { useMemo, useState, useEffect, useCallback } from 'react';
 import { Column } from '../../Common/Table';
 import MasterTableCard from '../../Masters/MasterTableCard';
-
 import AddDepartmentModal from './AddDepartmentModal';
+import { apiService } from '../../../services/api';
+import { API_ENDPOINTS } from '../../../constants/api';
+import { toast } from 'react-toastify';
 
 export interface DepartmentRecord {
-  id: string;
+  id: number;
   department: string;
+  workspaceDepartmentId: string;
   createdOn: string;
   updatedOn: string;
   description: string;
 }
-
-const DEPARTMENT_DATA: DepartmentRecord[] = [
-  {
-    id: 'DEPT-001',
-    department: 'Human Resources(HR)',
-    createdOn: '10 May 2024, 1:12 AM',
-    updatedOn: '10 May 2024, 1:12 AM',
-    description:
-      'Manages recruitment, employee relations, and organizational development...',
-  },
-  {
-    id: 'DEPT-002',
-    department: 'Marketing',
-    createdOn: '10 May 2024, 1:15 AM',
-    updatedOn: '10 May 2024, 1:15 AM',
-    description:
-      'Handles brand promotion, advertising campaigns, and market research...',
-  },
-  {
-    id: 'DEPT-003',
-    department: 'IT Support',
-    createdOn: '10 May 2024, 1:18 AM',
-    updatedOn: '10 May 2024, 1:18 AM',
-    description:
-      'Provides technical support and maintains IT infrastructure...',
-  },
-  {
-    id: 'DEPT-004',
-    department: 'Finance',
-    createdOn: '10 May 2024, 1:20 AM',
-    updatedOn: '10 May 2024, 1:20 AM',
-    description:
-      'Manages financial planning, accounting, and budget control...',
-  },
-  {
-    id: 'DEPT-005',
-    department: 'Operations',
-    createdOn: '10 May 2024, 1:22 AM',
-    updatedOn: '10 May 2024, 1:22 AM',
-    description: 'Oversees daily operations and process optimization...',
-  },
-  {
-    id: 'DEPT-006',
-    department: 'Sales',
-    createdOn: '10 May 2024, 1:25 AM',
-    updatedOn: '10 May 2024, 1:25 AM',
-    description: 'Manages customer relationships and revenue generation...',
-  },
-  {
-    id: 'DEPT-007',
-    department: 'Development',
-    createdOn: '10 May 2024, 1:28 AM',
-    updatedOn: '10 May 2024, 1:28 AM',
-    description: 'Software development and product engineering...',
-  },
-];
 
 const DepartmentSettings: React.FC = () => {
   const ROWS_PER_PAGE = 10;
@@ -77,16 +23,70 @@ const DepartmentSettings: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [sortAsc, setSortAsc] = useState(true);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-  const [departments, setDepartments] =
-    useState<DepartmentRecord[]>(DEPARTMENT_DATA);
+  const [departments, setDepartments] = useState<DepartmentRecord[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  // Fetch departments from API
+  const fetchDepartments = useCallback(async () => {
+    try {
+      setLoading(true);
+      const workspaceId = localStorage.getItem('workspaceId');
+      const response = await apiService.get<{
+        departments: Array<{ 
+          id: number; 
+          name: string; 
+          description: string | null;
+          workspaceDepartmentId: string;
+          createdOn: string | null;
+          updatedOn: string | null;
+        }>;
+      }>(API_ENDPOINTS.WORKSPACE.DEPARTMENTS, {
+        headers: workspaceId ? { 'x-workspace-id': workspaceId } : undefined,
+      });
+
+      if (response.success && response.data) {
+        // Transform API response to DepartmentRecord format
+        const transformed = response.data.departments.map((dept) => ({
+          id: dept.id,
+          department: dept.name,
+          workspaceDepartmentId: dept.workspaceDepartmentId,
+          createdOn: dept.createdOn 
+            ? new Date(dept.createdOn).toLocaleDateString('en-US', { 
+                year: 'numeric', 
+                month: 'short', 
+                day: 'numeric' 
+              })
+            : 'N/A',
+          updatedOn: dept.updatedOn 
+            ? new Date(dept.updatedOn).toLocaleDateString('en-US', { 
+                year: 'numeric', 
+                month: 'short', 
+                day: 'numeric' 
+              })
+            : 'N/A',
+          description: dept.description || '',
+        }));
+        setDepartments(transformed);
+      }
+    } catch (error: any) {
+      toast.error(error.message || 'Failed to load departments');
+      setDepartments([]);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchDepartments();
+  }, [fetchDepartments]);
 
   const filteredDepartments = useMemo(() => {
     const normalized = searchTerm.trim().toLowerCase();
     const base = normalized
-      ? departments.filter(record =>
+      ? departments.filter((record) =>
           [record.department, record.description]
             .filter(Boolean)
-            .some(value => value.toLowerCase().includes(normalized))
+            .some((value) => value.toLowerCase().includes(normalized))
         )
       : departments;
 
@@ -95,7 +95,7 @@ const DepartmentSettings: React.FC = () => {
         ? a.department.localeCompare(b.department)
         : b.department.localeCompare(a.department)
     );
-  }, [searchTerm, sortAsc]);
+  }, [searchTerm, sortAsc, departments]);
 
   const paginatedData = useMemo(() => {
     const start = (page - 1) * ROWS_PER_PAGE;
@@ -110,13 +110,11 @@ const DepartmentSettings: React.FC = () => {
     value: number
   ) => {
     setPage(value);
-    // Reset to page 1 if current page exceeds total pages after filtering
     if (value > totalPages) {
       setPage(1);
     }
   };
 
-  // Reset page to 1 when search term changes
   useEffect(() => {
     setPage(1);
   }, [searchTerm]);
@@ -125,41 +123,29 @@ const DepartmentSettings: React.FC = () => {
     totalFiltered === 0 ? 0 : (page - 1) * ROWS_PER_PAGE + 1;
   const displayedTo = Math.min(page * ROWS_PER_PAGE, totalFiltered);
 
-  const handleAddDepartment = (data: { name: string; description: string }) => {
-    const now = new Date();
-    const day = String(now.getDate()).padStart(2, '0');
-    const monthNames = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
-    const month = monthNames[now.getMonth()];
-    const year = now.getFullYear();
-    const hours = now.getHours();
-    const minutes = String(now.getMinutes()).padStart(2, '0');
-    const ampm = hours >= 12 ? 'PM' : 'AM';
-    const displayHours = hours % 12 || 12;
-    const formattedDate = `${day} ${month} ${year}, ${displayHours}:${minutes} ${ampm}`;
+  const handleAddDepartment = () => {
+    fetchDepartments(); // Refresh list after adding
+  };
 
-    const newDepartment: DepartmentRecord = {
-      id: `DEPT-${String(departments.length + 1).padStart(3, '0')}`,
-      department: data.name,
-      createdOn: formattedDate,
-      updatedOn: formattedDate,
-      description: data.description || '',
-    };
+  const handleDeleteDepartment = async (workspaceDepartmentId: string) => {
+    if (!window.confirm('Are you sure you want to remove this department from your workspace?')) {
+      return;
+    }
 
-    setDepartments(prev => [newDepartment, ...prev]);
-    setIsAddModalOpen(false);
+    try {
+      const response = await apiService.delete(
+        API_ENDPOINTS.WORKSPACE.REMOVE_DEPARTMENT(workspaceDepartmentId)
+      );
+
+      if (response.success) {
+        toast.success('Department removed successfully');
+        fetchDepartments(); // Refresh list
+      } else {
+        toast.error(response.message || 'Failed to remove department');
+      }
+    } catch (error: any) {
+      toast.error(error.message || 'Failed to remove department');
+    }
   };
 
   const columns = useMemo<Column<DepartmentRecord>[]>(
@@ -194,7 +180,7 @@ const DepartmentSettings: React.FC = () => {
         header: 'Description',
         accessor: 'description',
         minWidth: 300,
-        render: value => (
+        render: (value) => (
           <Typography
             sx={{
               fontSize: 13,
@@ -217,9 +203,9 @@ const DepartmentSettings: React.FC = () => {
           <IconButton
             size='small'
             sx={{ color: '#DC2626' }}
-            onClick={event => {
+            onClick={(event) => {
               event.stopPropagation();
-              console.info('Delete department', row.id);
+              handleDeleteDepartment(row.workspaceDepartmentId);
             }}
           >
             <DeleteOutlineOutlinedIcon fontSize='small' />
@@ -229,6 +215,14 @@ const DepartmentSettings: React.FC = () => {
     ],
     [page]
   );
+
+  if (loading && departments.length === 0) {
+    return (
+      <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
+        <CircularProgress />
+      </Box>
+    );
+  }
 
   return (
     <>
@@ -240,7 +234,7 @@ const DepartmentSettings: React.FC = () => {
         onSearchChange={setSearchTerm}
         searchPlaceholder='Search by department'
         sortAsc={sortAsc}
-        onSortToggle={() => setSortAsc(prev => !prev)}
+        onSortToggle={() => setSortAsc((prev) => !prev)}
         page={Math.min(page, totalPages)}
         totalPages={totalPages}
         onPageChange={handlePageChange}

@@ -175,11 +175,18 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
   verifyEmail: async (email: string) => {
     try {
       set({ isLoading: true, error: null });
-      const response = await apiService.post<{ exists: boolean }>(
+      const response = await apiService.post<{ message: string }>(
         API_ENDPOINTS.AUTH.VERIFY_EMAIL,
         { emailId: email }
       );
-      return !response.data?.exists;
+      
+      // If status is 409 (CONFLICT), email already exists - return false (not available)
+      // If status is 200 (OK), email doesn't exist - return true (available)
+      if (response.status === 409) {
+        return false; // Email exists, not available
+      }
+      
+      return response.success && response.status === 200; // Email available
     } catch {
       return false;
     } finally {
