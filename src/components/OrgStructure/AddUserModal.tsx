@@ -15,14 +15,9 @@ import {
 } from '@mui/material';
 import React, { useState, useEffect } from 'react';
 
-import type { Department, User } from '../../services/mockApi';
-import {
-  fetchDepartmentsFromMock,
-  fetchUsersFromMock,
-  assignUserToOrgInMock,
-  getAvailableManagers,
-  getUnassignedUsers,
-} from '../../services/mockOrgStructureService';
+import { fetchOrgUnits, OrgUnit, addEmployeeToOrgUnit } from '../../services/orgUnitsService';
+import { fetchEmployees } from '../../services/employeeService';
+import { formatOrgUnitsForDropdownSimple, OrgUnitForDropdown } from '../../utils/orgUnitTreeUtils';
 
 interface AddUserModalProps {
   open: boolean;
@@ -33,23 +28,21 @@ interface AddUserModalProps {
     managerId: string,
     department: string
   ) => void;
-  isDemoMode?: boolean;
 }
 
 const AddUserModal: React.FC<AddUserModalProps> = ({
   open,
   onClose,
   onSuccess,
-  isDemoMode = false,
 }) => {
   const [formData, setFormData] = useState({
     departmentId: '',
     managerId: '',
     userId: '',
   });
-  const [departments, setDepartments] = useState<Department[]>([]);
-  const [managers, setManagers] = useState<User[]>([]);
-  const [availableUsers, setAvailableUsers] = useState<User[]>([]);
+  const [departments, setDepartments] = useState<OrgUnitForDropdown[]>([]);
+  const [managers, setManagers] = useState<any[]>([]);
+  const [availableUsers, setAvailableUsers] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -59,82 +52,83 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
       loadData();
       setError(null);
     }
-  }, [open, isDemoMode]);
+  }, [open]);
 
   const loadData = async () => {
     setLoading(true);
     try {
-      if (isDemoMode) {
-        // Use mock API
-        const [depts, allUsers] = await Promise.all([
-          fetchDepartmentsFromMock(),
-          fetchUsersFromMock(),
-        ]);
+      // Fetch org units and employees from backend
+      const [orgUnitsResponse, empsResponse] = await Promise.all([
+        fetchOrgUnits(0, 1000),
+        fetchEmployees(1, 1000),
+      ]);
 
-        console.log('📊 Mock Departments:', depts);
-        console.log('📊 Mock Users:', allUsers);
-
-        setDepartments(depts);
-
-        // Managers are users already assigned to org
-        const assignedManagers = getAvailableManagers(allUsers);
-        setManagers(assignedManagers);
-
-        // Available users are those not yet assigned
-        const unassigned = getUnassignedUsers(allUsers);
-        setAvailableUsers(unassigned);
-
-        console.log('📊 Available Managers:', assignedManagers);
-        console.log('📊 Unassigned Users:', unassigned);
-      } else {
-        // Real API mode
-        const { fetchDepartments, fetchEmployees } = await import(
-          '../../services/employeeService'
-        );
-        const [depts, empsResponse] = await Promise.all([
-          fetchDepartments(),
-          fetchEmployees(1, 1000),
-        ]);
-
-        console.log('📊 API Departments:', depts);
-        console.log('📊 API Employees:', empsResponse);
-
-        // Parse departments
-        const deptsAny = depts as any;
-        const deptList = Array.isArray(deptsAny)
-          ? deptsAny
-          : deptsAny?.departments || [];
-        setDepartments(deptList);
-
-        // Parse employees
-        let empList: any[] = [];
-        if (Array.isArray(empsResponse)) {
-          empList = empsResponse;
-        } else if (empsResponse?.employees) {
-          empList = empsResponse.employees;
-        } else if (empsResponse?.data?.employees) {
-          empList = empsResponse.data.employees;
-        } else if (empsResponse?.data) {
-          empList = Array.isArray(empsResponse.data) ? empsResponse.data : [];
-        }
-
-        // Map to consistent format
-        const mappedEmployees = empList.map((emp: any) => ({
-          id: emp.id || emp.employee_id || emp.employeeId,
-          name: emp.name || emp.fullName || emp.full_name || 'Unknown',
-          email: emp.email || '',
-          role: emp.role || emp.designation || 'Employee',
-          departmentId: emp.departmentId || '',
-          managerId: emp.managerId || null,
-          isAssignedToOrg: true,
-          createdAt: emp.createdAt || new Date().toISOString(),
-        }));
-
-        setManagers(mappedEmployees);
-        setAvailableUsers(mappedEmployees);
+      // Parse org units - response structure: { page: [...], count, limit, offset }
+      let orgUnits: any[] = [];
+      if (orgUnitsResponse?.page && Array.isArray(orgUnitsResponse.page)) {
+        orgUnits = orgUnitsResponse.page;
+      } else if (Array.isArray(orgUnitsResponse)) {
+        orgUnits = orgUnitsResponse;
+      } else if ((orgUnitsResponse as any)?.data?.page && Array.isArray((orgUnitsResponse as any).data.page)) {
+        orgUnits = (orgUnitsResponse as any).data.page;
       }
+      
+      // Format org units as hierarchical tree for dropdown (removes duplicates, shows hierarchy)
+      const formattedDepartments = formatOrgUnitsForDropdownSimple(orgUnits);
+      setDepartments(formattedDepartments);
+
+      // Parse employees - fetchEmployees returns response.data directly
+      // But the actual API response might be wrapped differently
+      let empList: any[] = [];
+      
+      // fetchEmployees returns response.data, which could be:
+      // - Direct array: [...]
+      // - Wrapped: { page: [...], count, ... }
+      // - Double wrapped: { data: { page: [...] } }
+      
+      if (Array.isArray(empsResponse)) {
+        // Direct array
+        empList = empsResponse;
+      } else if (empsResponse?.page && Array.isArray(empsResponse.page)) {
+        // Structure: { page: [...], count, ... }
+        empList = empsResponse.page;
+      } else if (empsResponse?.data?.page && Array.isArray(empsResponse.data.page)) {
+        // Structure: { data: { page: [...] } }
+        empList = empsResponse.data.page;
+      } else if (empsResponse?.data && Array.isArray(empsResponse.data)) {
+        // Structure: { data: [...] }
+        empList = empsResponse.data;
+      } else if (empsResponse?.employees && Array.isArray(empsResponse.employees)) {
+        // Structure: { employees: [...] }
+        empList = empsResponse.employees;
+      } else if (empsResponse?.data?.employees && Array.isArray(empsResponse.data.employees)) {
+        // Structure: { data: { employees: [...] } }
+        empList = empsResponse.data.employees;
+      }
+
+      // Map to consistent format
+      const mappedEmployees = empList.map((emp: any) => {
+        // Handle nested designation and department objects
+        const designation = emp.designation?.name || emp.designation || emp.role || 'Employee';
+        const department = emp.department?.name || emp.department || '';
+        
+        return {
+          id: emp.id || emp.employee_id || emp.employeeId || emp.user_id || emp.userId,
+          name: emp.name || emp.fullName || emp.full_name || 'Unknown',
+          email: emp.email || emp.workEmail || '',
+          role: designation,
+          departmentId: emp.department?.id || emp.departmentId || '',
+          departmentName: department,
+          managerId: emp.managerId || emp.manager_id || null,
+        };
+      });
+
+      // All employees can be managers
+      setManagers(mappedEmployees);
+      // All employees are available
+      setAvailableUsers(mappedEmployees);
     } catch (error) {
-      console.error('❌ Error loading data:', error);
+      console.error('Error loading data:', error);
       setError('Failed to load data. Please try again.');
     } finally {
       setLoading(false);
@@ -155,68 +149,43 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
     setError(null);
 
     try {
-      if (isDemoMode) {
-        // Use mock API
-        const result = await assignUserToOrgInMock({
-          userId: formData.userId,
-          managerId: formData.managerId,
-          departmentId: formData.departmentId,
-        });
+      // Add employee to org unit using backend API
+      // ✅ CRITICAL: Include managerId to create employee_reporting relationship
+      // This is what builds the org chart hierarchy
+      const result = await addEmployeeToOrgUnit(
+        formData.departmentId,
+        formData.userId,
+        false, // isPrimary - set to false for now
+        formData.managerId // ✅ Include managerId to create reporting relationship
+      );
 
-        if (result.success) {
-          const selectedUser = availableUsers.find(
-            u => u.id === formData.userId
-          );
-          const userName = selectedUser?.name || 'Unknown User';
+      const selectedUser = availableUsers.find(
+        u => u.id === formData.userId
+      );
+      const userName = selectedUser?.name || 'Unknown User';
 
-          const selectedDept = departments.find(
-            d => d.id === formData.departmentId
-          );
-          const departmentName = selectedDept?.name || 'Unknown Department';
+      const selectedDept = departments.find(
+        d => d.id === formData.departmentId
+      );
+      const departmentName = selectedDept?.name || 'Unknown Department';
 
-          console.log('✅ User assigned successfully!', result.data);
-          onSuccess(
-            formData.userId,
-            userName,
-            formData.managerId,
-            departmentName
-          );
-          handleClose();
-        } else {
-          setError(result.message || 'Failed to assign user');
-        }
-      } else {
-        // Real API mode
-        const { assignEmployeeToManager } = await import(
-          '../../services/employeeService'
-        );
+      // NOTE: Manager relationship (employee_reporting table) should be set through
+      // the Employee Management page. The employee is assigned to the department here.
 
-        const result = await assignEmployeeToManager(
-          formData.userId,
-          formData.managerId,
-          formData.departmentId
-        );
-
-        if (result.success) {
-          const selectedUser = availableUsers.find(
-            u => u.id === formData.userId
-          );
-          const userName = selectedUser?.name || 'Unknown User';
-
-          console.log('✅ User assigned successfully!');
-          onSuccess(
-            formData.userId,
-            userName,
-            formData.managerId,
-            formData.departmentId
-          );
-          handleClose();
-        } else {
-          setError(result.message || 'Failed to assign user');
-        }
-      }
+      // Call onSuccess to trigger tree refresh
+      onSuccess(
+        formData.userId,
+        userName,
+        formData.managerId,
+        departmentName
+      );
+      
+      // Close modal after a short delay to show success
+      setTimeout(() => {
+        handleClose();
+      }, 500);
     } catch (error: any) {
-      console.error('❌ Error assigning user:', error);
+      console.error('Error assigning user:', error);
       setError(error?.message || 'Failed to assign user. Please try again.');
     } finally {
       setSaving(false);
@@ -326,9 +295,12 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
                       <MenuItem
                         key={dept.id}
                         value={dept.id}
-                        sx={{ fontSize: 13 }}
+                        sx={{ 
+                          fontSize: 13,
+                          pl: 1 + (dept.level * 2), // Indent based on level
+                        }}
                       >
-                        {dept.name}
+                        {dept.displayLabel}
                       </MenuItem>
                     ))
                   )}
@@ -405,9 +377,7 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
                   </MenuItem>
                   {availableUsers.length === 0 ? (
                     <MenuItem disabled sx={{ fontSize: 12, color: '#9CA3AF' }}>
-                      {isDemoMode
-                        ? 'No unassigned users available'
-                        : 'No users available'}
+                      'No users available'
                     </MenuItem>
                   ) : (
                     availableUsers.map(user => (
@@ -422,18 +392,6 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
                   )}
                 </Select>
               </FormControl>
-              {isDemoMode && availableUsers.length === 0 && (
-                <Typography
-                  sx={{
-                    fontSize: 11,
-                    color: '#9CA3AF',
-                    mt: 0.5,
-                    fontStyle: 'italic',
-                  }}
-                >
-                  All users have been assigned to the organization
-                </Typography>
-              )}
             </Box>
 
             {/* Save Button */}

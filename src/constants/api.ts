@@ -104,6 +104,16 @@ export const API_ENDPOINTS = {
     UPDATE: '/user/update',
     LIST: '/api/v1/private/users/list', // List all users from auth.users
   },
+
+  ORG_UNITS: {
+    LIST: '/api/v1/private/orgunits/list',
+    VIEW: (id: string | number): string => `/api/v1/private/orgunits/${id}`,
+    CREATE: '/api/v1/private/orgunits/create',
+    UPDATE: (id: string | number): string => `/api/v1/private/orgunits/${id}`,
+    DELETE: (id: string | number): string => `/api/v1/private/orgunits/${id}`,
+    TREE: '/api/v1/private/orgunits/tree',
+    ADD_EMPLOYEE: '/api/v1/private/orgunits/add-employee',
+  },
 };
 
 export const HTTP_STATUS = {

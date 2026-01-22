@@ -1,5 +1,4 @@
 import AddBusinessIcon from '@mui/icons-material/AddBusiness';
-import FileUploadIcon from '@mui/icons-material/FileUpload';
 import HomeIcon from '@mui/icons-material/Home';
 import PersonAddAltIcon from '@mui/icons-material/PersonAddAlt';
 import {
@@ -14,30 +13,24 @@ import {
   Alert,
   Snackbar,
 } from '@mui/material';
-import React, { useEffect, useState, useCallback, useMemo } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { Tree, TreeNode } from 'react-organizational-chart';
 import { useNavigate } from 'react-router-dom';
 
 import '../../styles/orgChart.css';
-import { resetMockData } from '../../services/mockApi';
-import {
-  fetchOrgStructure,
-  getMockOrgStructure,
-} from '../../services/orgStructureService';
+import { fetchOrgUnitTree, OrgUnitTreeItem } from '../../services/orgUnitsService';
 import { OrgNode } from '../../types/orgStructure';
-import { buildOrgTree } from '../../utils/orgStructureUtils';
+import { buildOrgTree, extractEmployeesFromOrgUnits } from '../../utils/orgTreeBuilder';
 
 import AddDepartmentModal from './AddDepartmentModal';
+import EditDepartmentModal from './EditDepartmentModal';
 import AddUserModal from './AddUserModal';
 import DepartmentCard from './DepartmentCard';
 
-const OrgAvatar = React.memo<{ name: string }>(({ name }) => {
-  const initials = name
-    .split(' ')
-    .map(part => part[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase();
+const OrgAvatar = React.memo<{ name: string; profilePic?: string }>(({ name, profilePic }) => {
+  // Simply show the profile picture if it exists
+  // Let the browser handle loading - no need to preload or wait
+  const hasProfilePic = !!profilePic;
 
   return (
     <Box
@@ -45,19 +38,19 @@ const OrgAvatar = React.memo<{ name: string }>(({ name }) => {
         width: 32,
         height: 32,
         borderRadius: '50%',
-        background:
-          'linear-gradient(135deg, #FFCF71 0%, #FF9F43 40%, #FF6CAB 100%)',
+        background: 'transparent',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        color: '#fff',
-        fontWeight: 700,
-        fontSize: 14,
         boxShadow: '0 4px 10px rgba(0,0,0,0.12)',
+        overflow: 'hidden',
+        backgroundImage: hasProfilePic ? `url("${profilePic}")` : undefined,
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+        backgroundRepeat: 'no-repeat',
+        position: 'relative',
       }}
-    >
-      {initials}
-    </Box>
+    />
   );
 });
 OrgAvatar.displayName = 'OrgAvatar';
@@ -68,10 +61,15 @@ interface OrgNodeCardProps {
   subordinatesCount?: number;
   highlight?: boolean;
   department?: string;
+  profilePic?: string;
 }
 
 const OrgNodeCard = React.memo<OrgNodeCardProps>(
-  ({ name, role, subordinatesCount, highlight, department }) => {
+  ({ name, role, subordinatesCount, highlight, department, profilePic }) => {
+    // Remove duplicate role text if role and designation are the same
+    const displayRole = role || 'Employee';
+    
+    
     return (
       <Box
         sx={{
@@ -97,7 +95,7 @@ const OrgNodeCard = React.memo<OrgNodeCardProps>(
             gap: 1.5,
           }}
         >
-          <OrgAvatar name={name} />
+          <OrgAvatar name={name} profilePic={profilePic} />
           <Box sx={{ flex: 1, minWidth: 0 }}>
             <Typography
               sx={{
@@ -120,9 +118,9 @@ const OrgNodeCard = React.memo<OrgNodeCardProps>(
                 mt: 0.25,
               }}
             >
-              {role}
+              {displayRole}
             </Typography>
-            {department && (
+            {department && department !== displayRole && (
               <Typography
                 sx={{
                   fontSize: 10,
@@ -180,59 +178,53 @@ const OrgNodeCard = React.memo<OrgNodeCardProps>(
 OrgNodeCard.displayName = 'OrgNodeCard';
 
 /**
- * Department Label Component (for leaf nodes with departments)
- */
-const DepartmentLabel = React.memo<{ label: string }>(({ label }) => {
-  return (
-    <Box
-      sx={{
-        bgcolor: '#1E1B4B',
-        color: '#fff',
-        px: 2.5,
-        py: 0.75,
-        borderRadius: 1,
-        fontSize: 12,
-        fontWeight: 600,
-        textAlign: 'center',
-        mb: 1,
-        display: 'inline-block',
-      }}
-    >
-      {label}
-    </Box>
-  );
-});
-DepartmentLabel.displayName = 'DepartmentLabel';
-
-/**
  * Recursive component to render org tree nodes
  * Supports both department boxes and person cards
  */
-const OrgTreeNode = React.memo<{ node: OrgNode; isRoot?: boolean }>(
-  ({ node, isRoot = false }) => {
+const OrgTreeNode = React.memo<{ 
+  node: OrgNode & { orgUnitId?: string }; 
+  isRoot?: boolean;
+  onEdit?: (orgUnitId: string) => void;
+  onDelete?: (orgUnitId: string) => void;
+}>(
+  ({ node, isRoot = false, onEdit, onDelete }) => {
     // Check if this is a department node (gray box)
     const isDepartment = node.nodeType === 'department';
+
+    // Extract profilePic from multiple possible locations
+    const profilePic = node.profilePic || (node as any).profile_pic || (node as any).profilePic;
 
     return (
       <TreeNode
         label={
           isDepartment ? (
             // Render department card (gray box with building icon)
-            <DepartmentCard name={node.name} />
+            <DepartmentCard 
+              name={node.name} 
+              orgUnitId={node.orgUnitId}
+              onEdit={onEdit}
+              onDelete={onDelete}
+            />
           ) : (
             // Render person card (white card with avatar)
             <OrgNodeCard
               name={node.name}
-              role={node.role}
+              role={node.role || node.designation || 'Employee'}
               department={node.department}
               subordinatesCount={node.subordinatesCount ?? node.children.length}
               highlight={isRoot}
+              profilePic={profilePic}
             />
           )
         }
       >
         {node.children.map(child => (
-          <OrgTreeNode key={child.id} node={child} />
+          <OrgTreeNode 
+            key={child.id} 
+            node={child as OrgNode & { orgUnitId?: string }}
+            onEdit={onEdit}
+            onDelete={onDelete}
+          />
         ))}
       </TreeNode>
     );
@@ -247,9 +239,9 @@ const OrgStructurePage: React.FC = React.memo(() => {
   const [orgTree, setOrgTree] = useState<OrgNode | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [useMockData, setUseMockData] = useState(false);
-  const [useDemoMode] = useState(true); // Always use demo mode
   const [showAddDepartment, setShowAddDepartment] = useState(false);
+  const [showEditDepartment, setShowEditDepartment] = useState(false);
+  const [editingOrgUnitId, setEditingOrgUnitId] = useState<string | null>(null);
   const [showAddUser, setShowAddUser] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
@@ -258,69 +250,52 @@ const OrgStructurePage: React.FC = React.memo(() => {
       setLoading(true);
       setError(null);
 
-      // Fetch employee data based on mode
-      let employees;
-      if (useDemoMode) {
-        // Demo mode: use mock API for department-based structure
-        const { fetchOrgStructureFromMock, departmentTreeToOrgNodes } =
-          await import('../../services/mockOrgStructureService');
+      // Fetch org unit tree from backend
+      const orgUnitTree = await fetchOrgUnitTree();
 
-        const orgData = await fetchOrgStructureFromMock();
-
-        // Build tree with departments as separate nodes
-        const tree = departmentTreeToOrgNodes(
-          orgData.departments,
-          orgData.users
-        );
-
-        if (!tree) {
-          setError('Unable to build organization structure.');
-          setOrgTree(null);
-          return;
-        }
-
-        setOrgTree(tree);
-        setLoading(false);
-        return;
-      } else if (useMockData) {
-        // Mock data mode
-        employees = await getMockOrgStructure();
-      } else {
-        // Real API mode
-        employees = await fetchOrgStructure();
-      }
-
-      if (employees.length === 0) {
-        setError(
-          'No employees found. Add some users to see the org structure!'
-        );
+      if (!orgUnitTree || orgUnitTree.length === 0) {
+        setError('No organizational units found. Add some departments to see the structure!');
         setOrgTree(null);
-        return;
-      }
+            return;
+          }
 
-      // Build hierarchical tree
-      const tree = buildOrgTree(employees);
+      // Convert to OrgNode format using refactored utility
+      const employees = extractEmployeesFromOrgUnits(orgUnitTree);
+      
+      // Extract org units into a map
+      const orgUnitsMap = new Map<string, OrgUnitTreeItem>();
+      const collectOrgUnits = (units: OrgUnitTreeItem[]) => {
+      units.forEach(unit => {
+          orgUnitsMap.set(unit.id, unit);
+        if (unit.children && Array.isArray(unit.children)) {
+          const childUnits = unit.children.filter((child: any) => 
+            child.parent_org_unit_id || child.id?.startsWith('org-')
+          ) as OrgUnitTreeItem[];
+          if (childUnits.length > 0) {
+              collectOrgUnits(childUnits);
+          }
+        }
+      });
+    };
+      collectOrgUnits(orgUnitTree);
+      
+      const tree = buildOrgTree(employees, orgUnitsMap);
 
       if (!tree) {
-        setError(
-          'Unable to build organization structure. Please ensure employees have manager relationships.'
-        );
+        setError('Unable to build organization structure.');
         setOrgTree(null);
         return;
       }
 
       setOrgTree(tree);
-    } catch (err) {
-      // Error handling - log in development only
-      if (process.env.NODE_ENV === 'development') {
-        // eslint-disable-next-line no-console
-        console.error('Error loading org structure:', err);
-      }
-      setError('Failed to load organization structure');
+      setError(null);
+    } catch (err: any) {
+      setError(err?.message || 'Failed to load organization structure. Please try again.');
+      setOrgTree(null);
     } finally {
       setLoading(false);
     }
-  }, [useMockData, useDemoMode]);
+  }, []);
 
   useEffect(() => {
     loadOrgStructure();
@@ -335,7 +310,10 @@ const OrgStructurePage: React.FC = React.memo(() => {
     ) => {
       // Always refresh the org structure after adding a user
       setSuccessMessage(`${userName} added to organization successfully!`);
-      loadOrgStructure(); // Refresh the org chart
+      // Add a small delay to ensure backend has processed the change
+      setTimeout(() => {
+        loadOrgStructure(); // Refresh the org chart
+      }, 300);
     },
     [loadOrgStructure]
   );
@@ -354,6 +332,40 @@ const OrgStructurePage: React.FC = React.memo(() => {
     },
     [loadOrgStructure]
   );
+
+  const handleEditDepartment = useCallback((orgUnitId: string) => {
+    setEditingOrgUnitId(orgUnitId);
+    setShowEditDepartment(true);
+  }, []);
+
+  const handleEditDepartmentSuccess = useCallback(
+    (
+      deptName: string,
+      deptHeadId: string,
+      deptHeadName: string,
+      parentDeptHead?: string,
+      description?: string
+    ) => {
+      setSuccessMessage(`${deptName} department updated successfully!`);
+      loadOrgStructure(); // Refresh the org chart
+      setShowEditDepartment(false);
+      setEditingOrgUnitId(null);
+    },
+    [loadOrgStructure]
+  );
+
+  const handleDeleteDepartment = useCallback(async (orgUnitId: string) => {
+    if (window.confirm('Are you sure you want to delete this department?')) {
+      try {
+        const { deleteOrgUnit } = await import('../../services/orgUnitsService');
+        await deleteOrgUnit(orgUnitId);
+        setSuccessMessage('Department deleted successfully!');
+        loadOrgStructure();
+      } catch (error: any) {
+        setError(error?.message || 'Failed to delete department');
+      }
+    }
+  }, [loadOrgStructure]);
 
   return (
     <Box
@@ -506,15 +518,6 @@ const OrgStructurePage: React.FC = React.memo(() => {
               <Alert severity='warning' sx={{ mb: 2 }}>
                 {error}
               </Alert>
-              {!useMockData && (
-                <Button
-                  variant='outlined'
-                  onClick={() => setUseMockData(true)}
-                  sx={{ textTransform: 'none' }}
-                >
-                  Load Mock Data Instead
-                </Button>
-              )}
             </Box>
           ) : orgTree ? (
             <Box
@@ -536,7 +539,12 @@ const OrgStructurePage: React.FC = React.memo(() => {
                 lineBorderRadius='0px'
                 label={
                   orgTree.nodeType === 'department' ? (
-                    <DepartmentCard name={orgTree.name} />
+                    <DepartmentCard 
+                      name={orgTree.name} 
+                      orgUnitId={(orgTree as any).orgUnitId}
+                      onEdit={handleEditDepartment}
+                      onDelete={handleDeleteDepartment}
+                    />
                   ) : (
                     <OrgNodeCard
                       name={orgTree.name}
@@ -546,12 +554,18 @@ const OrgStructurePage: React.FC = React.memo(() => {
                         orgTree.subordinatesCount ?? orgTree.children.length
                       }
                       highlight
+                      profilePic={orgTree.profilePic || (orgTree as any).profile_pic || (orgTree as any).profilePic}
                     />
                   )
                 }
               >
                 {orgTree.children.map(child => (
-                  <OrgTreeNode key={child.id} node={child} />
+                  <OrgTreeNode 
+                    key={child.id} 
+                    node={child as OrgNode & { orgUnitId?: string }}
+                    onEdit={handleEditDepartment}
+                    onDelete={handleDeleteDepartment}
+                  />
                 ))}
               </Tree>
             </Box>
@@ -585,7 +599,29 @@ const OrgStructurePage: React.FC = React.memo(() => {
             description
           )
         }
-        isDemoMode={useDemoMode}
+      />
+      <EditDepartmentModal
+        open={showEditDepartment}
+        orgUnitId={editingOrgUnitId}
+        onClose={() => {
+          setShowEditDepartment(false);
+          setEditingOrgUnitId(null);
+        }}
+        onSuccess={(
+          deptName: string,
+          deptHeadId: string,
+          deptHeadName: string,
+          parentDeptHead?: string,
+          description?: string
+        ) =>
+          handleEditDepartmentSuccess(
+            deptName,
+            deptHeadId,
+            deptHeadName,
+            parentDeptHead,
+            description
+          )
+        }
       />
       <AddUserModal
         open={showAddUser}
@@ -593,7 +629,6 @@ const OrgStructurePage: React.FC = React.memo(() => {
         onSuccess={(userId, userName, managerId, department) =>
           handleAddUserSuccess(userId, userName, managerId, department)
         }
-        isDemoMode={useDemoMode}
       />
 
       {/* Success notification */}

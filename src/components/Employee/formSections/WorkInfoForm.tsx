@@ -47,27 +47,20 @@ const WorkInfoFormComponent: React.FC<WorkInfoFormProps> = ({
   const {
     departments,
     designations,
-    masterDepartments,
-    masterDesignations,
     isLoadingDepartments: loadingDepartments,
     isLoadingDesignations: loadingDesignations,
     fetchWorkspaceDepartments,
     fetchWorkspaceDesignations,
-    fetchMasterDepartments,
-    fetchMasterDesignations,
-    getAllDepartments,
-    getAllDesignations,
   } = useWorkspaceMasterStore();
   
-  // Memoize merged options to prevent unnecessary recalculations
-  // Include both workspace and master data in dependencies
+  // Use only workspace-specific departments and designations
   const allDepartments = React.useMemo(
-    () => getAllDepartments(),
-    [departments.length, masterDepartments.length, getAllDepartments]
+    () => departments,
+    [departments]
   );
   const allDesignations = React.useMemo(
-    () => getAllDesignations(),
-    [designations.length, masterDesignations.length, getAllDesignations]
+    () => designations,
+    [designations]
   );
 
   // Use ref to store latest values to avoid dependency on values in callbacks
@@ -97,43 +90,27 @@ const WorkInfoFormComponent: React.FC<WorkInfoFormProps> = ({
         lastDesignationValueRef.current = values.designation || '';
       }
 
-      // Fetch departments if value exists but not in merged options
+      // Fetch departments if value exists but not in workspace options
       if (values.department) {
-        // Get latest merged data (not memoized value, which might be stale)
-        const currentAllDepartments = getAllDepartments();
-        // Check in merged data (workspace + master)
-        const hasDepartment = currentAllDepartments.some(d => String(d.id) === String(values.department));
+        // Check in workspace data only
+        const hasDepartment = departments.some(d => String(d.id) === String(values.department));
         // Only fetch if:
-        // 1. Value not found in merged data
+        // 1. Value not found in workspace data
         // 2. Not currently loading
         // 3. Haven't already attempted to fetch for this value
-        // 4. The merged data length hasn't changed (to prevent re-triggering after fetch)
-        const lengthChanged = currentAllDepartments.length !== lastAllDepartmentsLengthRef.current;
+        // 4. The data length hasn't changed (to prevent re-triggering after fetch)
+        const lengthChanged = departments.length !== lastAllDepartmentsLengthRef.current;
         const shouldFetch = !hasDepartment && !loadingDepartments && !fetchAttemptsRef.current.department && !lengthChanged;
         
         if (shouldFetch) {
-          lastAllDepartmentsLengthRef.current = currentAllDepartments.length;
+          lastAllDepartmentsLengthRef.current = departments.length;
           fetchAttemptsRef.current.department = true;
           
-          // Fetch from workspace first, then check if value is found
+          // Fetch from workspace API only
           fetchWorkspaceDepartments({ force: true })
-            .then(async () => {
+            .then(() => {
               // Update length ref after fetch
-              const updatedAllDepartments = getAllDepartments();
-              lastAllDepartmentsLengthRef.current = updatedAllDepartments.length;
-              
-              // Check again after fetch using merged data
-              const foundAfterFetch = updatedAllDepartments.some(d => String(d.id) === String(values.department));
-              if (!foundAfterFetch) {
-                // Fetch from master data and merge
-                try {
-                  await fetchMasterDepartments();
-                  const finalAllDepartments = getAllDepartments();
-                  lastAllDepartmentsLengthRef.current = finalAllDepartments.length;
-                } catch (err) {
-                  // Silently handle error - will retry on next render if needed
-                }
-              }
+              lastAllDepartmentsLengthRef.current = departments.length;
             })
             .catch(() => {
               fetchAttemptsRef.current.department = false; // Reset on error to allow retry
@@ -141,43 +118,27 @@ const WorkInfoFormComponent: React.FC<WorkInfoFormProps> = ({
         }
       }
 
-      // Fetch designations if value exists but not in merged options
+      // Fetch designations if value exists but not in workspace options
       if (values.designation) {
-        // Get latest merged data (not memoized value, which might be stale)
-        const currentAllDesignations = getAllDesignations();
-        // Check in merged data (workspace + master)
-        const hasDesignation = currentAllDesignations.some(d => String(d.id) === String(values.designation));
+        // Check in workspace data only
+        const hasDesignation = designations.some(d => String(d.id) === String(values.designation));
         // Only fetch if:
-        // 1. Value not found in merged data
+        // 1. Value not found in workspace data
         // 2. Not currently loading
         // 3. Haven't already attempted to fetch for this value
-        // 4. The merged data length hasn't changed (to prevent re-triggering after fetch)
-        const lengthChanged = currentAllDesignations.length !== lastAllDesignationsLengthRef.current;
+        // 4. The data length hasn't changed (to prevent re-triggering after fetch)
+        const lengthChanged = designations.length !== lastAllDesignationsLengthRef.current;
         const shouldFetch = !hasDesignation && !loadingDesignations && !fetchAttemptsRef.current.designation && !lengthChanged;
         
         if (shouldFetch) {
-          lastAllDesignationsLengthRef.current = currentAllDesignations.length;
+          lastAllDesignationsLengthRef.current = designations.length;
           fetchAttemptsRef.current.designation = true;
           
-          // Fetch from workspace first, then check if value is found
+          // Fetch from workspace API only
           fetchWorkspaceDesignations({ force: true })
-            .then(async () => {
+            .then(() => {
               // Update length ref after fetch
-              const updatedAllDesignations = getAllDesignations();
-              lastAllDesignationsLengthRef.current = updatedAllDesignations.length;
-              
-              // Check again after fetch using merged data
-              const foundAfterFetch = updatedAllDesignations.some(d => String(d.id) === String(values.designation));
-              if (!foundAfterFetch) {
-                // Fetch from master data and merge
-                try {
-                  await fetchMasterDesignations();
-                  const finalAllDesignations = getAllDesignations();
-                  lastAllDesignationsLengthRef.current = finalAllDesignations.length;
-                } catch (err) {
-                  // Silently handle error - will retry on next render if needed
-                }
-              }
+              lastAllDesignationsLengthRef.current = designations.length;
             })
             .catch(() => {
               fetchAttemptsRef.current.designation = false; // Reset on error to allow retry
@@ -203,10 +164,8 @@ const WorkInfoFormComponent: React.FC<WorkInfoFormProps> = ({
     loadingDesignations,
     fetchWorkspaceDepartments,
     fetchWorkspaceDesignations,
-    fetchMasterDepartments,
-    fetchMasterDesignations,
-    getAllDepartments,
-    getAllDesignations,
+    departments,
+    designations,
   ]);
 
   // ---------- Field validation ----------
