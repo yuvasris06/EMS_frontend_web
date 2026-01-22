@@ -56,11 +56,13 @@ export function MasterSettings<T extends MasterRecord>({
   const [deleting, setDeleting] = useState(false);
 
   // Search functionality with debouncing
-  const { searchTerm, setSearchTerm, filteredData, resetSearch } = useSearch<T>({
-    data: records,
-    searchFields: [nameField, descriptionField],
-    debounceMs: 300,
-  });
+  const { searchTerm, setSearchTerm, filteredData, resetSearch } = useSearch<T>(
+    {
+      data: records,
+      searchFields: [nameField, descriptionField],
+      debounceMs: 300,
+    }
+  );
 
   // Sort filtered data
   const sortedData = useMemo(() => {
@@ -141,19 +143,19 @@ export function MasterSettings<T extends MasterRecord>({
         header: 'Created on',
         accessor: 'createdOn' as keyof T,
         minWidth: 180,
-        render: (value) => formatTableDate(value as string),
+        render: value => formatTableDate(value as string),
       },
       {
         header: 'Updated on',
         accessor: 'updatedOn' as keyof T,
         minWidth: 180,
-        render: (value) => formatTableDate(value as string),
+        render: value => formatTableDate(value as string),
       },
       {
         header: 'Description',
         accessor: descriptionField,
         minWidth: 300,
-        render: (value) => (
+        render: value => (
           <Typography
             sx={{
               fontSize: 13,
@@ -176,12 +178,9 @@ export function MasterSettings<T extends MasterRecord>({
           <IconButton
             size='small'
             sx={{ color: '#DC2626' }}
-            onClick={(event) => {
+            onClick={event => {
               event.stopPropagation();
-              handleDeleteClick(
-                row.workspaceId,
-                String(row[nameField] || '')
-              );
+              handleDeleteClick(row.workspaceId, String(row[nameField] || ''));
             }}
             disabled={deleting}
           >
@@ -211,7 +210,7 @@ export function MasterSettings<T extends MasterRecord>({
         onSearchChange={setSearchTerm}
         searchPlaceholder={searchPlaceholder}
         sortAsc={sortAsc}
-        onSortToggle={() => setSortAsc((prev) => !prev)}
+        onSortToggle={() => setSortAsc(prev => !prev)}
         page={page}
         totalPages={totalPages}
         onPageChange={handlePageChange}

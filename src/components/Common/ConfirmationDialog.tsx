@@ -60,7 +60,9 @@ export const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
     >
       <DialogTitle sx={{ pb: 1, fontWeight: 600 }}>{title}</DialogTitle>
       <DialogContent>
-        <Typography sx={{ fontSize: 14, color: '#6B7280' }}>{message}</Typography>
+        <Typography sx={{ fontSize: 14, color: '#6B7280' }}>
+          {message}
+        </Typography>
       </DialogContent>
       <DialogActions sx={{ px: 2.5, pb: 2.5, gap: 1 }}>
         <Button

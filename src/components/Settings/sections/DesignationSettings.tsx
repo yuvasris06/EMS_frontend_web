@@ -25,12 +25,13 @@ const DesignationSettings: React.FC = () => {
     }));
   };
 
-  const { records, loading, fetchData, deleteRecord } = useMasterData<DesignationRecord>({
-    fetchEndpoint: API_ENDPOINTS.WORKSPACE.DESIGNATIONS,
-    deleteEndpoint: API_ENDPOINTS.WORKSPACE.REMOVE_DESIGNATION,
-    transformResponse,
-    entityName: 'Designation',
-  });
+  const { records, loading, fetchData, deleteRecord } =
+    useMasterData<DesignationRecord>({
+      fetchEndpoint: API_ENDPOINTS.WORKSPACE.DESIGNATIONS,
+      deleteEndpoint: API_ENDPOINTS.WORKSPACE.REMOVE_DESIGNATION,
+      transformResponse,
+      entityName: 'Designation',
+    });
 
   const handleAddDesignation = () => {
     fetchData();

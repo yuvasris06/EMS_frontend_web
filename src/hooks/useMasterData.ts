@@ -64,7 +64,9 @@ export function useMasterData<T extends MasterDataRecord>({
         setRecords([]);
       }
     } catch (error: any) {
-      toast.error(error.message || `Failed to load ${entityName.toLowerCase()}s`);
+      toast.error(
+        error.message || `Failed to load ${entityName.toLowerCase()}s`
+      );
       setRecords([]);
     } finally {
       setLoading(false);
@@ -80,10 +82,14 @@ export function useMasterData<T extends MasterDataRecord>({
           toast.success(`${entityName} removed successfully`);
           await fetchData(); // Refresh list
         } else {
-          toast.error(response.message || `Failed to remove ${entityName.toLowerCase()}`);
+          toast.error(
+            response.message || `Failed to remove ${entityName.toLowerCase()}`
+          );
         }
       } catch (error: any) {
-        toast.error(error.message || `Failed to remove ${entityName.toLowerCase()}`);
+        toast.error(
+          error.message || `Failed to remove ${entityName.toLowerCase()}`
+        );
         throw error;
       }
     },

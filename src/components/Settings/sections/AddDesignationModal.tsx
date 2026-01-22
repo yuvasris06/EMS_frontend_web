@@ -60,11 +60,15 @@ const AddDesignationModal: React.FC<AddDesignationModalProps> = ({
   onSave,
 }) => {
   const [activeTab, setActiveTab] = useState<TabValue>('select');
-  const [masterDesignations, setMasterDesignations] = useState<MasterDesignation[]>([]);
-  const [selectedDesignationIds, setSelectedDesignationIds] = useState<number[]>([]);
+  const [masterDesignations, setMasterDesignations] = useState<
+    MasterDesignation[]
+  >([]);
+  const [selectedDesignationIds, setSelectedDesignationIds] = useState<
+    number[]
+  >([]);
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(false);
-  
+
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -73,7 +77,10 @@ const AddDesignationModal: React.FC<AddDesignationModalProps> = ({
   const limit = 20;
 
   // Create new designation state
-  const [newDesignation, setNewDesignation] = useState({ name: '', description: '' });
+  const [newDesignation, setNewDesignation] = useState({
+    name: '',
+    description: '',
+  });
   const [creating, setCreating] = useState(false);
 
   // Fetch master designations when modal opens and tab is 'select'
@@ -124,7 +131,9 @@ const AddDesignationModal: React.FC<AddDesignationModalProps> = ({
     if (selectedDesignationIds.length === filteredDesignations.length) {
       setSelectedDesignationIds([]);
     } else {
-      setSelectedDesignationIds(filteredDesignations.map((desig: MasterDesignation) => desig.id));
+      setSelectedDesignationIds(
+        filteredDesignations.map((desig: MasterDesignation) => desig.id)
+      );
     }
   };
 
@@ -137,7 +146,7 @@ const AddDesignationModal: React.FC<AddDesignationModalProps> = ({
     try {
       setLoading(true);
       const workspaceId = localStorage.getItem('workspaceId');
-      
+
       // Add designations one by one (we'll optimize this with a bulk endpoint later)
       const results = await Promise.allSettled(
         selectedDesignationIds.map((designationId: number) =>
@@ -145,17 +154,24 @@ const AddDesignationModal: React.FC<AddDesignationModalProps> = ({
             API_ENDPOINTS.WORKSPACE.ADD_DESIGNATION,
             { designationId },
             {
-              headers: workspaceId ? { 'x-workspace-id': workspaceId } : undefined,
+              headers: workspaceId
+                ? { 'x-workspace-id': workspaceId }
+                : undefined,
             }
           )
         )
       );
 
-      const successCount = results.filter((r: PromiseSettledResult<any>) => r.status === 'fulfilled' && r.value.success).length;
+      const successCount = results.filter(
+        (r: PromiseSettledResult<any>) =>
+          r.status === 'fulfilled' && r.value.success
+      ).length;
       const failCount = results.length - successCount;
 
       if (successCount > 0) {
-        toast.success(`${successCount} designation(s) added successfully${failCount > 0 ? ` (${failCount} failed)` : ''}`);
+        toast.success(
+          `${successCount} designation(s) added successfully${failCount > 0 ? ` (${failCount} failed)` : ''}`
+        );
         setSelectedDesignationIds([]);
         onSave();
         onClose();
@@ -177,7 +193,7 @@ const AddDesignationModal: React.FC<AddDesignationModalProps> = ({
 
     try {
       setCreating(true);
-      
+
       // Create in master_designations table only (not in workspace)
       const createResponse = await apiService.post<MasterDesignation>(
         API_ENDPOINTS.MASTER_DATA.DESIGNATIONS,
@@ -188,7 +204,9 @@ const AddDesignationModal: React.FC<AddDesignationModalProps> = ({
       );
 
       if (createResponse.success) {
-        toast.success('Designation created in master catalog. You can now add it to workspace from the "Select Existing" tab.');
+        toast.success(
+          'Designation created in master catalog. You can now add it to workspace from the "Select Existing" tab.'
+        );
         setNewDesignation({ name: '', description: '' });
         onSave(); // Refresh the list (though it won't show until added to workspace)
         onClose();
@@ -211,7 +229,10 @@ const AddDesignationModal: React.FC<AddDesignationModalProps> = ({
     onClose();
   };
 
-  const handlePageChange = (_event: React.ChangeEvent<unknown>, value: number) => {
+  const handlePageChange = (
+    _event: React.ChangeEvent<unknown>,
+    value: number
+  ) => {
     setCurrentPage(value);
     // Keep selections when changing pages (user might want to select from multiple pages)
   };
@@ -222,7 +243,8 @@ const AddDesignationModal: React.FC<AddDesignationModalProps> = ({
     return masterDesignations.filter(
       desg =>
         desg.name.toLowerCase().includes(normalized) ||
-        (desg.description && desg.description.toLowerCase().includes(normalized))
+        (desg.description &&
+          desg.description.toLowerCase().includes(normalized))
     );
   }, [masterDesignations, searchTerm]);
 
@@ -310,7 +332,10 @@ const AddDesignationModal: React.FC<AddDesignationModalProps> = ({
               InputProps={{
                 startAdornment: (
                   <InputAdornment position='start'>
-                    <SearchIcon fontSize='small' sx={{ color: 'text.secondary' }} />
+                    <SearchIcon
+                      fontSize='small'
+                      sx={{ color: 'text.secondary' }}
+                    />
                   </InputAdornment>
                 ),
               }}
@@ -327,14 +352,19 @@ const AddDesignationModal: React.FC<AddDesignationModalProps> = ({
                 <CircularProgress size={32} />
               </Box>
             ) : filteredDesignations.length === 0 ? (
-              <Typography color='text.secondary' sx={{ textAlign: 'center', py: 4 }}>
+              <Typography
+                color='text.secondary'
+                sx={{ textAlign: 'center', py: 4 }}
+              >
                 No designations found.
               </Typography>
             ) : (
               <>
                 {/* Select All Button */}
                 {filteredDesignations.length > 0 && (
-                  <Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: 1 }}>
+                  <Box
+                    sx={{ display: 'flex', justifyContent: 'flex-end', mb: 1 }}
+                  >
                     <Button
                       size='small'
                       onClick={handleSelectAll}
@@ -347,7 +377,8 @@ const AddDesignationModal: React.FC<AddDesignationModalProps> = ({
                         },
                       }}
                     >
-                      {selectedDesignationIds.length === filteredDesignations.length
+                      {selectedDesignationIds.length ===
+                      filteredDesignations.length
                         ? 'Deselect All'
                         : 'Select All'}
                     </Button>
@@ -355,7 +386,10 @@ const AddDesignationModal: React.FC<AddDesignationModalProps> = ({
                 )}
 
                 {/* Designation List */}
-                <Paper variant='outlined' sx={{ maxHeight: 300, overflow: 'auto' }}>
+                <Paper
+                  variant='outlined'
+                  sx={{ maxHeight: 300, overflow: 'auto' }}
+                >
                   <List dense>
                     {filteredDesignations.map((desg, index) => (
                       <React.Fragment key={desg.id}>
@@ -415,7 +449,9 @@ const AddDesignationModal: React.FC<AddDesignationModalProps> = ({
 
                 {/* Pagination */}
                 {totalPages > 1 && (
-                  <Box sx={{ display: 'flex', justifyContent: 'center', mt: 1 }}>
+                  <Box
+                    sx={{ display: 'flex', justifyContent: 'center', mt: 1 }}
+                  >
                     <Pagination
                       count={totalPages}
                       page={currentPage}
@@ -426,8 +462,13 @@ const AddDesignationModal: React.FC<AddDesignationModalProps> = ({
                   </Box>
                 )}
 
-                <Typography variant='caption' color='text.secondary' sx={{ textAlign: 'center' }}>
-                  Showing {filteredDesignations.length} of {totalCount} designations
+                <Typography
+                  variant='caption'
+                  color='text.secondary'
+                  sx={{ textAlign: 'center' }}
+                >
+                  Showing {filteredDesignations.length} of {totalCount}{' '}
+                  designations
                   {selectedDesignationIds.length > 0 && (
                     <> • {selectedDesignationIds.length} selected</>
                   )}
@@ -468,7 +509,9 @@ const AddDesignationModal: React.FC<AddDesignationModalProps> = ({
               <Button
                 variant='contained'
                 onClick={handleBulkAddDesignations}
-                disabled={loading || selectedDesignationIds.length === 0 || fetching}
+                disabled={
+                  loading || selectedDesignationIds.length === 0 || fetching
+                }
                 sx={{
                   textTransform: 'none',
                   borderRadius: 1,
@@ -498,7 +541,9 @@ const AddDesignationModal: React.FC<AddDesignationModalProps> = ({
               label='Designation Name'
               placeholder='Enter designation name'
               value={newDesignation.name}
-              onChange={e => setNewDesignation({ ...newDesignation, name: e.target.value })}
+              onChange={e =>
+                setNewDesignation({ ...newDesignation, name: e.target.value })
+              }
               required
               InputLabelProps={{
                 sx: { fontSize: 13, fontWeight: 500 },
@@ -515,7 +560,10 @@ const AddDesignationModal: React.FC<AddDesignationModalProps> = ({
               placeholder='Enter description'
               value={newDesignation.description}
               onChange={e =>
-                setNewDesignation({ ...newDesignation, description: e.target.value })
+                setNewDesignation({
+                  ...newDesignation,
+                  description: e.target.value,
+                })
               }
               multiline
               rows={4}
@@ -560,7 +608,13 @@ const AddDesignationModal: React.FC<AddDesignationModalProps> = ({
                 variant='contained'
                 onClick={handleCreateAndAdd}
                 disabled={creating || !newDesignation.name.trim()}
-                startIcon={creating ? <CircularProgress size={16} color='inherit' /> : <AddIcon />}
+                startIcon={
+                  creating ? (
+                    <CircularProgress size={16} color='inherit' />
+                  ) : (
+                    <AddIcon />
+                  )
+                }
                 sx={{
                   textTransform: 'none',
                   borderRadius: 1,

@@ -25,12 +25,13 @@ const DepartmentSettings: React.FC = () => {
     }));
   };
 
-  const { records, loading, fetchData, deleteRecord } = useMasterData<DepartmentRecord>({
-    fetchEndpoint: API_ENDPOINTS.WORKSPACE.DEPARTMENTS,
-    deleteEndpoint: API_ENDPOINTS.WORKSPACE.REMOVE_DEPARTMENT,
-    transformResponse,
-    entityName: 'Department',
-  });
+  const { records, loading, fetchData, deleteRecord } =
+    useMasterData<DepartmentRecord>({
+      fetchEndpoint: API_ENDPOINTS.WORKSPACE.DEPARTMENTS,
+      deleteEndpoint: API_ENDPOINTS.WORKSPACE.REMOVE_DEPARTMENT,
+      transformResponse,
+      entityName: 'Department',
+    });
 
   const handleAddDepartment = () => {
     fetchData();

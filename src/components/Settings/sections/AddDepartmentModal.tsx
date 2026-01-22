@@ -64,11 +64,15 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
   onSave,
 }) => {
   const [activeTab, setActiveTab] = useState<TabValue>('select');
-  const [masterDepartments, setMasterDepartments] = useState<MasterDepartment[]>([]);
-  const [selectedDepartmentIds, setSelectedDepartmentIds] = useState<number[]>([]);
+  const [masterDepartments, setMasterDepartments] = useState<
+    MasterDepartment[]
+  >([]);
+  const [selectedDepartmentIds, setSelectedDepartmentIds] = useState<number[]>(
+    []
+  );
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(false);
-  
+
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -77,7 +81,10 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
   const limit = 20;
 
   // Create new department state
-  const [newDepartment, setNewDepartment] = useState({ name: '', description: '' });
+  const [newDepartment, setNewDepartment] = useState({
+    name: '',
+    description: '',
+  });
   const [creating, setCreating] = useState(false);
 
   // Fetch master departments when modal opens and tab is 'select'
@@ -128,7 +135,9 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
     if (selectedDepartmentIds.length === filteredDepartments.length) {
       setSelectedDepartmentIds([]);
     } else {
-      setSelectedDepartmentIds(filteredDepartments.map((dept: MasterDepartment) => dept.id));
+      setSelectedDepartmentIds(
+        filteredDepartments.map((dept: MasterDepartment) => dept.id)
+      );
     }
   };
 
@@ -141,7 +150,7 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
     try {
       setLoading(true);
       const workspaceId = localStorage.getItem('workspaceId');
-      
+
       // Add departments one by one (we'll optimize this with a bulk endpoint later)
       const results = await Promise.allSettled(
         selectedDepartmentIds.map((departmentId: number) =>
@@ -149,17 +158,24 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
             API_ENDPOINTS.WORKSPACE.ADD_DEPARTMENT,
             { departmentId },
             {
-              headers: workspaceId ? { 'x-workspace-id': workspaceId } : undefined,
+              headers: workspaceId
+                ? { 'x-workspace-id': workspaceId }
+                : undefined,
             }
           )
         )
       );
 
-      const successCount = results.filter((r: PromiseSettledResult<any>) => r.status === 'fulfilled' && r.value.success).length;
+      const successCount = results.filter(
+        (r: PromiseSettledResult<any>) =>
+          r.status === 'fulfilled' && r.value.success
+      ).length;
       const failCount = results.length - successCount;
 
       if (successCount > 0) {
-        toast.success(`${successCount} department(s) added successfully${failCount > 0 ? ` (${failCount} failed)` : ''}`);
+        toast.success(
+          `${successCount} department(s) added successfully${failCount > 0 ? ` (${failCount} failed)` : ''}`
+        );
         setSelectedDepartmentIds([]);
         onSave();
         onClose();
@@ -181,7 +197,7 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
 
     try {
       setCreating(true);
-      
+
       // Create and add to workspace in one API call
       const workspaceId = localStorage.getItem('workspaceId');
       const response = await apiService.post(
@@ -219,7 +235,10 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
     onClose();
   };
 
-  const handlePageChange = (_event: React.ChangeEvent<unknown>, value: number) => {
+  const handlePageChange = (
+    _event: React.ChangeEvent<unknown>,
+    value: number
+  ) => {
     setCurrentPage(value);
     // Keep selections when changing pages (user might want to select from multiple pages)
   };
@@ -230,7 +249,8 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
     return masterDepartments.filter(
       dept =>
         dept.name.toLowerCase().includes(normalized) ||
-        (dept.description && dept.description.toLowerCase().includes(normalized))
+        (dept.description &&
+          dept.description.toLowerCase().includes(normalized))
     );
   }, [masterDepartments, searchTerm]);
 
@@ -318,7 +338,10 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
               InputProps={{
                 startAdornment: (
                   <InputAdornment position='start'>
-                    <SearchIcon fontSize='small' sx={{ color: 'text.secondary' }} />
+                    <SearchIcon
+                      fontSize='small'
+                      sx={{ color: 'text.secondary' }}
+                    />
                   </InputAdornment>
                 ),
               }}
@@ -335,7 +358,10 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
                 <CircularProgress size={32} />
               </Box>
             ) : filteredDepartments.length === 0 ? (
-              <Typography color='text.secondary' sx={{ textAlign: 'center', py: 4 }}>
+              <Typography
+                color='text.secondary'
+                sx={{ textAlign: 'center', py: 4 }}
+              >
                 No departments found.
               </Typography>
             ) : (
@@ -365,18 +391,23 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
                         minWidth: 'auto',
                       }}
                     >
-                      {selectedDepartmentIds.length === filteredDepartments.length
+                      {selectedDepartmentIds.length ===
+                      filteredDepartments.length
                         ? 'Deselect All'
                         : 'Select All'}
                     </Button>
                     <Typography variant='caption' color='text.secondary'>
-                      {selectedDepartmentIds.length} of {filteredDepartments.length} selected
+                      {selectedDepartmentIds.length} of{' '}
+                      {filteredDepartments.length} selected
                     </Typography>
                   </Box>
                 )}
 
                 {/* Department List */}
-                <Paper variant='outlined' sx={{ maxHeight: 300, overflow: 'auto' }}>
+                <Paper
+                  variant='outlined'
+                  sx={{ maxHeight: 300, overflow: 'auto' }}
+                >
                   <List dense>
                     {filteredDepartments.map((dept, index) => (
                       <React.Fragment key={dept.id}>
@@ -392,7 +423,9 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
                             <ListItemIcon sx={{ minWidth: 40 }}>
                               <Checkbox
                                 edge='start'
-                                checked={selectedDepartmentIds.includes(dept.id)}
+                                checked={selectedDepartmentIds.includes(
+                                  dept.id
+                                )}
                                 tabIndex={-1}
                                 disableRipple
                                 size='small'
@@ -438,7 +471,9 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
 
                 {/* Pagination */}
                 {totalPages > 1 && (
-                  <Box sx={{ display: 'flex', justifyContent: 'center', mt: 1 }}>
+                  <Box
+                    sx={{ display: 'flex', justifyContent: 'center', mt: 1 }}
+                  >
                     <Pagination
                       count={totalPages}
                       page={currentPage}
@@ -449,8 +484,13 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
                   </Box>
                 )}
 
-                <Typography variant='caption' color='text.secondary' sx={{ textAlign: 'center' }}>
-                  Showing {filteredDepartments.length} of {totalCount} departments
+                <Typography
+                  variant='caption'
+                  color='text.secondary'
+                  sx={{ textAlign: 'center' }}
+                >
+                  Showing {filteredDepartments.length} of {totalCount}{' '}
+                  departments
                 </Typography>
               </>
             )}
@@ -488,7 +528,9 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
               <Button
                 variant='contained'
                 onClick={handleBulkAddDepartments}
-                disabled={loading || selectedDepartmentIds.length === 0 || fetching}
+                disabled={
+                  loading || selectedDepartmentIds.length === 0 || fetching
+                }
                 sx={{
                   textTransform: 'none',
                   borderRadius: 1,
@@ -518,7 +560,9 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
               label='Department Name'
               placeholder='Enter department name'
               value={newDepartment.name}
-              onChange={e => setNewDepartment({ ...newDepartment, name: e.target.value })}
+              onChange={e =>
+                setNewDepartment({ ...newDepartment, name: e.target.value })
+              }
               required
               InputLabelProps={{
                 sx: { fontSize: 13, fontWeight: 500 },
@@ -535,7 +579,10 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
               placeholder='Enter description'
               value={newDepartment.description}
               onChange={e =>
-                setNewDepartment({ ...newDepartment, description: e.target.value })
+                setNewDepartment({
+                  ...newDepartment,
+                  description: e.target.value,
+                })
               }
               multiline
               rows={4}
@@ -580,7 +627,13 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
                 variant='contained'
                 onClick={handleCreateAndAdd}
                 disabled={creating || !newDepartment.name.trim()}
-                startIcon={creating ? <CircularProgress size={16} color='inherit' /> : <AddIcon />}
+                startIcon={
+                  creating ? (
+                    <CircularProgress size={16} color='inherit' />
+                  ) : (
+                    <AddIcon />
+                  )
+                }
                 sx={{
                   textTransform: 'none',
                   borderRadius: 1,

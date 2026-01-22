@@ -41,7 +41,7 @@ export const SettingsSidebar: React.FC<SettingsSidebarProps> = React.memo(
           '&::-webkit-scrollbar': { display: 'none' },
         }}
       >
-        {SETTINGS_NAV_ITEMS.map((item) => {
+        {SETTINGS_NAV_ITEMS.map(item => {
           const isActive = item.id === activeSection;
           return (
             <Box
@@ -49,7 +49,7 @@ export const SettingsSidebar: React.FC<SettingsSidebarProps> = React.memo(
               role='button'
               tabIndex={0}
               onClick={() => onChange(item.id)}
-              onKeyDown={(event) => {
+              onKeyDown={event => {
                 if (event.key === 'Enter' || event.key === ' ') {
                   event.preventDefault();
                   onChange(item.id);

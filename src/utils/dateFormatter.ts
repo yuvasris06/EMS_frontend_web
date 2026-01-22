@@ -23,7 +23,9 @@ export function formatDate(
 /**
  * Format date for display in tables
  */
-export function formatTableDate(date: string | Date | null | undefined): string {
+export function formatTableDate(
+  date: string | Date | null | undefined
+): string {
   return formatDate(date, {
     year: 'numeric',
     month: 'short',

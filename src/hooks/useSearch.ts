@@ -42,8 +42,8 @@ export function useSearch<T extends Record<string, any>>({
     }
 
     const normalized = debouncedSearchTerm.trim().toLowerCase();
-    return data.filter((item) =>
-      searchFields.some((field) => {
+    return data.filter(item =>
+      searchFields.some(field => {
         const value = item[field];
         if (value === null || value === undefined) return false;
         return String(value).toLowerCase().includes(normalized);

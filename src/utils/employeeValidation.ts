@@ -28,7 +28,10 @@ export function validateSection(
 /**
  * Validate all sections of the employee form
  */
-export function validateAllSections(sections: EmployeeStep[], formData: Record<string, unknown>): {
+export function validateAllSections(
+  sections: EmployeeStep[],
+  formData: Record<string, unknown>
+): {
   isValid: boolean;
   errors: string[];
 } {
@@ -46,4 +49,3 @@ export function validateAllSections(sections: EmployeeStep[], formData: Record<s
     errors: allErrors,
   };
 }
-

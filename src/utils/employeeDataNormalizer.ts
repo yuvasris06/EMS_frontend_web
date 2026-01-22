@@ -1,5 +1,9 @@
 import { DocumentInfo } from '../types/employee';
-import { PersonalInfo, WorkInfo, SalaryInfo } from '../services/employeeService';
+import {
+  PersonalInfo,
+  WorkInfo,
+  SalaryInfo,
+} from '../services/employeeService';
 
 export interface BackendEmployeeResponse {
   id: string;
@@ -89,16 +93,29 @@ export function normalizeEmployeeData(
       employeeData = data.data;
     }
     // Check if it's an API response with nested structure
-    else if ('result' in data && data.result && typeof data.result === 'object') {
+    else if (
+      'result' in data &&
+      data.result &&
+      typeof data.result === 'object'
+    ) {
       employeeData = data.result;
     }
     // Check if employee data is nested under employee property
-    else if ('employee' in data && data.employee && typeof data.employee === 'object') {
+    else if (
+      'employee' in data &&
+      data.employee &&
+      typeof data.employee === 'object'
+    ) {
       employeeData = data.employee;
     }
   }
-  
-  const hasNewShape = !!(employeeData.workInfo || employeeData.addressInfo || employeeData.bankDetails || employeeData.salaryInfo);
+
+  const hasNewShape = !!(
+    employeeData.workInfo ||
+    employeeData.addressInfo ||
+    employeeData.bankDetails ||
+    employeeData.salaryInfo
+  );
 
   // Normalize personal info
   const personalSrc = hasNewShape
@@ -108,9 +125,11 @@ export function normalizeEmployeeData(
         name: employeeData.name ?? '',
         email: employeeData.email ?? employeeData.workInfo?.workEmail ?? '',
         gender:
-          employeeData.gender !== null && typeof employeeData.gender === 'object' && 'name' in employeeData.gender
+          employeeData.gender !== null &&
+          typeof employeeData.gender === 'object' &&
+          'name' in employeeData.gender
             ? mode === 'view'
-              ? employeeData.gender.name ?? ''
+              ? (employeeData.gender.name ?? '')
               : employeeData.gender.id != null
                 ? String(employeeData.gender.id)
                 : ''
@@ -126,7 +145,9 @@ export function normalizeEmployeeData(
         emergency: employeeData.emergencyNumber ?? employeeData.emergency ?? '',
         permanentAddress: employeeData.addressInfo?.permanent_address ?? '',
         currentAddress: employeeData.addressInfo?.current_address ?? '',
-        pincode: employeeData.addressInfo?.pincode ? String(employeeData.addressInfo.pincode) : '',
+        pincode: employeeData.addressInfo?.pincode
+          ? String(employeeData.addressInfo.pincode)
+          : '',
         bankName: employeeData.bankDetails?.bank_name ?? '',
         branchName: employeeData.bankDetails?.branch_name ?? '',
         accountNo: employeeData.bankDetails?.account_no ?? '',
@@ -134,7 +155,7 @@ export function normalizeEmployeeData(
         profilePic: employeeData.profilePic ?? employeeData.profile_pic ?? '',
       }
     : (employeeData.personal ?? ({} as PersonalInfo));
-  
+
   // Verify critical fields were extracted
   if (hasNewShape && mode === 'view') {
     if (!personalSrc.employeeId && employeeData.employeeCode) {
@@ -150,19 +171,25 @@ export function normalizeEmployeeData(
   const workSrc = hasNewShape
     ? {
         department:
-          employeeData.workInfo?.department && typeof employeeData.workInfo.department === 'object' && employeeData.workInfo.department !== null
+          employeeData.workInfo?.department &&
+          typeof employeeData.workInfo.department === 'object' &&
+          employeeData.workInfo.department !== null
             ? String(employeeData.workInfo.department.id)
             : typeof employeeData.workInfo?.department === 'number'
               ? String(employeeData.workInfo.department)
               : String(employeeData.workInfo?.department || ''),
         designation:
-          employeeData.workInfo?.designation && typeof employeeData.workInfo.designation === 'object' && employeeData.workInfo.designation !== null
+          employeeData.workInfo?.designation &&
+          typeof employeeData.workInfo.designation === 'object' &&
+          employeeData.workInfo.designation !== null
             ? String(employeeData.workInfo.designation.id)
             : typeof employeeData.workInfo?.designation === 'number'
               ? String(employeeData.workInfo.designation)
               : String(employeeData.workInfo?.designation || ''),
         role:
-          employeeData.workInfo?.role && typeof employeeData.workInfo.role === 'object' && employeeData.workInfo.role !== null
+          employeeData.workInfo?.role &&
+          typeof employeeData.workInfo.role === 'object' &&
+          employeeData.workInfo.role !== null
             ? String(employeeData.workInfo.role.id)
             : typeof employeeData.workInfo?.role === 'number'
               ? String(employeeData.workInfo.role)
@@ -172,24 +199,33 @@ export function normalizeEmployeeData(
           employeeData.workInfo?.workLocation ||
           '',
         shift:
-          employeeData.workInfo?.shift && typeof employeeData.workInfo.shift === 'object' && employeeData.workInfo.shift !== null
+          employeeData.workInfo?.shift &&
+          typeof employeeData.workInfo.shift === 'object' &&
+          employeeData.workInfo.shift !== null
             ? String(employeeData.workInfo.shift.id)
             : String(employeeData.workInfo?.shift || ''),
-        joiningDate: employeeData.workInfo?.joining_date || employeeData.workInfo?.joiningDate || '',
+        joiningDate:
+          employeeData.workInfo?.joining_date ||
+          employeeData.workInfo?.joiningDate ||
+          '',
         workType: employeeData.workInfo?.work_type || '',
       }
     : (employeeData.work ?? ({} as WorkInfo));
-  
+
   // Debug logging for work info normalization
 
   // Normalize salary info
   const salarySrc = hasNewShape
     ? {
         paymentCycle: employeeData.salaryInfo?.payment_cycle || '',
-        basicSalary: employeeData.salaryInfo?.basic_salary ? String(employeeData.salaryInfo.basic_salary) : '',
+        basicSalary: employeeData.salaryInfo?.basic_salary
+          ? String(employeeData.salaryInfo.basic_salary)
+          : '',
         probationStart: '',
         probationEnd: employeeData.salaryInfo?.probation_period || '',
-        hra: employeeData.salaryInfo?.hra ? String(employeeData.salaryInfo.hra) : '',
+        hra: employeeData.salaryInfo?.hra
+          ? String(employeeData.salaryInfo.hra)
+          : '',
         allowances: (employeeData.allowances || []).map(a => ({
           name: a.allowance_name || '',
           amount: String(a.allowance_amount ?? ''),
@@ -214,17 +250,27 @@ export function normalizeEmployeeData(
 
   const normalized = {
     personal: {
-      employeeId: personalSrc.employeeId ?? employeeData.employeeCode ?? employeeData.id ?? '',
-      fullName: personalSrc.fullName ?? personalSrc.name ?? employeeData.name ?? '',
+      employeeId:
+        personalSrc.employeeId ??
+        employeeData.employeeCode ??
+        employeeData.id ??
+        '',
+      fullName:
+        personalSrc.fullName ?? personalSrc.name ?? employeeData.name ?? '',
       name: personalSrc.name ?? personalSrc.fullName ?? employeeData.name ?? '',
-      email: personalSrc.email ?? employeeData.email ?? employeeData.workEmail ?? '',
+      email:
+        personalSrc.email ?? employeeData.email ?? employeeData.workEmail ?? '',
       gender: personalSrc.gender ?? '',
       dob: personalSrc.dob ?? '',
       nationality: personalSrc.nationality ?? '',
       bloodGroup: personalSrc.bloodGroup ?? '',
       maritalStatus: personalSrc.maritalStatus ?? '',
       religion: personalSrc.religion ?? '',
-      mobile: personalSrc.mobile ?? employeeData.mobileNumber ?? employeeData.mobile ?? '',
+      mobile:
+        personalSrc.mobile ??
+        employeeData.mobileNumber ??
+        employeeData.mobile ??
+        '',
       emergency: personalSrc.emergency ?? employeeData.emergencyNumber ?? '',
       permanentAddress: personalSrc.permanentAddress ?? '',
       currentAddress: personalSrc.currentAddress ?? '',
@@ -259,8 +305,6 @@ export function normalizeEmployeeData(
     },
     documents: normalizedDocuments,
   };
-  
-  
+
   return normalized;
 }
-

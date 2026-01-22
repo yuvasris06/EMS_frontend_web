@@ -20,4 +20,3 @@ export const canEditEmployeeSection = (
 
   return permissions[section]?.includes(roleId) ?? false;
 };
-

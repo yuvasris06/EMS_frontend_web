@@ -87,7 +87,6 @@ const PayslipSetupSettings: React.FC<PayslipSetupSettingsProps> = ({
     getSelectedTemplate,
   } = usePayslipTemplateStore();
 
-
   const [viewModel, setViewModel] = useState<string | null>(null);
 
   const handleSelectModel = (templateId: string) => {

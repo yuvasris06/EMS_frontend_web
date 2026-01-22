@@ -4,7 +4,8 @@ import { PASSWORD_CONFIG } from './employeeConstants';
  * Generate a cryptographically secure password
  */
 export function generateStrongPassword(): string {
-  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@#$%&*!';
+  const chars =
+    'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@#$%&*!';
   const array = new Uint32Array(PASSWORD_CONFIG.LENGTH);
   crypto.getRandomValues(array);
 
@@ -16,4 +17,3 @@ export function generateStrongPassword(): string {
 
   return result;
 }
-
