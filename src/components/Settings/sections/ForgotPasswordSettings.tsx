@@ -76,7 +76,6 @@ const ForgotPasswordSettings: React.FC = () => {
   const handleResetPassword = () => {
     if (validateForm()) {
       // TODO: Implement reset password functionality
-      console.log('Reset password for:', formData.userEmail);
       // Reset form after successful submission
       setFormData({
         userEmail: '',

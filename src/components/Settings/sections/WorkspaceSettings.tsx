@@ -20,7 +20,6 @@ const WorkspaceSettings: React.FC = () => {
 
   const handleSave = () => {
     // TODO: Implement save functionality
-    console.log('Saving workspace settings:', settings);
   };
 
   return (

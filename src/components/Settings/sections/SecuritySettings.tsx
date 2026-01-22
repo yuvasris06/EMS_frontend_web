@@ -29,7 +29,6 @@ const SecuritySettings: React.FC = () => {
 
   const handleSave = () => {
     // TODO: Implement save functionality
-    console.log('Saving security settings:', settings);
   };
 
   return (
