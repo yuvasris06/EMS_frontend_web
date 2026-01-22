@@ -74,12 +74,9 @@ class ApiService {
         // Reset retry count
         this.retryCount = 0;
 
-        // Handle specific error cases
-        if (error.response?.status === HTTP_STATUS.UNAUTHORIZED) {
-          // Clear auth token and redirect to login
-          this.clearAuthToken();
-          navigateTo('/login');
-        }
+        // Note: 401 errors are rejected but don't automatically log out
+        // Users should only be logged out when they explicitly click the logout button
+        // Individual components can handle 401 errors as needed
 
         return Promise.reject(error);
       }
