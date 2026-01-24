@@ -27,8 +27,8 @@ const DesignationSettings: React.FC = () => {
 
   const { records, loading, fetchData, deleteRecord } =
     useMasterData<DesignationRecord>({
-      fetchEndpoint: API_ENDPOINTS.WORKSPACE.DESIGNATIONS,
-      deleteEndpoint: API_ENDPOINTS.WORKSPACE.REMOVE_DESIGNATION,
+      fetchEndpoint: API_ENDPOINTS.SETTINGS.DESIGNATION.LIST,
+      deleteEndpoint: API_ENDPOINTS.SETTINGS.DESIGNATION.DELETE,
       transformResponse,
       entityName: 'Designation',
     });

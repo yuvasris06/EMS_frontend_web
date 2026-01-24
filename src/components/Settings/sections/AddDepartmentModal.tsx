@@ -151,11 +151,15 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
       setLoading(true);
       const workspaceId = localStorage.getItem('workspaceId');
 
+      console.log('➕ Bulk adding departments:', selectedDepartmentIds);
+      console.log('➕ API Endpoint:', API_ENDPOINTS.SETTINGS.DEPARTMENT.CREATE);
+      console.log('➕ Workspace ID:', workspaceId);
+
       // Add departments one by one (we'll optimize this with a bulk endpoint later)
       const results = await Promise.allSettled(
         selectedDepartmentIds.map((departmentId: number) =>
           apiService.post(
-            API_ENDPOINTS.WORKSPACE.ADD_DEPARTMENT,
+            API_ENDPOINTS.SETTINGS.DEPARTMENT.CREATE,
             { departmentId },
             {
               headers: workspaceId
@@ -172,6 +176,8 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
       ).length;
       const failCount = results.length - successCount;
 
+      console.log('➕ Bulk add results:', { successCount, failCount, total: results.length });
+
       if (successCount > 0) {
         toast.success(
           `${successCount} department(s) added successfully${failCount > 0 ? ` (${failCount} failed)` : ''}`
@@ -183,6 +189,7 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
         toast.error('Failed to add departments. Please try again.');
       }
     } catch (error: any) {
+      console.error('❌ Error bulk adding departments:', error);
       toast.error(error.message || 'Failed to add departments');
     } finally {
       setLoading(false);
@@ -200,16 +207,24 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
 
       // Create and add to workspace in one API call
       const workspaceId = localStorage.getItem('workspaceId');
+      const payload = {
+        name: newDepartment.name.trim(),
+        description: newDepartment.description.trim() || undefined,
+      };
+      
+      console.log('➕ Creating department with payload:', payload);
+      console.log('➕ API Endpoint:', API_ENDPOINTS.SETTINGS.DEPARTMENT.CREATE);
+      console.log('➕ Workspace ID:', workspaceId);
+      
       const response = await apiService.post(
-        API_ENDPOINTS.WORKSPACE.ADD_DEPARTMENT,
-        {
-          name: newDepartment.name.trim(),
-          description: newDepartment.description.trim() || undefined,
-        },
+        API_ENDPOINTS.SETTINGS.DEPARTMENT.CREATE,
+        payload,
         {
           headers: workspaceId ? { 'x-workspace-id': workspaceId } : undefined,
         }
       );
+
+      console.log('➕ Create API Response:', response);
 
       if (response.success) {
         toast.success('Department created and added successfully');
@@ -220,6 +235,7 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
         toast.error(response.message || 'Failed to create department');
       }
     } catch (error: any) {
+      console.error('❌ Error creating department:', error);
       toast.error(error.message || 'Failed to create department');
     } finally {
       setCreating(false);

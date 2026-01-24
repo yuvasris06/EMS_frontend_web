@@ -147,11 +147,15 @@ const AddDesignationModal: React.FC<AddDesignationModalProps> = ({
       setLoading(true);
       const workspaceId = localStorage.getItem('workspaceId');
 
+      console.log('➕ Bulk adding designations:', selectedDesignationIds);
+      console.log('➕ API Endpoint:', API_ENDPOINTS.SETTINGS.DESIGNATION.CREATE);
+      console.log('➕ Workspace ID:', workspaceId);
+
       // Add designations one by one (we'll optimize this with a bulk endpoint later)
       const results = await Promise.allSettled(
         selectedDesignationIds.map((designationId: number) =>
           apiService.post(
-            API_ENDPOINTS.WORKSPACE.ADD_DESIGNATION,
+            API_ENDPOINTS.SETTINGS.DESIGNATION.CREATE,
             { designationId },
             {
               headers: workspaceId
@@ -168,6 +172,8 @@ const AddDesignationModal: React.FC<AddDesignationModalProps> = ({
       ).length;
       const failCount = results.length - successCount;
 
+      console.log('➕ Bulk add results:', { successCount, failCount, total: results.length });
+
       if (successCount > 0) {
         toast.success(
           `${successCount} designation(s) added successfully${failCount > 0 ? ` (${failCount} failed)` : ''}`
@@ -179,6 +185,7 @@ const AddDesignationModal: React.FC<AddDesignationModalProps> = ({
         toast.error('Failed to add designations. Please try again.');
       }
     } catch (error: any) {
+      console.error('❌ Error bulk adding designations:', error);
       toast.error(error.message || 'Failed to add designations');
     } finally {
       setLoading(false);
@@ -194,26 +201,37 @@ const AddDesignationModal: React.FC<AddDesignationModalProps> = ({
     try {
       setCreating(true);
 
-      // Create in master_designations table only (not in workspace)
+      // Create and add to workspace in one API call
+      const workspaceId = localStorage.getItem('workspaceId');
+      const payload = {
+        name: newDesignation.name.trim(),
+        description: newDesignation.description.trim() || undefined,
+      };
+      
+      console.log('➕ Creating designation with payload:', payload);
+      console.log('➕ API Endpoint:', API_ENDPOINTS.SETTINGS.DESIGNATION.CREATE);
+      console.log('➕ Workspace ID:', workspaceId);
+      
       const createResponse = await apiService.post<MasterDesignation>(
-        API_ENDPOINTS.MASTER_DATA.DESIGNATIONS,
+        API_ENDPOINTS.SETTINGS.DESIGNATION.CREATE,
+        payload,
         {
-          name: newDesignation.name.trim(),
-          description: newDesignation.description.trim() || undefined,
+          headers: workspaceId ? { 'x-workspace-id': workspaceId } : undefined,
         }
       );
 
+      console.log('➕ Create API Response:', createResponse);
+
       if (createResponse.success) {
-        toast.success(
-          'Designation created in master catalog. You can now add it to workspace from the "Select Existing" tab.'
-        );
+        toast.success('Designation created and added successfully');
         setNewDesignation({ name: '', description: '' });
-        onSave(); // Refresh the list (though it won't show until added to workspace)
+        onSave(); // Refresh the list
         onClose();
       } else {
         toast.error(createResponse.message || 'Failed to create designation');
       }
     } catch (error: any) {
+      console.error('❌ Error creating designation:', error);
       toast.error(error.message || 'Failed to create designation');
     } finally {
       setCreating(false);

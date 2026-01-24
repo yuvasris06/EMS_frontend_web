@@ -27,8 +27,8 @@ const DepartmentSettings: React.FC = () => {
 
   const { records, loading, fetchData, deleteRecord } =
     useMasterData<DepartmentRecord>({
-      fetchEndpoint: API_ENDPOINTS.WORKSPACE.DEPARTMENTS,
-      deleteEndpoint: API_ENDPOINTS.WORKSPACE.REMOVE_DEPARTMENT,
+      fetchEndpoint: API_ENDPOINTS.SETTINGS.DEPARTMENT.LIST,
+      deleteEndpoint: API_ENDPOINTS.SETTINGS.DEPARTMENT.DELETE,
       transformResponse,
       entityName: 'Department',
     });

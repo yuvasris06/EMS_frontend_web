@@ -45,6 +45,19 @@ export const API_ENDPOINTS = {
       `/api/v1/private/workspace/designations/${id}`,
   },
 
+  SETTINGS: {
+    DEPARTMENT: {
+      LIST: '/api/v1/private/settings/department/list',
+      CREATE: '/api/v1/private/settings/department/create',
+      DELETE: (id: string): string => `/api/v1/private/settings/department/${id}`,
+    },
+    DESIGNATION: {
+      LIST: '/api/v1/private/settings/designation/list',
+      CREATE: '/api/v1/private/settings/designation/create',
+      DELETE: (id: string): string => `/api/v1/private/settings/designation/${id}`,
+    },
+  },
+
   UPLOAD: {
     FILE_UPLOAD: '/api/v1/private/uploadFile/upload',
   },
