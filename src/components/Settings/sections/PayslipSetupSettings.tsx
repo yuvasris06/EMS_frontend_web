@@ -87,15 +87,6 @@ const PayslipSetupSettings: React.FC<PayslipSetupSettingsProps> = ({
     getSelectedTemplate,
   } = usePayslipTemplateStore();
 
-  // Debug: Log templates to verify all 4 are loaded
-  React.useEffect(() => {
-    console.log(
-      'Payslip Templates:',
-      templates.length,
-      templates.map(t => ({ id: t.id, name: t.name, design: t.design }))
-    );
-  }, [templates]);
-
   const [viewModel, setViewModel] = useState<string | null>(null);
 
   const handleSelectModel = (templateId: string) => {

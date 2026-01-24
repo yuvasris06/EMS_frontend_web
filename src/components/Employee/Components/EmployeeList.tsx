@@ -1,6 +1,21 @@
 import DeleteIcon from '@mui/icons-material/Delete';
-import { Box, Link, IconButton, TablePagination, CircularProgress, Typography, Button, Avatar } from '@mui/material';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Box,
+  Link,
+  IconButton,
+  TablePagination,
+  CircularProgress,
+  Typography,
+  Button,
+  Avatar,
+} from '@mui/material';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import Swal, { SweetAlertResult } from 'sweetalert2';
 
@@ -11,7 +26,10 @@ import {
 import { useEmployeeFilterStore } from '../../../store/useEmployeeFilterStore';
 import { useRoleStore } from '../../../store/useRoleStore';
 import { useWorkspaceMasterStore } from '../../../store/useWorkspaceMasterStore';
-import { EMPLOYEE_PAGINATION, EMPTY_VALUE_PLACEHOLDER } from '../../../utils/employeeConstants';
+import {
+  EMPLOYEE_PAGINATION,
+  EMPTY_VALUE_PLACEHOLDER,
+} from '../../../utils/employeeConstants';
 import CommonTable, { Column } from '../../Common/Table';
 import StatusBadge from '../../Common/StatusBadge';
 import BooleanBadge from '../../Common/BooleanBadge';
@@ -45,11 +63,21 @@ const EmployeeList = () => {
   const lastRequestKeyRef = useRef<string>('');
   const isLoadingRef = useRef(false);
   // Keep list lightweight; no per-row detail calls
-  const { departments: fDepartments, designations: fDesignations, roles: fRoles, search: fSearch, sort: fSort, refreshKey, reset, triggerFetch } = useEmployeeFilterStore();
-  
+  const {
+    departments: fDepartments,
+    designations: fDesignations,
+    roles: fRoles,
+    search: fSearch,
+    sort: fSort,
+    refreshKey,
+    reset,
+    triggerFetch,
+  } = useEmployeeFilterStore();
+
   // Memoize filter arrays to prevent unnecessary re-renders
   const filterKey = useMemo(
-    () => `${JSON.stringify(fDepartments)}-${JSON.stringify(fDesignations)}-${JSON.stringify(fRoles)}`,
+    () =>
+      `${JSON.stringify(fDepartments)}-${JSON.stringify(fDesignations)}-${JSON.stringify(fRoles)}`,
     [fDepartments, fDesignations, fRoles]
   );
   const workspaceDepartments = useWorkspaceMasterStore(s => s.departments);
@@ -59,72 +87,73 @@ const EmployeeList = () => {
   const handleChangePage = (_event: unknown, newPage: number) => {
     setPage(newPage);
   };
- 
-const handleDelete = useCallback(async (id: string) => {
-  if (!id || deletingId) return;
-  
-  const result = await Swal.fire({
-    title: 'Are you sure?',
-    text: 'This employee will be soft deleted (not permanently removed).',
-    icon: 'warning',
-    showCancelButton: true,
-    confirmButtonText: 'Delete',
-    cancelButtonText: 'Cancel',
-    customClass: {
-      popup: 'custom-swal-popup',
-      title: 'custom-swal-title',
-      htmlContainer: 'custom-swal-text',
-      confirmButton: 'custom-swal-confirm',
-      cancelButton: 'custom-swal-cancel',
-    },
-    buttonsStyling: false,
-  });
 
-  if (!result.isConfirmed) return;
+  const handleDelete = useCallback(async (id: string) => {
+    if (!id || deletingId) return;
 
-  setDeletingId(id);
-  try {
-    const ok = await deleteEmployee(id);
-    if (ok) {
-      setEmployees(prev => prev.filter(emp => emp.id !== id));
-      Swal.fire({
-        icon: 'success',
-        title: 'Deleted!',
-        text: 'Employee soft deleted successfully.',
-        timer: 1500,
-        showConfirmButton: false,
-        customClass: {
-          popup: 'custom-swal-popup',
-          title: 'custom-swal-title',
-          htmlContainer: 'custom-swal-text',
-        },
-      });
-    } else {
+    const result = await Swal.fire({
+      title: 'Are you sure?',
+      text: 'This employee will be soft deleted (not permanently removed).',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Delete',
+      cancelButtonText: 'Cancel',
+      customClass: {
+        popup: 'custom-swal-popup',
+        title: 'custom-swal-title',
+        htmlContainer: 'custom-swal-text',
+        confirmButton: 'custom-swal-confirm',
+        cancelButton: 'custom-swal-cancel',
+      },
+      buttonsStyling: false,
+    });
+
+    if (!result.isConfirmed) return;
+
+    setDeletingId(id);
+    try {
+      const ok = await deleteEmployee(id);
+      if (ok) {
+        setEmployees(prev => prev.filter(emp => emp.id !== id));
+        Swal.fire({
+          icon: 'success',
+          title: 'Deleted!',
+          text: 'Employee soft deleted successfully.',
+          timer: 1500,
+          showConfirmButton: false,
+          customClass: {
+            popup: 'custom-swal-popup',
+            title: 'custom-swal-title',
+            htmlContainer: 'custom-swal-text',
+          },
+        });
+      } else {
+        Swal.fire({
+          icon: 'error',
+          title: 'Delete failed',
+          text: 'Could not delete the employee. Please try again.',
+          confirmButtonText: 'OK',
+          customClass: {
+            popup: 'custom-swal-popup',
+            title: 'custom-swal-title',
+            htmlContainer: 'custom-swal-text',
+            confirmButton: 'custom-swal-confirm',
+          },
+          buttonsStyling: false,
+        });
+      }
+    } catch (err) {
       Swal.fire({
         icon: 'error',
-        title: 'Delete failed',
-        text: 'Could not delete the employee. Please try again.',
+        title: 'Error',
+        text:
+          err instanceof Error ? err.message : 'An unexpected error occurred',
         confirmButtonText: 'OK',
-        customClass: {
-          popup: 'custom-swal-popup',
-          title: 'custom-swal-title',
-          htmlContainer: 'custom-swal-text',
-          confirmButton: 'custom-swal-confirm',
-        },
-        buttonsStyling: false,
       });
+    } finally {
+      setDeletingId(null);
     }
-  } catch (err) {
-    Swal.fire({
-      icon: 'error',
-      title: 'Error',
-      text: err instanceof Error ? err.message : 'An unexpected error occurred',
-      confirmButtonText: 'OK',
-    });
-  } finally {
-    setDeletingId(null);
-  }
-}, []);
+  }, []);
 
   const activeEmployees = employees.filter(emp => !emp.isDeleted);
 
@@ -134,13 +163,16 @@ const handleDelete = useCallback(async (id: string) => {
     let cancelled = false;
     const abortController = new AbortController();
     const currentRequestKey = `${page}-${rowsPerPage}-refresh-${refreshKey}`;
-    
+
     const load = async () => {
       // Skip if already loading the same request (prevents duplicate calls)
-      if (isLoadingRef.current && lastRequestKeyRef.current === currentRequestKey) {
+      if (
+        isLoadingRef.current &&
+        lastRequestKeyRef.current === currentRequestKey
+      ) {
         return;
       }
-      
+
       // Mark as loading and store the request key
       lastRequestKeyRef.current = currentRequestKey;
       isLoadingRef.current = true;
@@ -150,51 +182,69 @@ const handleDelete = useCallback(async (id: string) => {
         // helper to map rows
         const mapRows = (list: unknown[], baseIndex = 0): Employee[] =>
           list.map((e: any, idx: number) => {
-          const recordId = e.id || e.employeeId || null;
-          const departmentName =
-            (e?.department && typeof e.department === 'object'
-              ? e.department?.name
-              : e?.department) ||
-            e?.work?.department ||
-            EMPTY_VALUE_PLACEHOLDER;
-          const designationName =
-            (e?.designation && typeof e.designation === 'object'
-              ? e.designation?.name
-              : e?.designation) || EMPTY_VALUE_PLACEHOLDER;
-          // Ensure unique ID by combining identifier with index to prevent duplicate keys
-          // This handles cases where multiple employees might have the same employee_code
-          // Use a combination that guarantees uniqueness: baseId + page + baseIndex + idx
-          const baseId = recordId || e.employee_code || e.employeeCode || `EMP`;
-          const uniqueId = `${baseId}-${page}-${baseIndex}-${idx}`;
-          
-          return {
-            id: uniqueId,
-            recordId: recordId || undefined,
-            displayId:
-              e.employee_code ||
-              e.employeeCode ||
-              EMPTY_VALUE_PLACEHOLDER,
-            name: e.name || e.fullName || e.personal?.fullName || EMPTY_VALUE_PLACEHOLDER,
-            profilePic: e.profile_pic || e.profilePic || e.personal?.profilePic || e.personal?.profile_pic || e.avatar || null,
-            department: departmentName,
-            email:
-              e.email ||
-              e.workEmail ||
-              e.work?.workMail ||
-              e.personal?.email ||
-              EMPTY_VALUE_PLACEHOLDER,
-            phone: e.mobile_number || e.phone || e.mobile || e.personal?.mobile || EMPTY_VALUE_PLACEHOLDER,
-            joiningDate: e.joiningDate || e.work?.joiningDate || e.createdAt || EMPTY_VALUE_PLACEHOLDER,
-            status:
-              e.is_active === false || e.status === 'Inactive'
-                ? 'Inactive'
-                : 'Active',
-            isSuspended: Boolean(e.isSuspended || e.suspended || false),
-            deptId: e?.department?.id ?? null,
-            desigId: e?.designation?.id ?? null,
-            roleId: e?.role?.id ?? e?.work?.role?.id ?? null,
-          };
-        });
+            const recordId = e.id || e.employeeId || null;
+            const departmentName =
+              (e?.department && typeof e.department === 'object'
+                ? e.department?.name
+                : e?.department) ||
+              e?.work?.department ||
+              EMPTY_VALUE_PLACEHOLDER;
+            const designationName =
+              (e?.designation && typeof e.designation === 'object'
+                ? e.designation?.name
+                : e?.designation) || EMPTY_VALUE_PLACEHOLDER;
+            // Ensure unique ID by combining identifier with index to prevent duplicate keys
+            // This handles cases where multiple employees might have the same employee_code
+            // Use a combination that guarantees uniqueness: baseId + page + baseIndex + idx
+            const baseId =
+              recordId || e.employee_code || e.employeeCode || `EMP`;
+            const uniqueId = `${baseId}-${page}-${baseIndex}-${idx}`;
+
+            return {
+              id: uniqueId,
+              recordId: recordId || undefined,
+              displayId:
+                e.employee_code || e.employeeCode || EMPTY_VALUE_PLACEHOLDER,
+              name:
+                e.name ||
+                e.fullName ||
+                e.personal?.fullName ||
+                EMPTY_VALUE_PLACEHOLDER,
+              profilePic:
+                e.profile_pic ||
+                e.profilePic ||
+                e.personal?.profilePic ||
+                e.personal?.profile_pic ||
+                e.avatar ||
+                null,
+              department: departmentName,
+              email:
+                e.email ||
+                e.workEmail ||
+                e.work?.workMail ||
+                e.personal?.email ||
+                EMPTY_VALUE_PLACEHOLDER,
+              phone:
+                e.mobile_number ||
+                e.phone ||
+                e.mobile ||
+                e.personal?.mobile ||
+                EMPTY_VALUE_PLACEHOLDER,
+              joiningDate:
+                e.joiningDate ||
+                e.work?.joiningDate ||
+                e.createdAt ||
+                EMPTY_VALUE_PLACEHOLDER,
+              status:
+                e.is_active === false || e.status === 'Inactive'
+                  ? 'Inactive'
+                  : 'Active',
+              isSuspended: Boolean(e.isSuspended || e.suspended || false),
+              deptId: e?.department?.id ?? null,
+              desigId: e?.designation?.id ?? null,
+              roleId: e?.role?.id ?? e?.work?.role?.id ?? null,
+            };
+          });
         const data = await fetchEmployees(
           page + 1,
           rowsPerPage,
@@ -224,14 +274,19 @@ const handleDelete = useCallback(async (id: string) => {
           setTotal(count);
         }
       } catch (err: any) {
-        if (cancelled || err?.name === 'AbortError' || err?.code === 'ERR_CANCELED') {
+        if (
+          cancelled ||
+          err?.name === 'AbortError' ||
+          err?.code === 'ERR_CANCELED'
+        ) {
           return; // Request was cancelled, don't update state
         }
-        const errorMessage = err instanceof Error 
-          ? err.message 
-          : err?.response?.data?.message 
-            ? err.response.data.message 
-            : 'Failed to load employees. Please try again.';
+        const errorMessage =
+          err instanceof Error
+            ? err.message
+            : err?.response?.data?.message
+              ? err.response.data.message
+              : 'Failed to load employees. Please try again.';
         setError(errorMessage);
         setEmployees([]);
         setTotal(0);
@@ -308,8 +363,8 @@ const handleDelete = useCallback(async (id: string) => {
     // Apply sort
     if (fSort === 'asc' || fSort === 'desc') {
       const dir = fSort === 'asc' ? 1 : -1;
-      result = [...result].sort((a, b) =>
-        (a.name ?? '').localeCompare(b.name ?? '') * dir
+      result = [...result].sort(
+        (a, b) => (a.name ?? '').localeCompare(b.name ?? '') * dir
       );
     }
 
@@ -411,8 +466,19 @@ const handleDelete = useCallback(async (id: string) => {
         </Box>
       )}
       {error && (
-        <Box sx={{ mb: 2, p: 2, bgcolor: '#ffebee', borderRadius: 1, border: '1px solid #ef5350' }}>
-          <Typography color='error' sx={{ fontSize: 14, fontWeight: 500, mb: 0.5 }}>
+        <Box
+          sx={{
+            mb: 2,
+            p: 2,
+            bgcolor: '#ffebee',
+            borderRadius: 1,
+            border: '1px solid #ef5350',
+          }}
+        >
+          <Typography
+            color='error'
+            sx={{ fontSize: 14, fontWeight: 500, mb: 0.5 }}
+          >
             ⚠️ Error Loading Employees
           </Typography>
           <Typography color='error' sx={{ fontSize: 13 }}>

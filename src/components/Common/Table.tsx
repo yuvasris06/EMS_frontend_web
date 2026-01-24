@@ -115,35 +115,35 @@ function CommonTable<T extends { id: React.Key }>({
             const hoverBackground = rowHoverColor ?? '#f5f5f5';
 
             return (
-            <tr
-              key={`${row.id}-${rowIndex}`}
-              onClick={onRowClick ? () => onRowClick(row) : undefined}
-              style={computedRowStyle}
-              onMouseEnter={e =>
-                (e.currentTarget.style.backgroundColor = hoverBackground)
-              }
-              onMouseLeave={e =>
-                (e.currentTarget.style.backgroundColor = baseBackground)
-              }
-            >
-            {columns.map((col, colIndex) => {
-              const baseCellStyle: React.CSSProperties = {
-                borderBottom:
-                  rowIndex === data.length - 1 ? 'none' : '1px solid #eee',
-                borderLeft: colIndex === 0 ? '1px solid #ddd' : undefined,
-                borderRight:
-                  colIndex === columns.length - 1
-                    ? '1px solid #ddd'
-                    : undefined,
-                padding: col.header === 'S.No' ? '12px 28px' : '12px 24px',
-                fontSize: '0.875rem',
-                color: '#444',
-                whiteSpace: 'nowrap',
-                verticalAlign: 'middle',
-                textAlign: col.align ?? 'left',
-                minWidth: col.minWidth,
-                ...col.cellStyle,
-              };
+              <tr
+                key={`${row.id}-${rowIndex}`}
+                onClick={onRowClick ? () => onRowClick(row) : undefined}
+                style={computedRowStyle}
+                onMouseEnter={e =>
+                  (e.currentTarget.style.backgroundColor = hoverBackground)
+                }
+                onMouseLeave={e =>
+                  (e.currentTarget.style.backgroundColor = baseBackground)
+                }
+              >
+                {columns.map((col, colIndex) => {
+                  const baseCellStyle: React.CSSProperties = {
+                    borderBottom:
+                      rowIndex === data.length - 1 ? 'none' : '1px solid #eee',
+                    borderLeft: colIndex === 0 ? '1px solid #ddd' : undefined,
+                    borderRight:
+                      colIndex === columns.length - 1
+                        ? '1px solid #ddd'
+                        : undefined,
+                    padding: col.header === 'S.No' ? '12px 28px' : '12px 24px',
+                    fontSize: '0.875rem',
+                    color: '#444',
+                    whiteSpace: 'nowrap',
+                    verticalAlign: 'middle',
+                    textAlign: col.align ?? 'left',
+                    minWidth: col.minWidth,
+                    ...col.cellStyle,
+                  };
 
                   return (
                     <td key={colIndex} style={baseCellStyle}>
