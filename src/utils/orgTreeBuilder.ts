@@ -136,8 +136,14 @@ export function extractEmployeesFromOrgUnits(
         // ✅ CRITICAL FIX: Junior employees should be Level 7 (Entry Level), Senior employees should be Level 6 (Individual Contributors)
         // Junior roles: Junior Developer, Junior Engineer, Junior Designer, etc.
         // Senior roles: Senior Developer, Senior Engineer, Senior Designer, Senior Software Engineer, etc.
+        // Intern/Trainee roles: Intern, Trainee, Intern Developer, etc. (also Level 7)
         // ALWAYS auto-correct based on role name, regardless of current level
         if (empRole.includes('JUNIOR')) {
+          if (hierarchyLevel !== 7) {
+            hierarchyLevel = 7;
+          }
+        } else if (empRole.includes('INTERN') || empRole.includes('TRAINEE')) {
+          // Interns and Trainees are also Level 7 (Entry Level)
           if (hierarchyLevel !== 7) {
             hierarchyLevel = 7;
           }
@@ -258,10 +264,16 @@ export function validateManagerRelationship(
   // Rule 3: Manager must have LOWER hierarchy_level (higher rank)
   // Exception: Level 0 can report to Level 0 (COO → CEO)
   // ✅ CRITICAL: Junior (Level 7) reporting to Senior (Level 6) is VALID - this is the correct hierarchy
+  // ✅ CRITICAL: Intern (Level 7) reporting to Junior (Level 7) is VALID - Interns report to Juniors
   const isLevel0ToLevel0 = empLevel === 0 && managerLevel === 0;
   const isJuniorToSenior = empLevel === 7 && managerLevel === 6; // Junior → Senior is valid
+  const empRole = (employee.role || employee.designation || '').toUpperCase();
+  const managerRole = (manager.role || manager.designation || '').toUpperCase();
+  const isInternToJunior = empLevel === 7 && managerLevel === 7 && 
+                           (empRole.includes('INTERN') || empRole.includes('TRAINEE')) &&
+                           managerRole.includes('JUNIOR') && !managerRole.includes('INTERN') && !managerRole.includes('TRAINEE');
   
-  if (!isLevel0ToLevel0 && !isJuniorToSenior && managerLevel >= empLevel) {
+  if (!isLevel0ToLevel0 && !isJuniorToSenior && !isInternToJunior && managerLevel >= empLevel) {
     return { 
       valid: false, 
       reason: `Manager (Level ${managerLevel}) must have lower level than employee (Level ${empLevel})` 
@@ -472,30 +484,41 @@ export function buildOrgTree(
     }
   }
 
-  // Ensure only one root (CEO)
+  // Allow multiple CEOs (up to 3) at root level - they will be displayed in a single card
+  // If more than 3, keep only the first 3 as roots and make others report to the first CEO
   if (rootEmployees.length > 1) {
-    // Find CEO by name/role
-    const findCEO = (employees: (OrgNode & { orgUnitId?: string })[]) => {
-      const ceo = employees.find(emp => 
-        (emp.role || emp.designation || '').toUpperCase().includes('CEO') ||
-        emp.name.toUpperCase().includes('CEO')
-      );
-      if (ceo) return ceo;
-      return employees[0];
-    };
-
-    const actualCEO = findCEO(rootEmployees);
-    const otherLevel0s = rootEmployees.filter(emp => emp.id !== actualCEO.id);
-
-    otherLevel0s.forEach(emp => {
-      if (!emp.managerId) {
-        emp.managerId = actualCEO.id;
-      }
-      nonRootEmployees.push(emp);
+    // Sort CEOs: prioritize those with "CEO" in name/role, then by name
+    rootEmployees.sort((a, b) => {
+      const aIsCEO = (a.role || a.designation || '').toUpperCase().includes('CEO') ||
+                     a.name.toUpperCase().includes('CEO');
+      const bIsCEO = (b.role || b.designation || '').toUpperCase().includes('CEO') ||
+                     b.name.toUpperCase().includes('CEO');
+      
+      if (aIsCEO && !bIsCEO) return -1;
+      if (!aIsCEO && bIsCEO) return 1;
+      
+      return (a.name || '').localeCompare(b.name || '');
     });
 
+    // Keep up to 3 CEOs at root level
+    const maxCEOs = 3;
+    const CEOsToKeep = rootEmployees.slice(0, maxCEOs);
+    const excessCEOs = rootEmployees.slice(maxCEOs);
+
+    // Make excess CEOs report to the first CEO
+    if (excessCEOs.length > 0 && CEOsToKeep.length > 0) {
+      const firstCEO = CEOsToKeep[0];
+      excessCEOs.forEach(emp => {
+        if (!emp.managerId) {
+          emp.managerId = firstCEO.id;
+        }
+        nonRootEmployees.push(emp);
+      });
+    }
+
+    // Update rootEmployees to only include the CEOs we're keeping
     rootEmployees.length = 0;
-    rootEmployees.push(actualCEO);
+    rootEmployees.push(...CEOsToKeep);
   }
 
   // Step 4: Build tree by attaching employees to managers
@@ -512,16 +535,18 @@ export function buildOrgTree(
       return;
     }
 
-    const managerId = employee.managerId;
+    let managerId = employee.managerId;
     
     if (!managerId) {
-      // Orphaned - but check if it's a Team Head that should report to COO
+      // Orphaned - check for special cases that need auto-assignment
       const empLevel = employee.hierarchyLevel ?? 999;
+      const empRole = (employee.role || employee.designation || '').toUpperCase();
+      
+      // Check if it's a Team Head that should report to COO
       const isTeamHead = empLevel === 5 || 
-                        (employee.role?.toUpperCase().includes('TEAM HEAD') || 
-                         employee.role?.toUpperCase().includes('TEAM LEAD') ||
-                         employee.designation?.toUpperCase().includes('TEAM HEAD') ||
-                         employee.designation?.toUpperCase().includes('TEAM LEAD'));
+                        empRole.includes('TEAM HEAD') || 
+                        empRole.includes('TEAM LEAD') ||
+                        empRole.includes('TEAM LEADER');
       
       if (isTeamHead) {
         // Find COO for orphaned Team Head
@@ -541,17 +566,48 @@ export function buildOrgTree(
         }
       }
       
-      // For other orphaned employees, attach to root
-      if (rootEmployees.length > 0) {
-        const root = rootEmployees[0];
-        if (!root.children) root.children = [];
-        root.children.push(employee);
-        processedIds.add(employee.id);
+      // ✅ NEW: Auto-assign Interns/Trainees to Junior employees
+      const isIntern = empRole.includes('INTERN') || empRole.includes('TRAINEE');
+      if (isIntern && empLevel === 7) {
+        // Find a Junior employee (Level 7) in the same department
+        const employeeDept = employee.orgUnitId || employee.departmentId;
+        const juniorEmployees = Array.from(employeeNodes.values()).filter(emp => {
+          const level = emp.hierarchyLevel ?? 999;
+          const role = (emp.role || emp.designation || '').toUpperCase();
+          const isJunior = level === 7 && role.includes('JUNIOR') && !role.includes('INTERN') && !role.includes('TRAINEE');
+          const sameDept = (emp.orgUnitId || emp.departmentId) === employeeDept;
+          return isJunior && emp.id !== employee.id && (sameDept || !employeeDept);
+        });
+        
+        if (juniorEmployees.length > 0) {
+          // Prefer junior in same department, otherwise pick first one
+          const sameDeptJunior = juniorEmployees.find(emp => 
+            (emp.orgUnitId || emp.departmentId) === employeeDept
+          );
+          const targetJunior = sameDeptJunior || juniorEmployees[0];
+          
+          if (targetJunior) {
+            employee.managerId = targetJunior.id;
+            // Continue with normal attachment flow below
+          }
+        }
       }
-      return;
+      
+      // If still no manager after auto-assignment attempts, attach to root
+      if (!employee.managerId) {
+        if (rootEmployees.length > 0) {
+          const root = rootEmployees[0];
+          if (!root.children) root.children = [];
+          root.children.push(employee);
+          processedIds.add(employee.id);
+        }
+        return;
+      }
+      // If manager was auto-assigned, update managerId and continue to normal attachment flow below
+      managerId = employee.managerId;
     }
 
-    const manager = employeeNodes.get(managerId);
+    const manager = employeeNodes.get(managerId || '');
     if (!manager) {
       // Manager not found - attach to root
       if (rootEmployees.length > 0) {
@@ -568,8 +624,13 @@ export function buildOrgTree(
     const managerLevel = manager.hierarchyLevel ?? 999;
     const isLevel0ToLevel0 = empLevel === 0 && managerLevel === 0;
     const isJuniorToSenior = empLevel === 7 && managerLevel === 6; // Junior → Senior is valid
+    const empRole = (employee.role || employee.designation || '').toUpperCase();
+    const managerRole = (manager.role || manager.designation || '').toUpperCase();
+    const isInternToJunior = empLevel === 7 && managerLevel === 7 && 
+                             (empRole.includes('INTERN') || empRole.includes('TRAINEE')) &&
+                             managerRole.includes('JUNIOR') && !managerRole.includes('INTERN') && !managerRole.includes('TRAINEE');
 
-    if (!isLevel0ToLevel0 && !isJuniorToSenior && managerLevel >= empLevel) {
+    if (!isLevel0ToLevel0 && !isJuniorToSenior && !isInternToJunior && managerLevel >= empLevel) {
       // Invalid hierarchy - manager at same or higher level
       // Find valid manager or attach to root
       if (rootEmployees.length > 0) {
@@ -1079,21 +1140,51 @@ export function buildOrgTree(
     sortChildren(root);
   });
 
-  // Return single root or create virtual root
+  // Return single root or multiple roots (for multi-CEO display)
   if (rootEmployees.length === 1) {
     return rootEmployees[0];
   } else if (rootEmployees.length > 1) {
-    return {
-      id: 'root',
-      name: 'Organization',
-      role: 'Organization',
-      email: '',
-      nodeType: 'department',
-      children: rootEmployees,
-      subordinatesCount: rootEmployees.length,
-      level: 0,
-      hierarchyLevel: 0,
+    // For multiple CEOs (2-3), create a special node that will be rendered as a multi-person card
+    // We'll mark this with a special property so the UI knows to render it differently
+    const allChildren: (OrgNode & { orgUnitId?: string })[] = [];
+    const childrenIds = new Set<string>();
+    
+    // Combine all children from all CEOs, avoiding duplicates
+    rootEmployees.forEach(ceo => {
+      if (ceo.children && ceo.children.length > 0) {
+        ceo.children.forEach(child => {
+          if (!childrenIds.has(child.id)) {
+            childrenIds.add(child.id);
+            allChildren.push(child);
+          }
+        });
+      }
+    });
+    
+    // Calculate total subordinates count (sum of unique direct reports)
+    const totalSubordinates = rootEmployees.reduce((sum, ceo) => {
+      // Count unique direct reports (not recursive)
+      if (ceo.children && ceo.children.length > 0) {
+        const uniqueDirectReports = new Set<string>();
+        ceo.children.forEach(child => {
+          uniqueDirectReports.add(child.id);
+        });
+        return sum + uniqueDirectReports.size;
+      }
+      return sum + (ceo.subordinatesCount || 0);
+    }, 0);
+    
+    const multiCEONode: OrgNode & { orgUnitId?: string; isMultiCEO?: boolean; ceoNodes?: (OrgNode & { orgUnitId?: string })[] } = {
+      ...rootEmployees[0], // Use first CEO as base
+      id: 'multi-ceo-root',
+      name: rootEmployees.map(ceo => ceo.name).join(', '),
+      role: 'CEO',
+      isMultiCEO: true,
+      ceoNodes: rootEmployees, // Store all CEO nodes
+      children: allChildren,
+      subordinatesCount: totalSubordinates,
     };
+    return multiCEONode;
   }
 
   return null;

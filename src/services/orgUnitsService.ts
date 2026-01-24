@@ -464,15 +464,27 @@ export async function addEmployeeToOrgUnit(
 }
 
 /**
- * Delete an org unit
+ * Remove employee from org structure and soft delete employee
+ * This removes the employee from both the org chart AND the employee list page
  */
-export async function deleteOrgUnit(id: string): Promise<{ message: string }> {
+export async function removeEmployeeFromOrgStructure(
+  employeeId: string
+): Promise<{ success: boolean; message?: string }> {
   try {
     const token = localStorage.getItem(AUTH_CONFIG.TOKEN_KEY);
     const workspaceId = localStorage.getItem('workspaceId') ?? '';
 
-    const response = await apiService.delete<{ meta: { message: string } }>(
-      API_ENDPOINTS.ORG_UNITS.DELETE(id),
+    if (!token || !workspaceId) {
+      throw new Error('Authentication required');
+    }
+
+    const response = await apiService.deleteWithBody<{
+      success: boolean;
+      data?: { employeeId: string; message: string };
+      message?: string;
+    }>(
+      API_ENDPOINTS.ORG_UNITS.REMOVE_EMPLOYEE(employeeId),
+      { workspaceId },
       {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -481,14 +493,23 @@ export async function deleteOrgUnit(id: string): Promise<{ message: string }> {
       }
     );
 
-    if (response.success) {
+    if (response.success && response.data) {
       return {
-        message: (response.data as any)?.meta?.message || 'Org unit deleted successfully',
+        success: true,
+        message: response.data.message || 'Employee removed from org structure successfully',
       };
     }
 
-    throw new Error(response.message || 'Failed to delete org unit');
+    return {
+      success: false,
+      message: response.message || 'Failed to remove employee from org structure',
+    };
   } catch (error: any) {
-    throw error;
+    const errorMessage =
+      error?.response?.data?.error?.message ||
+      error?.response?.data?.message ||
+      error?.message ||
+      'Failed to remove employee from org structure';
+    return { success: false, message: errorMessage };
   }
 }

@@ -110,9 +110,9 @@ export const API_ENDPOINTS = {
     VIEW: (id: string | number): string => `/api/v1/private/orgunits/${id}`,
     CREATE: '/api/v1/private/orgunits/create',
     UPDATE: (id: string | number): string => `/api/v1/private/orgunits/${id}`,
-    DELETE: (id: string | number): string => `/api/v1/private/orgunits/${id}`,
     TREE: '/api/v1/private/orgunits/tree',
     ADD_EMPLOYEE: '/api/v1/private/orgunits/add-employee',
+    REMOVE_EMPLOYEE: (employeeId: string | number): string => `/api/v1/private/orgunits/employee/${employeeId}`,
   },
 };
 

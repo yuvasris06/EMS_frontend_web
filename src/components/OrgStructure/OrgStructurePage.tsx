@@ -1,6 +1,7 @@
 import AddBusinessIcon from '@mui/icons-material/AddBusiness';
 import HomeIcon from '@mui/icons-material/Home';
 import PersonAddAltIcon from '@mui/icons-material/PersonAddAlt';
+import DeleteIcon from '@mui/icons-material/Delete';
 import {
   Box,
   Breadcrumbs,
@@ -12,6 +13,8 @@ import {
   CircularProgress,
   Alert,
   Snackbar,
+  IconButton,
+  Tooltip,
 } from '@mui/material';
 import React, { useEffect, useState, useCallback } from 'react';
 import { Tree, TreeNode } from 'react-organizational-chart';
@@ -62,10 +65,12 @@ interface OrgNodeCardProps {
   highlight?: boolean;
   department?: string;
   profilePic?: string;
+  employeeId?: string;
+  onDelete?: (employeeId: string) => void;
 }
 
 const OrgNodeCard = React.memo<OrgNodeCardProps>(
-  ({ name, role, subordinatesCount, highlight, department, profilePic }) => {
+  ({ name, role, subordinatesCount, highlight, department, profilePic, employeeId, onDelete }) => {
     // Remove duplicate role text if role and designation are the same
     const displayRole = role || 'Employee';
     
@@ -83,8 +88,46 @@ const OrgNodeCard = React.memo<OrgNodeCardProps>(
           alignItems: 'stretch',
           boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1)',
           mx: 'auto',
+          position: 'relative',
+          '&:hover .delete-employee-button': {
+            opacity: 1,
+          },
         }}
       >
+        {/* Delete button - appears on hover */}
+        {onDelete && employeeId && (
+          <Box
+            className="delete-employee-button"
+            sx={{
+              position: 'absolute',
+              top: 4,
+              right: 4,
+              opacity: 0,
+              transition: 'opacity 0.2s',
+              zIndex: 1,
+            }}
+          >
+            <Tooltip title="Delete Employee">
+              <IconButton
+                size="small"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onDelete(employeeId);
+                }}
+                sx={{
+                  color: '#DC2626',
+                  bgcolor: 'rgba(220, 38, 38, 0.1)',
+                  '&:hover': { bgcolor: 'rgba(220, 38, 38, 0.2)' },
+                  width: 24,
+                  height: 24,
+                }}
+              >
+                <DeleteIcon sx={{ fontSize: 14 }} />
+              </IconButton>
+            </Tooltip>
+          </Box>
+        )}
+
         {/* Main content area */}
         <Box
           sx={{
@@ -177,6 +220,150 @@ const OrgNodeCard = React.memo<OrgNodeCardProps>(
 
 OrgNodeCard.displayName = 'OrgNodeCard';
 
+interface MultiPersonCardProps {
+  people: Array<{
+    name: string;
+    role: string;
+    profilePic?: string;
+    department?: string;
+  }>;
+  subordinatesCount?: number;
+  highlight?: boolean;
+}
+
+const MultiPersonCard = React.memo<MultiPersonCardProps>(
+  ({ people, subordinatesCount, highlight }) => {
+    // Limit to 3 people max
+    const displayPeople = people.slice(0, 3);
+    // Combine names with "&" separator
+    const combinedNames = displayPeople.map(p => p.name).join(' & ');
+    // Use the first person's role (since they're all CEOs)
+    const role = displayPeople[0]?.role || 'CEO';
+    
+    return (
+      <Box
+        sx={{
+          minWidth: 180,
+          maxWidth: 220,
+          bgcolor: '#fff',
+          border: highlight ? '2px solid #1E1B4B' : '1px solid #E5E7EB',
+          borderRadius: 1.5,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'stretch',
+          boxShadow: highlight ? '0 4px 12px rgba(30, 27, 75, 0.2)' : '0 1px 3px rgba(0, 0, 0, 0.1)',
+          mx: 'auto',
+        }}
+      >
+        {/* Main content area */}
+        <Box
+          sx={{
+            px: 2,
+            py: 1.5,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1.5,
+          }}
+        >
+          {/* Profile pictures side by side with slight overlap */}
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              position: 'relative',
+            }}
+          >
+            {displayPeople.map((person, index) => (
+              <Box
+                key={index}
+                sx={{
+                  width: 32,
+                  height: 32,
+                  borderRadius: '50%',
+                  border: '2px solid #fff',
+                  overflow: 'hidden',
+                  background: 'transparent',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
+                  marginLeft: index > 0 ? '-8px' : 0,
+                  zIndex: displayPeople.length - index,
+                  backgroundImage: person.profilePic ? `url("${person.profilePic}")` : undefined,
+                  backgroundSize: 'cover',
+                  backgroundPosition: 'center',
+                  backgroundRepeat: 'no-repeat',
+                }}
+              />
+            ))}
+          </Box>
+          
+          {/* Names and role */}
+          <Box sx={{ flex: 1, minWidth: 0 }}>
+            <Typography
+              sx={{
+                fontWeight: 600,
+                fontSize: 13,
+                color: '#1F2937',
+                lineHeight: 1.3,
+                wordBreak: 'break-word',
+                overflowWrap: 'break-word',
+              }}
+            >
+              {combinedNames}
+            </Typography>
+            <Typography
+              sx={{
+                fontSize: 11,
+                color: '#9CA3AF',
+                lineHeight: 1.3,
+                mt: 0.25,
+              }}
+            >
+              {role}
+            </Typography>
+          </Box>
+        </Box>
+
+        {/* User count badge */}
+        {subordinatesCount !== undefined && subordinatesCount > 0 && (
+          <Box
+            sx={{
+              bgcolor: '#E8E5FF',
+              px: 2,
+              py: 0.75,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              borderTop: '1px solid #E5E7EB',
+            }}
+          >
+            <Typography
+              sx={{
+                fontSize: 11,
+                fontWeight: 500,
+                color: '#5B21B6',
+              }}
+            >
+              {subordinatesCount} {subordinatesCount === 1 ? 'User' : 'Users'}
+            </Typography>
+            <Typography
+              sx={{
+                fontSize: 10,
+                color: '#9CA3AF',
+              }}
+            >
+              ▼
+            </Typography>
+          </Box>
+        )}
+      </Box>
+    );
+  }
+);
+
+MultiPersonCard.displayName = 'MultiPersonCard';
+
 /**
  * Recursive component to render org tree nodes
  * Supports both department boxes and person cards
@@ -185,9 +372,9 @@ const OrgTreeNode = React.memo<{
   node: OrgNode & { orgUnitId?: string }; 
   isRoot?: boolean;
   onEdit?: (orgUnitId: string) => void;
-  onDelete?: (orgUnitId: string) => void;
+  onDeleteEmployee?: (employeeId: string) => void;
 }>(
-  ({ node, isRoot = false, onEdit, onDelete }) => {
+  ({ node, isRoot = false, onEdit, onDeleteEmployee }) => {
     // Check if this is a department node (gray box)
     const isDepartment = node.nodeType === 'department';
 
@@ -203,7 +390,6 @@ const OrgTreeNode = React.memo<{
               name={node.name} 
               orgUnitId={node.orgUnitId}
               onEdit={onEdit}
-              onDelete={onDelete}
             />
           ) : (
             // Render person card (white card with avatar)
@@ -214,6 +400,8 @@ const OrgTreeNode = React.memo<{
               subordinatesCount={node.subordinatesCount ?? node.children.length}
               highlight={isRoot}
               profilePic={profilePic}
+              employeeId={node.id}
+              onDelete={onDeleteEmployee}
             />
           )
         }
@@ -223,7 +411,7 @@ const OrgTreeNode = React.memo<{
             key={child.id} 
             node={child as OrgNode & { orgUnitId?: string }}
             onEdit={onEdit}
-            onDelete={onDelete}
+            onDeleteEmployee={onDeleteEmployee}
           />
         ))}
       </TreeNode>
@@ -354,15 +542,19 @@ const OrgStructurePage: React.FC = React.memo(() => {
     [loadOrgStructure]
   );
 
-  const handleDeleteDepartment = useCallback(async (orgUnitId: string) => {
-    if (window.confirm('Are you sure you want to delete this department?')) {
+  const handleDeleteEmployee = useCallback(async (employeeId: string) => {
+    if (window.confirm('Are you sure you want to delete this employee? This will remove them from the org structure and delete them from the employee list. This action cannot be undone.')) {
       try {
-        const { deleteOrgUnit } = await import('../../services/orgUnitsService');
-        await deleteOrgUnit(orgUnitId);
-        setSuccessMessage('Department deleted successfully!');
-        loadOrgStructure();
+        const { removeEmployeeFromOrgStructure } = await import('../../services/orgUnitsService');
+        const result = await removeEmployeeFromOrgStructure(employeeId);
+        if (result.success) {
+          setSuccessMessage(result.message || 'Employee removed from org structure successfully!');
+          loadOrgStructure();
+        } else {
+          setError(result.message || 'Failed to remove employee from org structure. Please try again.');
+        }
       } catch (error: any) {
-        setError(error?.message || 'Failed to delete department');
+        setError(error?.message || 'Failed to remove employee from org structure');
       }
     }
   }, [loadOrgStructure]);
@@ -538,12 +730,23 @@ const OrgStructurePage: React.FC = React.memo(() => {
                 lineColor='#6B7280'
                 lineBorderRadius='0px'
                 label={
-                  orgTree.nodeType === 'department' ? (
+                  (orgTree as any).isMultiCEO && (orgTree as any).ceoNodes ? (
+                    // Render multiple CEOs in a single card
+                    <MultiPersonCard
+                      people={(orgTree as any).ceoNodes.map((ceo: OrgNode) => ({
+                        name: ceo.name,
+                        role: ceo.role || ceo.designation || 'CEO',
+                        profilePic: ceo.profilePic || (ceo as any).profile_pic || (ceo as any).profilePic,
+                        department: ceo.department,
+                      }))}
+                      subordinatesCount={orgTree.subordinatesCount ?? orgTree.children.length}
+                      highlight
+                    />
+                  ) : orgTree.nodeType === 'department' ? (
                     <DepartmentCard 
                       name={orgTree.name} 
                       orgUnitId={(orgTree as any).orgUnitId}
                       onEdit={handleEditDepartment}
-                      onDelete={handleDeleteDepartment}
                     />
                   ) : (
                     <OrgNodeCard
@@ -555,6 +758,8 @@ const OrgStructurePage: React.FC = React.memo(() => {
                       }
                       highlight
                       profilePic={orgTree.profilePic || (orgTree as any).profile_pic || (orgTree as any).profilePic}
+                      employeeId={orgTree.id}
+                      onDelete={handleDeleteEmployee}
                     />
                   )
                 }
@@ -564,7 +769,7 @@ const OrgStructurePage: React.FC = React.memo(() => {
                     key={child.id} 
                     node={child as OrgNode & { orgUnitId?: string }}
                     onEdit={handleEditDepartment}
-                    onDelete={handleDeleteDepartment}
+                    onDeleteEmployee={handleDeleteEmployee}
                   />
                 ))}
               </Tree>

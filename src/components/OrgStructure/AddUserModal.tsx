@@ -57,7 +57,9 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
   const loadData = async () => {
     setLoading(true);
     try {
-      // Fetch org units and employees from backend
+      // Fetch org units (departments created in organization structure) and employees from backend
+      // NOTE: We only show org units here, NOT workspace departments
+      // Org units are the departments that were created through the "Add Department" form
       const [orgUnitsResponse, empsResponse] = await Promise.all([
         fetchOrgUnits(0, 1000),
         fetchEmployees(1, 1000),
@@ -149,6 +151,7 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
     setError(null);
 
     try {
+      // formData.departmentId is the org unit ID (from departments created in org structure)
       // Add employee to org unit using backend API
       // ✅ CRITICAL: Include managerId to create employee_reporting relationship
       // This is what builds the org chart hierarchy
@@ -286,9 +289,13 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
                   <MenuItem value='' sx={{ fontSize: 13 }}>
                     <em>Select department</em>
                   </MenuItem>
-                  {departments.length === 0 ? (
+                  {loading ? (
                     <MenuItem disabled sx={{ fontSize: 12, color: '#9CA3AF' }}>
-                      No departments available
+                      Loading departments...
+                    </MenuItem>
+                  ) : departments.length === 0 ? (
+                    <MenuItem disabled sx={{ fontSize: 12, color: '#9CA3AF' }}>
+                      No departments available. Please add a department first.
                     </MenuItem>
                   ) : (
                     departments.map(dept => (

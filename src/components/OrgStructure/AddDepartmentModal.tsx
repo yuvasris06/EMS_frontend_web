@@ -19,6 +19,7 @@ import React, { useState, useEffect } from 'react';
 import { fetchOrgUnits, createOrgUnit, OrgUnit } from '../../services/orgUnitsService';
 import { fetchEmployees } from '../../services/employeeService';
 import { formatOrgUnitsForDropdownSimple, OrgUnitForDropdown } from '../../utils/orgUnitTreeUtils';
+import { useWorkspaceMasterStore } from '../../store/useWorkspaceMasterStore';
 
 interface AddDepartmentModalProps {
   open: boolean;
@@ -44,10 +45,14 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
     departmentHeadId: '',
   });
   const [departments, setDepartments] = useState<OrgUnitForDropdown[]>([]);
+  const [workspaceDepartments, setWorkspaceDepartments] = useState<any[]>([]);
   const [users, setUsers] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  
+  // Get workspace departments from store
+  const { fetchWorkspaceDepartments, isLoadingDepartments } = useWorkspaceMasterStore();
 
   useEffect(() => {
     if (open) {
@@ -71,6 +76,10 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
   const loadData = async () => {
     setLoading(true);
     try {
+      // Fetch workspace departments for the department name dropdown
+      const workspaceDepts = await fetchWorkspaceDepartments({ force: true });
+      setWorkspaceDepartments(workspaceDepts || []);
+      
       // Fetch org units and employees from backend
       // IMPORTANT: We use org units (not workspace departments) because:
       // - parent_org_unit_id must reference an existing org_unit.id (UUID)
@@ -271,23 +280,44 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
               >
                 Department name
               </Typography>
-              <TextField
-                fullWidth
-                placeholder='DevOps engineering'
-                value={formData.name}
-                onChange={e => handleChange('name', e.target.value)}
-                sx={{
-                  '& .MuiOutlinedInput-root': {
+              <FormControl fullWidth>
+                <Select
+                  value={formData.name}
+                  onChange={e => handleChange('name', e.target.value)}
+                  displayEmpty
+                  sx={{
                     bgcolor: '#F3F4F6',
                     borderRadius: 1.5,
+                    fontSize: 13,
                     '& fieldset': { border: 'none' },
-                  },
-                  '& input': { fontSize: 13, py: 1.5 },
-                }}
-                InputProps={{
-                  endAdornment: <ChevronRightIcon sx={{ color: '#9CA3AF' }} />,
-                }}
-              />
+                    '& .MuiSelect-select': { py: 1.5 },
+                  }}
+                  IconComponent={ChevronRightIcon}
+                >
+                  <MenuItem value='' sx={{ fontSize: 13 }}>
+                    <em>Select a department</em>
+                  </MenuItem>
+                  {isLoadingDepartments || loading ? (
+                    <MenuItem disabled sx={{ fontSize: 12, color: '#9CA3AF' }}>
+                      Loading departments...
+                    </MenuItem>
+                  ) : workspaceDepartments.length === 0 ? (
+                    <MenuItem disabled sx={{ fontSize: 12, color: '#9CA3AF' }}>
+                      No departments found
+                    </MenuItem>
+                  ) : (
+                    workspaceDepartments.map(dept => (
+                      <MenuItem
+                        key={dept.id}
+                        value={dept.name}
+                        sx={{ fontSize: 13 }}
+                      >
+                        {dept.name}
+                      </MenuItem>
+                    ))
+                  )}
+                </Select>
+              </FormControl>
             </Box>
 
             {/* Description */}

@@ -703,12 +703,21 @@ export async function updateEmployeePartial(
     return { success: false, message: 'Request failed. Please try again.' };
   }
 }
-export async function deleteEmployee(id: string): Promise<boolean> {
+export async function deleteEmployee(id: string): Promise<{ success: boolean; message?: string }> {
   try {
     const token = localStorage.getItem(AUTH_CONFIG.TOKEN_KEY);
     const workspaceId = localStorage.getItem('workspaceId') ?? '';
     const userId = localStorage.getItem('userId') ?? '';
-    const { success } = await apiService.deleteWithBody(
+    
+    if (!token || !workspaceId || !userId) {
+      throw new Error('Authentication required');
+    }
+
+    const response = await apiService.deleteWithBody<{
+      success: boolean;
+      data?: { employeeId: string; message: string };
+      message?: string;
+    }>(
       API_ENDPOINTS.EMPLOYEES.DELETE(id),
       { workspaceId, deleted_by: userId },
       {
@@ -718,9 +727,25 @@ export async function deleteEmployee(id: string): Promise<boolean> {
         },
       }
     );
-    return success || false;
-  } catch (error) {
-    return false;
+
+    if (response.success && response.data) {
+      return { 
+        success: true, 
+        message: response.data.message || 'Employee deleted successfully' 
+      };
+    }
+
+    return { 
+      success: false, 
+      message: response.message || 'Failed to delete employee' 
+    };
+  } catch (error: any) {
+    const errorMessage = 
+      error?.response?.data?.error?.message ||
+      error?.response?.data?.message ||
+      error?.message ||
+      'Failed to delete employee';
+    return { success: false, message: errorMessage };
   }
 }
 
