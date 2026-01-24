@@ -32,7 +32,6 @@ const PayrollSettings: React.FC = () => {
 
   const handleSave = () => {
     // TODO: Implement save functionality
-    console.log('Saving payroll settings:', settings);
   };
 
   return (

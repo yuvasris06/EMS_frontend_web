@@ -38,7 +38,9 @@ export const initialPersonalInfo: PersonalInfoData = {
 };
 
 // Extended PersonalInfo with fullName for service layer compatibility
-export const createPersonalInfo = (data: PersonalInfoData): import('../../services/employeeService').PersonalInfo => ({
+export const createPersonalInfo = (
+  data: PersonalInfoData
+): import('../../services/employeeService').PersonalInfo => ({
   ...data,
   fullName: data.name || '',
   name: data.name,

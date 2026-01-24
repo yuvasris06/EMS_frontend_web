@@ -20,7 +20,9 @@ interface WorkspaceMasterState {
   isLoadingDepartments: boolean;
   isLoadingDesignations: boolean;
   fetchWorkspaceDepartments: (options?: FetchOptions) => Promise<Department[]>;
-  fetchWorkspaceDesignations: (options?: FetchOptions) => Promise<Designation[]>;
+  fetchWorkspaceDesignations: (
+    options?: FetchOptions
+  ) => Promise<Designation[]>;
   fetchMasterDepartments: () => Promise<Department[]>;
   fetchMasterDesignations: () => Promise<Designation[]>;
   getAllDepartments: () => Department[]; // Returns merged workspace + master
@@ -184,7 +186,11 @@ export const useWorkspaceMasterStore = create<WorkspaceMasterState>(
         });
       }
 
-      if (!options?.force && currentWorkspaceId === workspaceId && designations.length) {
+      if (
+        !options?.force &&
+        currentWorkspaceId === workspaceId &&
+        designations.length
+      ) {
         set({ isLoadingDesignations: false });
         return designations;
       }

@@ -179,13 +179,13 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
         API_ENDPOINTS.AUTH.VERIFY_EMAIL,
         { emailId: email }
       );
-      
+
       // If status is 409 (CONFLICT), email already exists - return false (not available)
       // If status is 200 (OK), email doesn't exist - return true (available)
       if (response.status === 409) {
         return false; // Email exists, not available
       }
-      
+
       return response.success && response.status === 200; // Email available
     } catch {
       return false;

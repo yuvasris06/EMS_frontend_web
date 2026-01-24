@@ -38,9 +38,24 @@ export const API_ENDPOINTS = {
     DESIGNATIONS: '/api/v1/private/workspace/designations',
     AVAILABLE_DEPARTMENTS: '/api/v1/private/workspace/departments/available',
     ADD_DEPARTMENT: '/api/v1/private/workspace/departments',
-    REMOVE_DEPARTMENT: (id: string): string => `/api/v1/private/workspace/departments/${id}`,
+    REMOVE_DEPARTMENT: (id: string): string =>
+      `/api/v1/private/workspace/departments/${id}`,
     ADD_DESIGNATION: '/api/v1/private/workspace/designations',
-    REMOVE_DESIGNATION: (id: string): string => `/api/v1/private/workspace/designations/${id}`,
+    REMOVE_DESIGNATION: (id: string): string =>
+      `/api/v1/private/workspace/designations/${id}`,
+  },
+
+  SETTINGS: {
+    DEPARTMENT: {
+      LIST: '/api/v1/private/settings/department/list',
+      CREATE: '/api/v1/private/settings/department/create',
+      DELETE: (id: string): string => `/api/v1/private/settings/department/${id}`,
+    },
+    DESIGNATION: {
+      LIST: '/api/v1/private/settings/designation/list',
+      CREATE: '/api/v1/private/settings/designation/create',
+      DELETE: (id: string): string => `/api/v1/private/settings/designation/${id}`,
+    },
   },
 
   UPLOAD: {

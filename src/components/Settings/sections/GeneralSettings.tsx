@@ -30,7 +30,6 @@ const GeneralSettings: React.FC = () => {
 
   const handleSave = () => {
     // TODO: Implement save functionality
-    console.log('Saving general settings:', settings);
   };
 
   return (

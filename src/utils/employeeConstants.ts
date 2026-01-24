@@ -31,4 +31,3 @@ export const PASSWORD_CONFIG = {
 } as const;
 
 export const EMPTY_VALUE_PLACEHOLDER = '—';
-

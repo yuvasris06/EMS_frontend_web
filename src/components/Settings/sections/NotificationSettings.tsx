@@ -27,7 +27,6 @@ const NotificationSettings: React.FC = () => {
 
   const handleSave = () => {
     // TODO: Implement save functionality
-    console.log('Saving notification settings:', settings);
   };
 
   return (
