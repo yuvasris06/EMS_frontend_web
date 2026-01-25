@@ -148,7 +148,10 @@ const AddDesignationModal: React.FC<AddDesignationModalProps> = ({
       const workspaceId = localStorage.getItem('workspaceId');
 
       console.log('➕ Bulk adding designations:', selectedDesignationIds);
-      console.log('➕ API Endpoint:', API_ENDPOINTS.SETTINGS.DESIGNATION.CREATE);
+      console.log(
+        '➕ API Endpoint:',
+        API_ENDPOINTS.SETTINGS.DESIGNATION.CREATE
+      );
       console.log('➕ Workspace ID:', workspaceId);
 
       // Add designations one by one (we'll optimize this with a bulk endpoint later)
@@ -172,7 +175,11 @@ const AddDesignationModal: React.FC<AddDesignationModalProps> = ({
       ).length;
       const failCount = results.length - successCount;
 
-      console.log('➕ Bulk add results:', { successCount, failCount, total: results.length });
+      console.log('➕ Bulk add results:', {
+        successCount,
+        failCount,
+        total: results.length,
+      });
 
       if (successCount > 0) {
         toast.success(
@@ -207,11 +214,14 @@ const AddDesignationModal: React.FC<AddDesignationModalProps> = ({
         name: newDesignation.name.trim(),
         description: newDesignation.description.trim() || undefined,
       };
-      
+
       console.log('➕ Creating designation with payload:', payload);
-      console.log('➕ API Endpoint:', API_ENDPOINTS.SETTINGS.DESIGNATION.CREATE);
+      console.log(
+        '➕ API Endpoint:',
+        API_ENDPOINTS.SETTINGS.DESIGNATION.CREATE
+      );
       console.log('➕ Workspace ID:', workspaceId);
-      
+
       const createResponse = await apiService.post<MasterDesignation>(
         API_ENDPOINTS.SETTINGS.DESIGNATION.CREATE,
         payload,

@@ -15,9 +15,16 @@ import {
 } from '@mui/material';
 import React, { useState, useEffect } from 'react';
 
-import { fetchOrgUnits, OrgUnit, addEmployeeToOrgUnit } from '../../services/orgUnitsService';
+import {
+  fetchOrgUnits,
+  OrgUnit,
+  addEmployeeToOrgUnit,
+} from '../../services/orgUnitsService';
 import { fetchEmployees } from '../../services/employeeService';
-import { formatOrgUnitsForDropdownSimple, OrgUnitForDropdown } from '../../utils/orgUnitTreeUtils';
+import {
+  formatOrgUnitsForDropdownSimple,
+  OrgUnitForDropdown,
+} from '../../utils/orgUnitTreeUtils';
 
 interface AddUserModalProps {
   open: boolean;
@@ -71,10 +78,13 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
         orgUnits = orgUnitsResponse.page;
       } else if (Array.isArray(orgUnitsResponse)) {
         orgUnits = orgUnitsResponse;
-      } else if ((orgUnitsResponse as any)?.data?.page && Array.isArray((orgUnitsResponse as any).data.page)) {
+      } else if (
+        (orgUnitsResponse as any)?.data?.page &&
+        Array.isArray((orgUnitsResponse as any).data.page)
+      ) {
         orgUnits = (orgUnitsResponse as any).data.page;
       }
-      
+
       // Format org units as hierarchical tree for dropdown (removes duplicates, shows hierarchy)
       const formattedDepartments = formatOrgUnitsForDropdownSimple(orgUnits);
       setDepartments(formattedDepartments);
@@ -82,28 +92,37 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
       // Parse employees - fetchEmployees returns response.data directly
       // But the actual API response might be wrapped differently
       let empList: any[] = [];
-      
+
       // fetchEmployees returns response.data, which could be:
       // - Direct array: [...]
       // - Wrapped: { page: [...], count, ... }
       // - Double wrapped: { data: { page: [...] } }
-      
+
       if (Array.isArray(empsResponse)) {
         // Direct array
         empList = empsResponse;
       } else if (empsResponse?.page && Array.isArray(empsResponse.page)) {
         // Structure: { page: [...], count, ... }
         empList = empsResponse.page;
-      } else if (empsResponse?.data?.page && Array.isArray(empsResponse.data.page)) {
+      } else if (
+        empsResponse?.data?.page &&
+        Array.isArray(empsResponse.data.page)
+      ) {
         // Structure: { data: { page: [...] } }
         empList = empsResponse.data.page;
       } else if (empsResponse?.data && Array.isArray(empsResponse.data)) {
         // Structure: { data: [...] }
         empList = empsResponse.data;
-      } else if (empsResponse?.employees && Array.isArray(empsResponse.employees)) {
+      } else if (
+        empsResponse?.employees &&
+        Array.isArray(empsResponse.employees)
+      ) {
         // Structure: { employees: [...] }
         empList = empsResponse.employees;
-      } else if (empsResponse?.data?.employees && Array.isArray(empsResponse.data.employees)) {
+      } else if (
+        empsResponse?.data?.employees &&
+        Array.isArray(empsResponse.data.employees)
+      ) {
         // Structure: { data: { employees: [...] } }
         empList = empsResponse.data.employees;
       }
@@ -111,11 +130,17 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
       // Map to consistent format
       const mappedEmployees = empList.map((emp: any) => {
         // Handle nested designation and department objects
-        const designation = emp.designation?.name || emp.designation || emp.role || 'Employee';
+        const designation =
+          emp.designation?.name || emp.designation || emp.role || 'Employee';
         const department = emp.department?.name || emp.department || '';
-        
+
         return {
-          id: emp.id || emp.employee_id || emp.employeeId || emp.user_id || emp.userId,
+          id:
+            emp.id ||
+            emp.employee_id ||
+            emp.employeeId ||
+            emp.user_id ||
+            emp.userId,
           name: emp.name || emp.fullName || emp.full_name || 'Unknown',
           email: emp.email || emp.workEmail || '',
           role: designation,
@@ -162,9 +187,7 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
         formData.managerId // ✅ Include managerId to create reporting relationship
       );
 
-      const selectedUser = availableUsers.find(
-        u => u.id === formData.userId
-      );
+      const selectedUser = availableUsers.find(u => u.id === formData.userId);
       const userName = selectedUser?.name || 'Unknown User';
 
       const selectedDept = departments.find(
@@ -176,13 +199,8 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
       // the Employee Management page. The employee is assigned to the department here.
 
       // Call onSuccess to trigger tree refresh
-      onSuccess(
-        formData.userId,
-        userName,
-        formData.managerId,
-        departmentName
-      );
-      
+      onSuccess(formData.userId, userName, formData.managerId, departmentName);
+
       // Close modal after a short delay to show success
       setTimeout(() => {
         handleClose();
@@ -302,9 +320,9 @@ const AddUserModal: React.FC<AddUserModalProps> = ({
                       <MenuItem
                         key={dept.id}
                         value={dept.id}
-                        sx={{ 
+                        sx={{
                           fontSize: 13,
-                          pl: 1 + (dept.level * 2), // Indent based on level
+                          pl: 1 + dept.level * 2, // Indent based on level
                         }}
                       >
                         {dept.displayLabel}

@@ -16,9 +16,17 @@ import {
 } from '@mui/material';
 import React, { useState, useEffect } from 'react';
 
-import { fetchOrgUnits, updateOrgUnit, fetchOrgUnitById, OrgUnit } from '../../services/orgUnitsService';
+import {
+  fetchOrgUnits,
+  updateOrgUnit,
+  fetchOrgUnitById,
+  OrgUnit,
+} from '../../services/orgUnitsService';
 import { fetchEmployees } from '../../services/employeeService';
-import { formatOrgUnitsForDropdownSimple, OrgUnitForDropdown } from '../../utils/orgUnitTreeUtils';
+import {
+  formatOrgUnitsForDropdownSimple,
+  OrgUnitForDropdown,
+} from '../../utils/orgUnitTreeUtils';
 
 interface EditDepartmentModalProps {
   open: boolean;
@@ -61,7 +69,7 @@ const EditDepartmentModal: React.FC<EditDepartmentModalProps> = ({
 
   const loadOrgUnitData = async () => {
     if (!orgUnitId) return;
-    
+
     try {
       const orgUnit = await fetchOrgUnitById(orgUnitId);
       setFormData({
@@ -88,13 +96,22 @@ const EditDepartmentModal: React.FC<EditDepartmentModalProps> = ({
       // Parse org units - exclude current org unit from parent options
       let orgUnits: any[] = [];
       if (orgUnitsResponse?.page && Array.isArray(orgUnitsResponse.page)) {
-        orgUnits = orgUnitsResponse.page.filter((unit: any) => unit.id !== orgUnitId);
+        orgUnits = orgUnitsResponse.page.filter(
+          (unit: any) => unit.id !== orgUnitId
+        );
       } else if (Array.isArray(orgUnitsResponse)) {
-        orgUnits = orgUnitsResponse.filter((unit: any) => unit.id !== orgUnitId);
-      } else if ((orgUnitsResponse as any)?.data?.page && Array.isArray((orgUnitsResponse as any).data.page)) {
-        orgUnits = (orgUnitsResponse as any).data.page.filter((unit: any) => unit.id !== orgUnitId);
+        orgUnits = orgUnitsResponse.filter(
+          (unit: any) => unit.id !== orgUnitId
+        );
+      } else if (
+        (orgUnitsResponse as any)?.data?.page &&
+        Array.isArray((orgUnitsResponse as any).data.page)
+      ) {
+        orgUnits = (orgUnitsResponse as any).data.page.filter(
+          (unit: any) => unit.id !== orgUnitId
+        );
       }
-      
+
       // Format org units as hierarchical tree for dropdown (removes duplicates, shows hierarchy)
       const formattedDepartments = formatOrgUnitsForDropdownSimple(orgUnits);
       setDepartments(formattedDepartments);
@@ -107,17 +124,26 @@ const EditDepartmentModal: React.FC<EditDepartmentModalProps> = ({
         empList = empsResponse.page;
       } else if (Array.isArray(empsResponse)) {
         empList = empsResponse;
-      } else if (empsResponse?.employees && Array.isArray(empsResponse.employees)) {
+      } else if (
+        empsResponse?.employees &&
+        Array.isArray(empsResponse.employees)
+      ) {
         empList = empsResponse.employees;
       }
 
       // Map employees to consistent format
       const mappedEmployees = empList.map((emp: any) => {
-        const designation = emp.designation?.name || emp.designation || emp.role || 'Employee';
+        const designation =
+          emp.designation?.name || emp.designation || emp.role || 'Employee';
         const department = emp.department?.name || emp.department || '';
-        
+
         return {
-          id: emp.id || emp.employee_id || emp.employeeId || emp.user_id || emp.userId,
+          id:
+            emp.id ||
+            emp.employee_id ||
+            emp.employeeId ||
+            emp.user_id ||
+            emp.userId,
           name: emp.name || emp.fullName || emp.full_name || 'Unknown',
           email: emp.email || emp.workEmail || '',
           role: designation,
@@ -352,9 +378,9 @@ const EditDepartmentModal: React.FC<EditDepartmentModalProps> = ({
                       <MenuItem
                         key={dept.id}
                         value={dept.id}
-                        sx={{ 
+                        sx={{
                           fontSize: 13,
-                          pl: 1 + (dept.level * 2), // Indent based on level
+                          pl: 1 + dept.level * 2, // Indent based on level
                         }}
                       >
                         {dept.displayLabel}

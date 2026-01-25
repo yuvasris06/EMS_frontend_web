@@ -1,8 +1,8 @@
 /**
  * Organization Tree Builder
- * 
+ *
  * Core Principle: Tree built STRICTLY from employee_reporting.manager_id
- * 
+ *
  * Rules:
  * 1. Tree structure = manager_id relationships ONLY (parent → child)
  * 2. hierarchy_level used ONLY for:
@@ -12,7 +12,7 @@
  * 3. CEO = root (manager_id IS NULL, hierarchy_level = 0)
  * 4. Departments appear under their department head (Team Head) - UI grouping only
  * 5. No duplicates, no circular references, no infinite recursion
- * 
+ *
  * Standard Hierarchy:
  * Level 0: Executives (CEO, COO, CFO, CTO)
  * Level 1: Vice Presidents
@@ -54,12 +54,13 @@ export function extractEmployeesFromOrgUnits(
     units.forEach(unit => {
       // Collect employees from 'employees' array
       const employeesFromArray = (unit as any).employees || [];
-      
+
       // Collect employees from 'children' array (filter out org units)
       const children = (unit as any).children || [];
-      const employeesFromChildren = children.filter((child: any) => 
-        child.nodeType === 'person' || 
-        (child.email !== undefined && !child.id?.startsWith('org-'))
+      const employeesFromChildren = children.filter(
+        (child: any) =>
+          child.nodeType === 'person' ||
+          (child.email !== undefined && !child.id?.startsWith('org-'))
       );
 
       const allEmployees = [...employeesFromArray, ...employeesFromChildren];
@@ -84,14 +85,20 @@ export function extractEmployeesFromOrgUnits(
           return '';
         };
 
-        const role = emp.role || getFieldValue(emp.role) || getFieldValue(emp.workInfo?.role) || '';
-        const designation = emp.designation || 
-          getFieldValue(emp.designation) || 
-          getFieldValue(emp.workInfo?.designation) || 
+        const role =
+          emp.role ||
+          getFieldValue(emp.role) ||
+          getFieldValue(emp.workInfo?.role) ||
           '';
-        const department = emp.department || 
-          getFieldValue(emp.department) || 
-          getFieldValue(emp.workInfo?.department) || 
+        const designation =
+          emp.designation ||
+          getFieldValue(emp.designation) ||
+          getFieldValue(emp.workInfo?.designation) ||
+          '';
+        const department =
+          emp.department ||
+          getFieldValue(emp.department) ||
+          getFieldValue(emp.workInfo?.department) ||
           unit.name;
 
         // Use designation if available, otherwise role
@@ -99,22 +106,30 @@ export function extractEmployeesFromOrgUnits(
 
         // Extract managerId from various possible locations
         let managerId = emp.managerId || emp.manager_id || null;
-        
+
         // ✅ CRITICAL FIX: Remove self-parenting (managerId = own ID)
         if (managerId === emp.id) {
           managerId = null;
         }
-        
+
         // Also check employee_reporting relationship if available
-        if (!managerId && (emp as any).employee_reportings && Array.isArray((emp as any).employee_reportings)) {
-          const activeReporting = (emp as any).employee_reportings.find((r: any) => 
-            r.is_active !== false && r.is_deleted !== true
+        if (
+          !managerId &&
+          (emp as any).employee_reportings &&
+          Array.isArray((emp as any).employee_reportings)
+        ) {
+          const activeReporting = (emp as any).employee_reportings.find(
+            (r: any) => r.is_active !== false && r.is_deleted !== true
           );
-          if (activeReporting && activeReporting.manager_id && activeReporting.manager_id !== emp.id) {
+          if (
+            activeReporting &&
+            activeReporting.manager_id &&
+            activeReporting.manager_id !== emp.id
+          ) {
             managerId = activeReporting.manager_id;
           }
         }
-        
+
         // Also check if managerId is in a nested structure
         if (!managerId && (emp as any).employee_reporting) {
           const reporting = (emp as any).employee_reporting;
@@ -122,17 +137,22 @@ export function extractEmployeesFromOrgUnits(
             managerId = reporting.manager_id;
           }
         }
-        
+
         let hierarchyLevel = emp.hierarchyLevel ?? emp.level ?? null;
-        
+
         // ✅ CRITICAL FIX: Auto-correct hierarchy levels based on role/designation
         const empRole = (emp.role || emp.designation || '').toUpperCase();
-        
+
         // Team Head should be Level 5, not Level 6
-        if ((empRole.includes('TEAM HEAD') || empRole.includes('TEAM LEAD') || empRole.includes('TEAM LEADER')) && hierarchyLevel !== 5) {
+        if (
+          (empRole.includes('TEAM HEAD') ||
+            empRole.includes('TEAM LEAD') ||
+            empRole.includes('TEAM LEADER')) &&
+          hierarchyLevel !== 5
+        ) {
           hierarchyLevel = 5;
         }
-        
+
         // ✅ CRITICAL FIX: Junior employees should be Level 7 (Entry Level), Senior employees should be Level 6 (Individual Contributors)
         // Junior roles: Junior Developer, Junior Engineer, Junior Designer, etc.
         // Senior roles: Senior Developer, Senior Engineer, Senior Designer, Senior Software Engineer, etc.
@@ -152,34 +172,38 @@ export function extractEmployeesFromOrgUnits(
             hierarchyLevel = 6;
           }
         }
-        
 
         // Extract profile picture from multiple possible locations (enhanced for CEO)
         let profilePic = emp.profilePic || emp.profile_pic || '';
-        
+
         // Also check nested structures
         if (!profilePic && (emp as any).employee_information) {
-          profilePic = (emp as any).employee_information.profile_pic || 
-                       (emp as any).employee_information.profilePic || '';
+          profilePic =
+            (emp as any).employee_information.profile_pic ||
+            (emp as any).employee_information.profilePic ||
+            '';
         }
         if (!profilePic && (emp as any).employee_informations) {
           // Handle both object and array cases
           if (Array.isArray((emp as any).employee_informations)) {
-            const empInfo = (emp as any).employee_informations.find((e: any) => e.profile_pic || e.profilePic);
+            const empInfo = (emp as any).employee_informations.find(
+              (e: any) => e.profile_pic || e.profilePic
+            );
             if (empInfo) {
               profilePic = empInfo.profile_pic || empInfo.profilePic || '';
             }
           } else {
-            profilePic = (emp as any).employee_informations.profile_pic || 
-                         (emp as any).employee_informations.profilePic || '';
+            profilePic =
+              (emp as any).employee_informations.profile_pic ||
+              (emp as any).employee_informations.profilePic ||
+              '';
           }
         }
         // Check if it's in a nested user object
         if (!profilePic && (emp as any).user) {
-          profilePic = (emp as any).user.profile_pic || 
-                       (emp as any).user.profilePic || '';
+          profilePic =
+            (emp as any).user.profile_pic || (emp as any).user.profilePic || '';
         }
-        
 
         employeeMap.set(emp.id, {
           id: emp.id,
@@ -194,13 +218,13 @@ export function extractEmployeesFromOrgUnits(
           orgUnitId: unit.id,
           departmentId: unit.id,
         });
-        
       });
 
       // Recursively process child org units
       if (unit.children && Array.isArray(unit.children)) {
-        const childUnits = unit.children.filter((child: any) => 
-          child.parent_org_unit_id || child.id?.startsWith('org-')
+        const childUnits = unit.children.filter(
+          (child: any) =>
+            child.parent_org_unit_id || child.id?.startsWith('org-')
         ) as OrgUnitTreeItem[];
         if (childUnits.length > 0) {
           collectEmployees(childUnits);
@@ -231,20 +255,22 @@ export function validateManagerRelationship(
   const managerLevel = manager.hierarchyLevel ?? 999;
 
   // ✅ CRITICAL: Team Leaders (Level 5) MUST report to COO, NOT CEO
-  const isTeamHead = empLevel === 5 || 
-                    (employee.role?.toUpperCase().includes('TEAM HEAD') || 
-                     employee.role?.toUpperCase().includes('TEAM LEAD') ||
-                     employee.designation?.toUpperCase().includes('TEAM HEAD') ||
-                     employee.designation?.toUpperCase().includes('TEAM LEAD'));
-  const isManagerCEO = managerLevel === 0 && 
-                      (manager.role?.toUpperCase().includes('CEO') || 
-                       manager.designation?.toUpperCase().includes('CEO') ||
-                       manager.name.toUpperCase().includes('CEO'));
+  const isTeamHead =
+    empLevel === 5 ||
+    employee.role?.toUpperCase().includes('TEAM HEAD') ||
+    employee.role?.toUpperCase().includes('TEAM LEAD') ||
+    employee.designation?.toUpperCase().includes('TEAM HEAD') ||
+    employee.designation?.toUpperCase().includes('TEAM LEAD');
+  const isManagerCEO =
+    managerLevel === 0 &&
+    (manager.role?.toUpperCase().includes('CEO') ||
+      manager.designation?.toUpperCase().includes('CEO') ||
+      manager.name.toUpperCase().includes('CEO'));
 
   if (isTeamHead && isManagerCEO) {
-    return { 
-      valid: false, 
-      reason: `Team Leader cannot report directly to CEO. Team Leaders must report to COO.` 
+    return {
+      valid: false,
+      reason: `Team Leader cannot report directly to CEO. Team Leaders must report to COO.`,
     };
   }
 
@@ -255,7 +281,9 @@ export function validateManagerRelationship(
 
   // Rule 2: CEO (Level 0) must be root (no manager)
   if (empLevel === 0 && manager) {
-    const isCEO = (employee.role || employee.designation || '').toUpperCase().includes('CEO');
+    const isCEO = (employee.role || employee.designation || '')
+      .toUpperCase()
+      .includes('CEO');
     if (isCEO) {
       return { valid: false, reason: 'CEO must be root (no manager)' };
     }
@@ -269,14 +297,23 @@ export function validateManagerRelationship(
   const isJuniorToSenior = empLevel === 7 && managerLevel === 6; // Junior → Senior is valid
   const empRole = (employee.role || employee.designation || '').toUpperCase();
   const managerRole = (manager.role || manager.designation || '').toUpperCase();
-  const isInternToJunior = empLevel === 7 && managerLevel === 7 && 
-                           (empRole.includes('INTERN') || empRole.includes('TRAINEE')) &&
-                           managerRole.includes('JUNIOR') && !managerRole.includes('INTERN') && !managerRole.includes('TRAINEE');
-  
-  if (!isLevel0ToLevel0 && !isJuniorToSenior && !isInternToJunior && managerLevel >= empLevel) {
-    return { 
-      valid: false, 
-      reason: `Manager (Level ${managerLevel}) must have lower level than employee (Level ${empLevel})` 
+  const isInternToJunior =
+    empLevel === 7 &&
+    managerLevel === 7 &&
+    (empRole.includes('INTERN') || empRole.includes('TRAINEE')) &&
+    managerRole.includes('JUNIOR') &&
+    !managerRole.includes('INTERN') &&
+    !managerRole.includes('TRAINEE');
+
+  if (
+    !isLevel0ToLevel0 &&
+    !isJuniorToSenior &&
+    !isInternToJunior &&
+    managerLevel >= empLevel
+  ) {
+    return {
+      valid: false,
+      reason: `Manager (Level ${managerLevel}) must have lower level than employee (Level ${empLevel})`,
     };
   }
 
@@ -284,11 +321,15 @@ export function validateManagerRelationship(
   // Exception: C-level roles (Level 0) can report to other C-level roles
   const isEmployeeIndividualContributor = empLevel >= 4; // Level 4+ = Individual Contributors
   const isManagerExecutive = managerLevel <= 2; // Level 0-2 = Executives (CEO, COO, Directors)
-  
-  if (isEmployeeIndividualContributor && isManagerExecutive && !isLevel0ToLevel0) {
-    return { 
-      valid: false, 
-      reason: `Individual contributor (Level ${empLevel}) cannot report directly to executive (Level ${managerLevel}). Must report to Team Head or Manager.` 
+
+  if (
+    isEmployeeIndividualContributor &&
+    isManagerExecutive &&
+    !isLevel0ToLevel0
+  ) {
+    return {
+      valid: false,
+      reason: `Individual contributor (Level ${empLevel}) cannot report directly to executive (Level ${managerLevel}). Must report to Team Head or Manager.`,
     };
   }
 
@@ -302,7 +343,10 @@ export function validateManagerRelationship(
       return { valid: false, reason: 'Circular reference detected' };
     }
     if (currentId === employee.id) {
-      return { valid: false, reason: 'Circular reference: employee is ancestor of manager' };
+      return {
+        valid: false,
+        reason: 'Circular reference: employee is ancestor of manager',
+      };
     }
     visited.add(currentId);
     const current = allEmployees.get(currentId);
@@ -338,8 +382,7 @@ export function buildOrgTree(
       level: emp.hierarchyLevel ?? 999,
       nodeType: 'person',
     };
-    
-    
+
     employeeNodes.set(id, node);
   });
 
@@ -359,95 +402,108 @@ export function buildOrgTree(
       // ✅ CRITICAL FIX: If Team Leader is reporting to CEO, redirect to COO instead of nullifying
       const empLevel = employee.hierarchyLevel ?? 999;
       const managerLevel = manager?.hierarchyLevel ?? 999;
-      const isTeamHead = empLevel === 5 || 
-                        (employee.role?.toUpperCase().includes('TEAM HEAD') || 
-                         employee.role?.toUpperCase().includes('TEAM LEAD') ||
-                         employee.designation?.toUpperCase().includes('TEAM HEAD') ||
-                         employee.designation?.toUpperCase().includes('TEAM LEAD'));
-      const isManagerCEO = managerLevel === 0 && 
-                          (manager?.role?.toUpperCase().includes('CEO') || 
-                           manager?.designation?.toUpperCase().includes('CEO') ||
-                           manager?.name.toUpperCase().includes('CEO'));
+      const isTeamHead =
+        empLevel === 5 ||
+        employee.role?.toUpperCase().includes('TEAM HEAD') ||
+        employee.role?.toUpperCase().includes('TEAM LEAD') ||
+        employee.designation?.toUpperCase().includes('TEAM HEAD') ||
+        employee.designation?.toUpperCase().includes('TEAM LEAD');
+      const isManagerCEO =
+        managerLevel === 0 &&
+        (manager?.role?.toUpperCase().includes('CEO') ||
+          manager?.designation?.toUpperCase().includes('CEO') ||
+          manager?.name.toUpperCase().includes('CEO'));
 
       if (isTeamHead && isManagerCEO) {
         // Find COO and redirect Team Leader to COO
         const coo = Array.from(employeeNodes.values()).find(emp => {
           const role = (emp.role || emp.designation || '').toUpperCase();
           const level = emp.hierarchyLevel ?? 999;
-          return (role.includes('COO') || role.includes('CHIEF OPERATING OFFICER')) && 
-                 level === 0 && 
-                 emp.id !== employee.id;
+          return (
+            (role.includes('COO') ||
+              role.includes('CHIEF OPERATING OFFICER')) &&
+            level === 0 &&
+            emp.id !== employee.id
+          );
         });
-        
+
         if (coo) {
           employee.managerId = coo.id;
           return; // Don't nullify - use COO instead
         }
       }
-      
+
       // ✅ CRITICAL FIX 2: If Individual Contributor (including Junior) is reporting to Executive, redirect to Team Head or Senior
       const isEmployeeIndividualContributor = empLevel >= 4; // Level 4+ = Individual Contributors
       const isManagerExecutive = managerLevel <= 2; // Level 0-2 = Executives (CEO, COO, Directors)
       const isLevel0ToLevel0 = empLevel === 0 && managerLevel === 0;
       const isJuniorEmployee = empLevel === 7; // Level 7 = Junior/Entry Level
-      
+
       // Junior employees reporting to executives should be redirected to Senior employees or Team Heads
       if (isJuniorEmployee && isManagerExecutive) {
         // First try to find a Senior employee (Level 6) in the same department or a related department
-        const seniorEmployees = Array.from(employeeNodes.values()).filter(emp => {
-          const level = emp.hierarchyLevel ?? 999;
-          return level === 6 && emp.id !== employee.id; // Level 6 = Senior
-        });
-        
+        const seniorEmployees = Array.from(employeeNodes.values()).filter(
+          emp => {
+            const level = emp.hierarchyLevel ?? 999;
+            return level === 6 && emp.id !== employee.id; // Level 6 = Senior
+          }
+        );
+
         if (seniorEmployees.length > 0) {
           // Prefer a Senior in the same department, otherwise pick the first one
           const employeeDept = employee.orgUnitId || employee.departmentId;
-          const sameDeptSenior = seniorEmployees.find(emp => 
-            (emp.orgUnitId || emp.departmentId) === employeeDept
+          const sameDeptSenior = seniorEmployees.find(
+            emp => (emp.orgUnitId || emp.departmentId) === employeeDept
           );
           const targetSenior = sameDeptSenior || seniorEmployees[0];
           employee.managerId = targetSenior.id;
           return; // Don't continue with Team Head search
         }
-        
+
         // If no Senior found, fall through to Team Head search below
       }
-      
-      if (isEmployeeIndividualContributor && isManagerExecutive && !isLevel0ToLevel0) {
+
+      if (
+        isEmployeeIndividualContributor &&
+        isManagerExecutive &&
+        !isLevel0ToLevel0
+      ) {
         // Find a Team Head (Level 5) - prioritize one that reports to COO
         const teamHeads = Array.from(employeeNodes.values()).filter(emp => {
           const level = emp.hierarchyLevel ?? 999;
-          const isTH = level === 5 || 
-                      (emp.role?.toUpperCase().includes('TEAM HEAD') || 
-                       emp.role?.toUpperCase().includes('TEAM LEAD') ||
-                       emp.designation?.toUpperCase().includes('TEAM HEAD') ||
-                       emp.designation?.toUpperCase().includes('TEAM LEAD'));
+          const isTH =
+            level === 5 ||
+            emp.role?.toUpperCase().includes('TEAM HEAD') ||
+            emp.role?.toUpperCase().includes('TEAM LEAD') ||
+            emp.designation?.toUpperCase().includes('TEAM HEAD') ||
+            emp.designation?.toUpperCase().includes('TEAM LEAD');
           return isTH && emp.id !== employee.id;
         });
-        
+
         if (teamHeads.length > 0) {
           // Prioritize Team Head that reports to COO
           let suitableTeamHead = teamHeads.find(th => {
             const thManager = employeeNodes.get(th.managerId || '');
             if (!thManager) return false;
-            const isCOO = (thManager.role?.toUpperCase().includes('COO') || 
-                          thManager.designation?.toUpperCase().includes('COO') ||
-                          thManager.name.toUpperCase().includes('COO'));
+            const isCOO =
+              thManager.role?.toUpperCase().includes('COO') ||
+              thManager.designation?.toUpperCase().includes('COO') ||
+              thManager.name.toUpperCase().includes('COO');
             return isCOO;
           });
-          
+
           // If no Team Head reporting to COO, use any Team Head
           if (!suitableTeamHead) {
             suitableTeamHead = teamHeads[0];
           }
-          
+
           if (suitableTeamHead) {
             employee.managerId = suitableTeamHead.id;
             return; // Don't nullify - use Team Head instead
           }
         }
       }
-      
+
       // For other invalid relationships, remove manager
       employee.managerId = null;
     }
@@ -457,7 +513,7 @@ export function buildOrgTree(
   const rootEmployees: (OrgNode & { orgUnitId?: string })[] = [];
   const nonRootEmployees: (OrgNode & { orgUnitId?: string })[] = [];
 
-  employeeNodes.forEach((employee) => {
+  employeeNodes.forEach(employee => {
     const managerId = employee.managerId;
     const hierarchyLevel = employee.hierarchyLevel ?? 999;
 
@@ -489,14 +545,16 @@ export function buildOrgTree(
   if (rootEmployees.length > 1) {
     // Sort CEOs: prioritize those with "CEO" in name/role, then by name
     rootEmployees.sort((a, b) => {
-      const aIsCEO = (a.role || a.designation || '').toUpperCase().includes('CEO') ||
-                     a.name.toUpperCase().includes('CEO');
-      const bIsCEO = (b.role || b.designation || '').toUpperCase().includes('CEO') ||
-                     b.name.toUpperCase().includes('CEO');
-      
+      const aIsCEO =
+        (a.role || a.designation || '').toUpperCase().includes('CEO') ||
+        a.name.toUpperCase().includes('CEO');
+      const bIsCEO =
+        (b.role || b.designation || '').toUpperCase().includes('CEO') ||
+        b.name.toUpperCase().includes('CEO');
+
       if (aIsCEO && !bIsCEO) return -1;
       if (!aIsCEO && bIsCEO) return 1;
-      
+
       return (a.name || '').localeCompare(b.name || '');
     });
 
@@ -536,28 +594,36 @@ export function buildOrgTree(
     }
 
     let managerId = employee.managerId;
-    
+
     if (!managerId) {
       // Orphaned - check for special cases that need auto-assignment
       const empLevel = employee.hierarchyLevel ?? 999;
-      const empRole = (employee.role || employee.designation || '').toUpperCase();
-      
+      const empRole = (
+        employee.role ||
+        employee.designation ||
+        ''
+      ).toUpperCase();
+
       // Check if it's a Team Head that should report to COO
-      const isTeamHead = empLevel === 5 || 
-                        empRole.includes('TEAM HEAD') || 
-                        empRole.includes('TEAM LEAD') ||
-                        empRole.includes('TEAM LEADER');
-      
+      const isTeamHead =
+        empLevel === 5 ||
+        empRole.includes('TEAM HEAD') ||
+        empRole.includes('TEAM LEAD') ||
+        empRole.includes('TEAM LEADER');
+
       if (isTeamHead) {
         // Find COO for orphaned Team Head
         const coo = Array.from(employeeNodes.values()).find(emp => {
           const role = (emp.role || emp.designation || '').toUpperCase();
           const level = emp.hierarchyLevel ?? 999;
-          return (role.includes('COO') || role.includes('CHIEF OPERATING OFFICER')) && 
-                 level === 0 && 
-                 emp.id !== employee.id;
+          return (
+            (role.includes('COO') ||
+              role.includes('CHIEF OPERATING OFFICER')) &&
+            level === 0 &&
+            emp.id !== employee.id
+          );
         });
-        
+
         if (coo) {
           if (!coo.children) coo.children = [];
           coo.children.push(employee);
@@ -565,34 +631,44 @@ export function buildOrgTree(
           return;
         }
       }
-      
+
       // ✅ NEW: Auto-assign Interns/Trainees to Junior employees
-      const isIntern = empRole.includes('INTERN') || empRole.includes('TRAINEE');
+      const isIntern =
+        empRole.includes('INTERN') || empRole.includes('TRAINEE');
       if (isIntern && empLevel === 7) {
         // Find a Junior employee (Level 7) in the same department
         const employeeDept = employee.orgUnitId || employee.departmentId;
-        const juniorEmployees = Array.from(employeeNodes.values()).filter(emp => {
-          const level = emp.hierarchyLevel ?? 999;
-          const role = (emp.role || emp.designation || '').toUpperCase();
-          const isJunior = level === 7 && role.includes('JUNIOR') && !role.includes('INTERN') && !role.includes('TRAINEE');
-          const sameDept = (emp.orgUnitId || emp.departmentId) === employeeDept;
-          return isJunior && emp.id !== employee.id && (sameDept || !employeeDept);
-        });
-        
+        const juniorEmployees = Array.from(employeeNodes.values()).filter(
+          emp => {
+            const level = emp.hierarchyLevel ?? 999;
+            const role = (emp.role || emp.designation || '').toUpperCase();
+            const isJunior =
+              level === 7 &&
+              role.includes('JUNIOR') &&
+              !role.includes('INTERN') &&
+              !role.includes('TRAINEE');
+            const sameDept =
+              (emp.orgUnitId || emp.departmentId) === employeeDept;
+            return (
+              isJunior && emp.id !== employee.id && (sameDept || !employeeDept)
+            );
+          }
+        );
+
         if (juniorEmployees.length > 0) {
           // Prefer junior in same department, otherwise pick first one
-          const sameDeptJunior = juniorEmployees.find(emp => 
-            (emp.orgUnitId || emp.departmentId) === employeeDept
+          const sameDeptJunior = juniorEmployees.find(
+            emp => (emp.orgUnitId || emp.departmentId) === employeeDept
           );
           const targetJunior = sameDeptJunior || juniorEmployees[0];
-          
+
           if (targetJunior) {
             employee.managerId = targetJunior.id;
             // Continue with normal attachment flow below
           }
         }
       }
-      
+
       // If still no manager after auto-assignment attempts, attach to root
       if (!employee.managerId) {
         if (rootEmployees.length > 0) {
@@ -618,19 +694,32 @@ export function buildOrgTree(
       }
       return;
     }
-    
+
     // Validate hierarchy
     const empLevel = employee.hierarchyLevel ?? 999;
     const managerLevel = manager.hierarchyLevel ?? 999;
     const isLevel0ToLevel0 = empLevel === 0 && managerLevel === 0;
     const isJuniorToSenior = empLevel === 7 && managerLevel === 6; // Junior → Senior is valid
     const empRole = (employee.role || employee.designation || '').toUpperCase();
-    const managerRole = (manager.role || manager.designation || '').toUpperCase();
-    const isInternToJunior = empLevel === 7 && managerLevel === 7 && 
-                             (empRole.includes('INTERN') || empRole.includes('TRAINEE')) &&
-                             managerRole.includes('JUNIOR') && !managerRole.includes('INTERN') && !managerRole.includes('TRAINEE');
+    const managerRole = (
+      manager.role ||
+      manager.designation ||
+      ''
+    ).toUpperCase();
+    const isInternToJunior =
+      empLevel === 7 &&
+      managerLevel === 7 &&
+      (empRole.includes('INTERN') || empRole.includes('TRAINEE')) &&
+      managerRole.includes('JUNIOR') &&
+      !managerRole.includes('INTERN') &&
+      !managerRole.includes('TRAINEE');
 
-    if (!isLevel0ToLevel0 && !isJuniorToSenior && !isInternToJunior && managerLevel >= empLevel) {
+    if (
+      !isLevel0ToLevel0 &&
+      !isJuniorToSenior &&
+      !isInternToJunior &&
+      managerLevel >= empLevel
+    ) {
       // Invalid hierarchy - manager at same or higher level
       // Find valid manager or attach to root
       if (rootEmployees.length > 0) {
@@ -644,26 +733,30 @@ export function buildOrgTree(
 
     // ✅ CRITICAL FIX: Team Leaders (Level 5) MUST report to COO, NOT CEO
     // Rule: Team Leader reporting to CEO should be redirected to COO
-    const isTeamHead = empLevel === 5 || 
-                      (employee.role?.toUpperCase().includes('TEAM HEAD') || 
-                       employee.role?.toUpperCase().includes('TEAM LEAD') ||
-                       employee.designation?.toUpperCase().includes('TEAM HEAD') ||
-                       employee.designation?.toUpperCase().includes('TEAM LEAD'));
-    const isManagerCEO = managerLevel === 0 && 
-                        (manager.role?.toUpperCase().includes('CEO') || 
-                         manager.designation?.toUpperCase().includes('CEO') ||
-                         manager.name.toUpperCase().includes('CEO'));
+    const isTeamHead =
+      empLevel === 5 ||
+      employee.role?.toUpperCase().includes('TEAM HEAD') ||
+      employee.role?.toUpperCase().includes('TEAM LEAD') ||
+      employee.designation?.toUpperCase().includes('TEAM HEAD') ||
+      employee.designation?.toUpperCase().includes('TEAM LEAD');
+    const isManagerCEO =
+      managerLevel === 0 &&
+      (manager.role?.toUpperCase().includes('CEO') ||
+        manager.designation?.toUpperCase().includes('CEO') ||
+        manager.name.toUpperCase().includes('CEO'));
 
     if (isTeamHead && isManagerCEO) {
       // Find COO in the employee map
       const coo = Array.from(employeeNodes.values()).find(emp => {
         const role = (emp.role || emp.designation || '').toUpperCase();
         const level = emp.hierarchyLevel ?? 999;
-        return (role.includes('COO') || role.includes('CHIEF OPERATING OFFICER')) && 
-               level === 0 && 
-               emp.id !== employee.id;
+        return (
+          (role.includes('COO') || role.includes('CHIEF OPERATING OFFICER')) &&
+          level === 0 &&
+          emp.id !== employee.id
+        );
       });
-      
+
       if (coo) {
         // Check if COO reports to CEO (correct structure)
         if (coo.managerId === manager.id || !coo.managerId) {
@@ -687,25 +780,33 @@ export function buildOrgTree(
     // They should report to Team Heads (Level 5) or Managers (Level 4-6)
     const isEmployeeIndividualContributor = empLevel >= 4; // Level 4+ = Individual Contributors
     const isManagerExecutive = managerLevel <= 2; // Level 0-2 = Executives (CEO, COO, Directors)
-    
-    if (isEmployeeIndividualContributor && isManagerExecutive && !isLevel0ToLevel0) {
+
+    if (
+      isEmployeeIndividualContributor &&
+      isManagerExecutive &&
+      !isLevel0ToLevel0
+    ) {
       // ❌ Individual contributor reporting to executive - find better manager
       // Find a Team Head (Level 5) that reports to this executive or COO
       const teamHeads = Array.from(employeeNodes.values()).filter(emp => {
         const level = emp.hierarchyLevel ?? 999;
         return level === 5 && emp.id !== employee.id; // Level 5 = Team Head
       });
-      
+
       if (teamHeads.length > 0) {
         // Find the Team Head that reports to this executive or COO
-        const suitableTeamHead = teamHeads.find(th => {
-          const thManager = employeeNodes.get(th.managerId || '');
-          return thManager && (
-            thManager.id === manager.id || 
-            (thManager.hierarchyLevel === 0 && (thManager.role?.toUpperCase().includes('COO') || thManager.designation?.toUpperCase().includes('COO')))
-          );
-        }) || teamHeads[0]; // Fallback to first Team Head
-        
+        const suitableTeamHead =
+          teamHeads.find(th => {
+            const thManager = employeeNodes.get(th.managerId || '');
+            return (
+              thManager &&
+              (thManager.id === manager.id ||
+                (thManager.hierarchyLevel === 0 &&
+                  (thManager.role?.toUpperCase().includes('COO') ||
+                    thManager.designation?.toUpperCase().includes('COO'))))
+            );
+          }) || teamHeads[0]; // Fallback to first Team Head
+
         if (suitableTeamHead) {
           if (!suitableTeamHead.children) suitableTeamHead.children = [];
           suitableTeamHead.children.push(employee);
@@ -713,7 +814,7 @@ export function buildOrgTree(
           return; // Skip normal attachment
         }
       }
-      
+
       // If no Team Head found, don't attach to executive - this violates rules
       return; // Don't attach to executive
     }
@@ -746,7 +847,7 @@ export function buildOrgTree(
     }
 
     const managerLevel = node.hierarchyLevel ?? 999;
-    
+
     // Only create department groups under Team Heads (Level 5) or Managers (Level 4-6)
     // For Team Leaders (Level 5), ALWAYS create department nodes horizontally
     // For other managers, only create if there are no manager-employee relationships to preserve
@@ -755,25 +856,30 @@ export function buildOrgTree(
 
     if (!shouldGroupByDepartment) {
       // Recursively process children
-      node.children.forEach(child => groupByDepartment(child as OrgNode & { orgUnitId?: string }));
+      node.children.forEach(child =>
+        groupByDepartment(child as OrgNode & { orgUnitId?: string })
+      );
       return;
     }
-    
+
     // ✅ CRITICAL: For Team Leaders (Level 5), always create department nodes horizontally
     // This matches the target structure: Team Leader → Departments (horizontally) → Employees
     // For other managers, check if they have direct employee reports that should be preserved
     if (!isTeamLeader) {
-      const hasManagersWithReports = node.children.some(child => 
-        child.nodeType !== 'department' && 
-        child.children && 
-        child.children.length > 0
+      const hasManagersWithReports = node.children.some(
+        child =>
+          child.nodeType !== 'department' &&
+          child.children &&
+          child.children.length > 0
       );
-      
-      // If manager has direct employee reports (not just other managers), 
+
+      // If manager has direct employee reports (not just other managers),
       // don't create department nodes - let the direct reporting structure show
       if (hasManagersWithReports) {
         // Recursively process children but don't group by department at this level
-        node.children.forEach(child => groupByDepartment(child as OrgNode & { orgUnitId?: string }));
+        node.children.forEach(child =>
+          groupByDepartment(child as OrgNode & { orgUnitId?: string })
+        );
         return;
       }
     }
@@ -790,15 +896,18 @@ export function buildOrgTree(
         managerChildren.push(child as OrgNode & { orgUnitId?: string });
       } else {
         const childLevel = child.hierarchyLevel ?? 999;
-        const hasSubordinates = (child.children && child.children.length > 0) || 
-                               (child.subordinatesCount && child.subordinatesCount > 0);
+        const hasSubordinates =
+          (child.children && child.children.length > 0) ||
+          (child.subordinatesCount && child.subordinatesCount > 0);
         const isManager = hasSubordinates || childLevel < managerLevel;
 
         if (isManager) {
           // For Team Leaders, include managers in their departments
           // For other managers, keep managers separate
           if (isTeamLeader && (child.orgUnitId || child.departmentId)) {
-            managersInDepartments.push(child as OrgNode & { orgUnitId?: string });
+            managersInDepartments.push(
+              child as OrgNode & { orgUnitId?: string }
+            );
           } else {
             managerChildren.push(child as OrgNode & { orgUnitId?: string });
           }
@@ -812,17 +921,17 @@ export function buildOrgTree(
     // This matches the target structure: Team Leader → Departments (horizontally) → Employees/Managers
     // Combine managers in departments with employees for grouping
     const allNodesToGroup = [...managersInDepartments, ...employeeChildren];
-    
+
     if (allNodesToGroup.length === 0) {
       // No employees or managers to group - just process manager children
       managerChildren.forEach(child => groupByDepartment(child));
       return;
     }
-    
+
     // For Team Leaders, include managers in their departments
     // For other managers, only group standalone employees (not already under managers)
     let nodesToGroup = allNodesToGroup;
-    
+
     if (!isTeamLeader && managerChildren.length > 0) {
       // For non-Team-Leader managers, filter out employees already under managers
       const employeesUnderManagers = new Set<string>();
@@ -833,9 +942,11 @@ export function buildOrgTree(
           });
         }
       });
-      
-      nodesToGroup = allNodesToGroup.filter(emp => !employeesUnderManagers.has(emp.id));
-      
+
+      nodesToGroup = allNodesToGroup.filter(
+        emp => !employeesUnderManagers.has(emp.id)
+      );
+
       if (nodesToGroup.length === 0) {
         managerChildren.forEach(child => groupByDepartment(child));
         return;
@@ -843,28 +954,30 @@ export function buildOrgTree(
     }
 
     // Group nodes (employees and managers) by department
-    const nodesByDepartment = new Map<string, (OrgNode & { orgUnitId?: string })[]>();
+    const nodesByDepartment = new Map<
+      string,
+      (OrgNode & { orgUnitId?: string })[]
+    >();
     const nodesWithoutDepartment: (OrgNode & { orgUnitId?: string })[] = [];
 
     nodesToGroup.forEach(emp => {
       const deptId = emp.orgUnitId || emp.departmentId;
       if (deptId && orgUnits.has(deptId)) {
         const orgUnit = orgUnits.get(deptId);
-        
+
         // ⚠️ VALIDATION: Check if employee role matches department name
         // This helps identify data issues where employees are assigned to wrong departments
         const empRole = (emp.role || emp.designation || '').toUpperCase();
         const deptName = (orgUnit?.name || '').toUpperCase();
-        
+
         // Check for potential mismatches (e.g., "Sales Executive" in "Marketing Executive" department)
         const roleWords = empRole.split(/\s+/).filter(w => w.length > 3); // Get meaningful words
         const deptWords = deptName.split(/\s+/).filter(w => w.length > 3);
         const hasCommonWord = roleWords.some(rw => deptWords.includes(rw));
-        
+
         // If role and department don't share meaningful words, it might be a mismatch
         // (Silently handled - data validation should be done at data entry level)
-        
-        
+
         if (!nodesByDepartment.has(deptId)) {
           nodesByDepartment.set(deptId, []);
         }
@@ -883,22 +996,24 @@ export function buildOrgTree(
     // 2. Create department nodes (horizontally - as siblings, not nested)
     // Use a Set to prevent duplicate departments
     const createdDepartments = new Set<string>();
-    
+
     nodesByDepartment.forEach((nodes, deptId) => {
       // Skip if already created (prevent duplicates)
       if (createdDepartments.has(deptId)) {
         return;
       }
-      
+
       const orgUnit = orgUnits.get(deptId);
       if (!orgUnit) return;
 
       // Skip if department name matches manager role
       const managerRole = (node.role || node.designation || '').toUpperCase();
       const departmentName = orgUnit.name.toUpperCase();
-      if (managerRole === departmentName || 
-          managerRole.includes(departmentName) || 
-          departmentName.includes(managerRole)) {
+      if (
+        managerRole === departmentName ||
+        managerRole.includes(departmentName) ||
+        departmentName.includes(managerRole)
+      ) {
         newChildren.push(...nodes);
         return;
       }
@@ -908,12 +1023,12 @@ export function buildOrgTree(
       nodes.sort((a, b) => {
         const levelA = a.hierarchyLevel ?? 999;
         const levelB = b.hierarchyLevel ?? 999;
-        
+
         // First sort by hierarchy level (lower level = higher rank)
         if (levelA !== levelB) {
           return levelA - levelB;
         }
-        
+
         // If same level, check for Senior/Junior in role name
         const roleA = (a.role || a.designation || '').toUpperCase();
         const roleB = (b.role || b.designation || '').toUpperCase();
@@ -921,18 +1036,18 @@ export function buildOrgTree(
         const isSeniorB = roleB.includes('SENIOR');
         const isJuniorA = roleA.includes('JUNIOR');
         const isJuniorB = roleB.includes('JUNIOR');
-        
+
         // Senior should come before Junior
         if (isSeniorA && isJuniorB) return -1;
         if (isJuniorA && isSeniorB) return 1;
-        
+
         // Check if one employee reports to another (manager-employee relationship)
         // Managers should appear before their direct reports
         const aReportsToB = a.managerId === b.id;
         const bReportsToA = b.managerId === a.id;
         if (aReportsToB) return 1; // A reports to B, so B should come first
         if (bReportsToA) return -1; // B reports to A, so A should come first
-        
+
         // Otherwise sort alphabetically by name
         return (a.name || '').localeCompare(b.name || '');
       });
@@ -971,18 +1086,20 @@ export function buildOrgTree(
   };
 
   // Step 6: Calculate subordinates count
-  // User requirement: 
+  // User requirement:
   // - CEO shows "1 User" (COO only - direct report, not recursive)
   // - COO shows "1 User" (Team Head only - direct report, not recursive)
   // - Team Head shows "4 Users" (count only direct employees under each department, NOT recursive)
-  const calculateSubordinates = (node: OrgNode & { orgUnitId?: string }): number => {
+  const calculateSubordinates = (
+    node: OrgNode & { orgUnitId?: string }
+  ): number => {
     if (!node.children || node.children.length === 0) {
       node.subordinatesCount = 0;
       return 0;
     }
 
     const nodeLevel = node.hierarchyLevel ?? 999;
-    
+
     // For executives (CEO Level 0, COO Level 0-1): Count ONLY direct people reports (not departments, not recursive)
     if (nodeLevel <= 1) {
       let directPeopleCount = 0;
@@ -993,21 +1110,21 @@ export function buildOrgTree(
         }
       });
       node.subordinatesCount = directPeopleCount;
-      
+
       // Recursively calculate for children (for internal tracking)
       node.children.forEach(child => {
         calculateSubordinates(child as OrgNode & { orgUnitId?: string });
       });
-      
+
       return directPeopleCount;
     }
-    
+
     // For Team Head (Level 5): Count only direct employees under each department (NOT recursive)
     // Example: If Developer department has SANTHOSH (Senior) with 2 Juniors under him,
     // count only SANTHOSH (1), not the 2 Juniors
     if (nodeLevel === 5) {
       let directEmployeesCount = 0;
-      
+
       node.children.forEach(child => {
         if (child.nodeType === 'department') {
           // Count only direct employees in the department, not their subordinates
@@ -1023,24 +1140,27 @@ export function buildOrgTree(
           directEmployeesCount += 1;
         }
       });
-      
+
       node.subordinatesCount = directEmployeesCount;
-      
+
       // Recursively calculate for children (for internal tracking)
       node.children.forEach(child => {
         calculateSubordinates(child as OrgNode & { orgUnitId?: string });
       });
-      
+
       return directEmployeesCount;
     }
-    
+
     // For other levels: Count employees within departments (recursive)
     let totalPeopleCount = 0;
-    
+
     node.children.forEach(child => {
       if (child.nodeType === 'department') {
         // For departments, count all employees inside (recursively count people, not departments)
-        const countPeopleInDepartment = (deptNode: OrgNode, depth: number = 0): number => {
+        const countPeopleInDepartment = (
+          deptNode: OrgNode,
+          depth: number = 0
+        ): number => {
           // Safety: Prevent infinite recursion (max depth 50 levels)
           if (depth > 50) {
             return 0;
@@ -1065,18 +1185,20 @@ export function buildOrgTree(
         // For direct people reports, count them + their subordinates
         totalPeopleCount += 1;
         if (child.children && child.children.length > 0) {
-          totalPeopleCount += calculateSubordinates(child as OrgNode & { orgUnitId?: string });
+          totalPeopleCount += calculateSubordinates(
+            child as OrgNode & { orgUnitId?: string }
+          );
         }
       }
     });
 
     node.subordinatesCount = totalPeopleCount;
-    
+
     // Recursively calculate for children (for internal tracking)
     node.children.forEach(child => {
       calculateSubordinates(child as OrgNode & { orgUnitId?: string });
     });
-    
+
     return totalPeopleCount;
   };
 
@@ -1086,8 +1208,10 @@ export function buildOrgTree(
 
     node.children.sort((a, b) => {
       // Managers first (by hierarchy level)
-      const aIsManager = (a.hierarchyLevel ?? 999) < (node.hierarchyLevel ?? 999);
-      const bIsManager = (b.hierarchyLevel ?? 999) < (node.hierarchyLevel ?? 999);
+      const aIsManager =
+        (a.hierarchyLevel ?? 999) < (node.hierarchyLevel ?? 999);
+      const bIsManager =
+        (b.hierarchyLevel ?? 999) < (node.hierarchyLevel ?? 999);
 
       if (aIsManager && !bIsManager) return -1;
       if (!aIsManager && bIsManager) return 1;
@@ -1111,7 +1235,7 @@ export function buildOrgTree(
       if (levelA !== levelB) {
         return levelA - levelB; // Lower level = higher rank = appears first
       }
-      
+
       // If same level, check for Senior/Junior in role name
       const roleA = (a.role || a.designation || '').toUpperCase();
       const roleB = (b.role || b.designation || '').toUpperCase();
@@ -1119,11 +1243,11 @@ export function buildOrgTree(
       const isSeniorB = roleB.includes('SENIOR');
       const isJuniorA = roleA.includes('JUNIOR');
       const isJuniorB = roleB.includes('JUNIOR');
-      
+
       // Senior should come before Junior
       if (isSeniorA && isJuniorB) return -1;
       if (isJuniorA && isSeniorB) return 1;
-      
+
       // Otherwise sort alphabetically by name
       return (a.name || '').localeCompare(b.name || '');
     });
@@ -1148,7 +1272,7 @@ export function buildOrgTree(
     // We'll mark this with a special property so the UI knows to render it differently
     const allChildren: (OrgNode & { orgUnitId?: string })[] = [];
     const childrenIds = new Set<string>();
-    
+
     // Combine all children from all CEOs, avoiding duplicates
     rootEmployees.forEach(ceo => {
       if (ceo.children && ceo.children.length > 0) {
@@ -1160,7 +1284,7 @@ export function buildOrgTree(
         });
       }
     });
-    
+
     // Calculate total subordinates count (sum of unique direct reports)
     const totalSubordinates = rootEmployees.reduce((sum, ceo) => {
       // Count unique direct reports (not recursive)
@@ -1173,8 +1297,12 @@ export function buildOrgTree(
       }
       return sum + (ceo.subordinatesCount || 0);
     }, 0);
-    
-    const multiCEONode: OrgNode & { orgUnitId?: string; isMultiCEO?: boolean; ceoNodes?: (OrgNode & { orgUnitId?: string })[] } = {
+
+    const multiCEONode: OrgNode & {
+      orgUnitId?: string;
+      isMultiCEO?: boolean;
+      ceoNodes?: (OrgNode & { orgUnitId?: string })[];
+    } = {
       ...rootEmployees[0], // Use first CEO as base
       id: 'multi-ceo-root',
       name: rootEmployees.map(ceo => ceo.name).join(', '),
@@ -1230,8 +1358,9 @@ export function convertOrgUnitTreeToOrgNode(
     units.forEach(unit => {
       orgUnitsMap.set(unit.id, unit);
       if (unit.children && Array.isArray(unit.children)) {
-        const childUnits = unit.children.filter((child: any) => 
-          child.parent_org_unit_id || child.id?.startsWith('org-')
+        const childUnits = unit.children.filter(
+          (child: any) =>
+            child.parent_org_unit_id || child.id?.startsWith('org-')
         ) as OrgUnitTreeItem[];
         if (childUnits.length > 0) {
           collectOrgUnits(childUnits);

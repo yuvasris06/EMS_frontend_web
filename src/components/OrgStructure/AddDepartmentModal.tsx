@@ -16,9 +16,16 @@ import {
 } from '@mui/material';
 import React, { useState, useEffect } from 'react';
 
-import { fetchOrgUnits, createOrgUnit, OrgUnit } from '../../services/orgUnitsService';
+import {
+  fetchOrgUnits,
+  createOrgUnit,
+  OrgUnit,
+} from '../../services/orgUnitsService';
 import { fetchEmployees } from '../../services/employeeService';
-import { formatOrgUnitsForDropdownSimple, OrgUnitForDropdown } from '../../utils/orgUnitTreeUtils';
+import {
+  formatOrgUnitsForDropdownSimple,
+  OrgUnitForDropdown,
+} from '../../utils/orgUnitTreeUtils';
 import { useWorkspaceMasterStore } from '../../store/useWorkspaceMasterStore';
 
 interface AddDepartmentModalProps {
@@ -50,9 +57,10 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  
+
   // Get workspace departments from store
-  const { fetchWorkspaceDepartments, isLoadingDepartments } = useWorkspaceMasterStore();
+  const { fetchWorkspaceDepartments, isLoadingDepartments } =
+    useWorkspaceMasterStore();
 
   useEffect(() => {
     if (open) {
@@ -79,7 +87,7 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
       // Fetch workspace departments for the department name dropdown
       const workspaceDepts = await fetchWorkspaceDepartments({ force: true });
       setWorkspaceDepartments(workspaceDepts || []);
-      
+
       // Fetch org units and employees from backend
       // IMPORTANT: We use org units (not workspace departments) because:
       // - parent_org_unit_id must reference an existing org_unit.id (UUID)
@@ -95,11 +103,14 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
         orgUnits = orgUnitsResponse.page;
       } else if (Array.isArray(orgUnitsResponse)) {
         orgUnits = orgUnitsResponse;
-      } else if ((orgUnitsResponse as any)?.data?.page && Array.isArray((orgUnitsResponse as any).data.page)) {
+      } else if (
+        (orgUnitsResponse as any)?.data?.page &&
+        Array.isArray((orgUnitsResponse as any).data.page)
+      ) {
         // Handle wrapped response structure if API returns { data: { page: [...] } }
         orgUnits = (orgUnitsResponse as any).data.page;
       }
-      
+
       // Format org units as hierarchical tree for dropdown (removes duplicates, shows hierarchy)
       const formattedDepartments = formatOrgUnitsForDropdownSimple(orgUnits);
       setDepartments(formattedDepartments);
@@ -112,18 +123,27 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
         empList = empsResponse.page;
       } else if (Array.isArray(empsResponse)) {
         empList = empsResponse;
-      } else if (empsResponse?.employees && Array.isArray(empsResponse.employees)) {
+      } else if (
+        empsResponse?.employees &&
+        Array.isArray(empsResponse.employees)
+      ) {
         empList = empsResponse.employees;
       }
 
       // Map employees to consistent format
       const mappedEmployees = empList.map((emp: any) => {
         // Handle nested designation and department objects
-        const designation = emp.designation?.name || emp.designation || emp.role || 'Employee';
+        const designation =
+          emp.designation?.name || emp.designation || emp.role || 'Employee';
         const department = emp.department?.name || emp.department || '';
-        
+
         return {
-          id: emp.id || emp.employee_id || emp.employeeId || emp.user_id || emp.userId,
+          id:
+            emp.id ||
+            emp.employee_id ||
+            emp.employeeId ||
+            emp.user_id ||
+            emp.userId,
           name: emp.name || emp.fullName || emp.full_name || 'Unknown',
           email: emp.email || emp.workEmail || '',
           role: designation,
@@ -161,10 +181,11 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
     try {
       // Create org unit using backend API
       // Convert empty string to null for parentOrgUnitId (required by API schema)
-      const parentOrgUnitId = formData.parentDepartmentId && formData.parentDepartmentId.trim() !== '' 
-        ? formData.parentDepartmentId 
-        : null;
-      
+      const parentOrgUnitId =
+        formData.parentDepartmentId && formData.parentDepartmentId.trim() !== ''
+          ? formData.parentDepartmentId
+          : null;
+
       const result = await createOrgUnit({
         name: formData.name,
         description: formData.description || undefined,
@@ -380,18 +401,18 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
                       No existing departments (this will be the first one)
                     </MenuItem>
                   ) : (
-                        departments.map(dept => (
-                          <MenuItem
-                            key={dept.id}
-                            value={dept.id}
-                            sx={{ 
-                              fontSize: 13,
-                              pl: 1 + (dept.level * 2), // Indent based on level
-                            }}
-                          >
-                            {dept.displayLabel}
-                          </MenuItem>
-                        ))
+                    departments.map(dept => (
+                      <MenuItem
+                        key={dept.id}
+                        value={dept.id}
+                        sx={{
+                          fontSize: 13,
+                          pl: 1 + dept.level * 2, // Indent based on level
+                        }}
+                      >
+                        {dept.displayLabel}
+                      </MenuItem>
+                    ))
                   )}
                 </Select>
               </FormControl>

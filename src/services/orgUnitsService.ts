@@ -77,16 +77,13 @@ export async function fetchOrgUnits(
       params.search = search;
     }
 
-    const response = await apiService.get<any>(
-      API_ENDPOINTS.ORG_UNITS.LIST,
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          'x-workspace-id': workspaceId,
-        },
-        params,
-      }
-    );
+    const response = await apiService.get<any>(API_ENDPOINTS.ORG_UNITS.LIST, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'x-workspace-id': workspaceId,
+      },
+      params,
+    });
 
     if (response.success && response.data) {
       // Backend returns: { data: { page: [...], count, ... } }
@@ -94,17 +91,21 @@ export async function fetchOrgUnits(
       // - Direct: { page: [...], count, ... }
       // - Wrapped: { data: { page: [...], count, ... } }
       const data = response.data.data || response.data;
-      
+
       // Ensure it has the expected structure
       if (data && (data.page || Array.isArray(data))) {
         return {
-          page: Array.isArray(data.page) ? data.page : (Array.isArray(data) ? data : []),
+          page: Array.isArray(data.page)
+            ? data.page
+            : Array.isArray(data)
+              ? data
+              : [],
           count: data.count || (Array.isArray(data) ? data.length : 0),
           limit: data.limit || limit,
           offset: data.offset || offset,
         };
       }
-      
+
       return data as OrgUnitListResponse;
     }
 
@@ -163,23 +164,32 @@ export async function fetchOrgUnitTree(): Promise<OrgUnitTreeItem[]> {
     if (response.success && response.data) {
       // Handle both direct array and wrapped response
       let data: any;
-      
+
       // If response.data is already an array, use it directly
       if (Array.isArray(response.data)) {
         data = response.data;
-      } 
+      }
       // If response.data is an object, check for nested data property
       else if (typeof response.data === 'object' && response.data !== null) {
         data = (response.data as any).data;
-        
+
         // If still not an array, check if the object itself contains array-like structure
         if (!Array.isArray(data)) {
           // Check for common response wrapper patterns
-          if ((response.data as any).page && Array.isArray((response.data as any).page)) {
+          if (
+            (response.data as any).page &&
+            Array.isArray((response.data as any).page)
+          ) {
             data = (response.data as any).page;
-          } else if ((response.data as any).items && Array.isArray((response.data as any).items)) {
+          } else if (
+            (response.data as any).items &&
+            Array.isArray((response.data as any).items)
+          ) {
             data = (response.data as any).items;
-          } else if ((response.data as any).results && Array.isArray((response.data as any).results)) {
+          } else if (
+            (response.data as any).results &&
+            Array.isArray((response.data as any).results)
+          ) {
             data = (response.data as any).results;
           } else {
             // Last resort: try to extract any array from the object
@@ -194,9 +204,9 @@ export async function fetchOrgUnitTree(): Promise<OrgUnitTreeItem[]> {
           }
         }
       }
-      
+
       const treeData = Array.isArray(data) ? data : [];
-      
+
       return treeData;
     }
 
@@ -220,7 +230,7 @@ export async function createOrgUnit(
     const requestBody: any = {
       name: payload.name,
     };
-    
+
     if (payload.unitType) {
       requestBody.unitType = payload.unitType;
     }
@@ -233,11 +243,11 @@ export async function createOrgUnit(
     if (payload.metadata) {
       requestBody.metadata = payload.metadata;
     }
-    
+
     if (payload.description) {
       requestBody.description = payload.description;
     }
-    
+
     // Only include parentOrgUnitId if it's a valid UUID string (not null or empty)
     if (payload.parentOrgUnitId && payload.parentOrgUnitId.trim() !== '') {
       requestBody.parentOrgUnitId = payload.parentOrgUnitId;
@@ -246,53 +256,54 @@ export async function createOrgUnit(
     const response = await apiService.post<{
       data: { orgUnitId: string };
       meta: { message: string };
-    }>(
-      API_ENDPOINTS.ORG_UNITS.CREATE,
-      requestBody,
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          'x-workspace-id': workspaceId,
-        },
-      }
-    );
+    }>(API_ENDPOINTS.ORG_UNITS.CREATE, requestBody, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'x-workspace-id': workspaceId,
+      },
+    });
 
     if (response.success && response.data) {
       // Backend returns: { meta: {...}, orgUnitId: "...", message: "..." }
       // apiService extracts response.data, so response.data is the full response body
       const responseBody = response.data as any;
-      
+
       // Check for orgUnitId in various possible locations
-      const orgUnitId = 
-        responseBody.orgUnitId || 
-        responseBody.data?.orgUnitId || 
+      const orgUnitId =
+        responseBody.orgUnitId ||
+        responseBody.data?.orgUnitId ||
         responseBody.data?.id ||
         responseBody.id;
-      
+
       if (orgUnitId) {
         return {
           orgUnitId: String(orgUnitId),
-          message: responseBody.meta?.message || responseBody.message || 'Org unit created successfully',
+          message:
+            responseBody.meta?.message ||
+            responseBody.message ||
+            'Org unit created successfully',
         };
       }
-      
-        // If no orgUnitId found but response is successful, check if it's in a different structure
-        // Sometimes the response might be wrapped differently
-        if (responseBody && typeof responseBody === 'object') {
-        
-        // If response has a message saying success, but no orgUnitId, 
+
+      // If no orgUnitId found but response is successful, check if it's in a different structure
+      // Sometimes the response might be wrapped differently
+      if (responseBody && typeof responseBody === 'object') {
+        // If response has a message saying success, but no orgUnitId,
         // it might be that the backend created it but didn't return the ID
         // In this case, we should still consider it a success
-        const hasSuccessMessage = 
+        const hasSuccessMessage =
           responseBody.message?.toLowerCase().includes('success') ||
           responseBody.meta?.message?.toLowerCase().includes('success');
-        
+
         if (hasSuccessMessage) {
           // Return a success response even without orgUnitId
           // The UI will refresh and show the new org unit
           return {
             orgUnitId: '', // Empty but success
-            message: responseBody.meta?.message || responseBody.message || 'Org unit created successfully',
+            message:
+              responseBody.meta?.message ||
+              responseBody.message ||
+              'Org unit created successfully',
           };
         }
       }
@@ -300,15 +311,15 @@ export async function createOrgUnit(
 
     // Only throw error if response was not successful
     if (!response.success) {
-      const errorMessage = 
+      const errorMessage =
         (response.data as any)?.error?.message ||
         (response.data as any)?.message ||
         response.message ||
         'Failed to create org unit';
-      
+
       throw new Error(errorMessage);
     }
-    
+
     // If we get here, response was successful but we couldn't parse orgUnitId
     // This shouldn't happen, but return a success response anyway
     return {
@@ -317,12 +328,12 @@ export async function createOrgUnit(
     };
   } catch (error: any) {
     // Extract error message from various possible locations
-    const errorMessage = 
+    const errorMessage =
       error?.response?.data?.error?.message ||
       error?.response?.data?.message ||
       error?.message ||
       'Failed to create org unit. Please try again.';
-    
+
     throw new Error(errorMessage);
   }
 }
@@ -356,7 +367,9 @@ export async function updateOrgUnit(
 
     if (response.success) {
       return {
-        message: (response.data as any)?.meta?.message || 'Org unit updated successfully',
+        message:
+          (response.data as any)?.meta?.message ||
+          'Org unit updated successfully',
       };
     }
 
@@ -389,7 +402,7 @@ export async function addEmployeeToOrgUnit(
       employeeId,
       isPrimary,
     };
-    
+
     // ✅ CRITICAL: Include managerId to create employee_reporting relationship
     // This is what builds the org chart hierarchy
     if (managerId) {
@@ -399,23 +412,19 @@ export async function addEmployeeToOrgUnit(
     const response = await apiService.post<{
       data: { orgUnitEmployeeId: string };
       meta: { message: string };
-    }>(
-      API_ENDPOINTS.ORG_UNITS.ADD_EMPLOYEE,
-      requestBody,
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          'x-workspace-id': workspaceId,
-        },
-      }
-    );
+    }>(API_ENDPOINTS.ORG_UNITS.ADD_EMPLOYEE, requestBody, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'x-workspace-id': workspaceId,
+      },
+    });
 
     if (response.success && response.data) {
       const responseBody = response.data as any;
-      
+
       // Check for orgUnitEmployeeId in various possible locations
-      const orgUnitEmployeeId = 
-        responseBody.orgUnitEmployeeId || 
+      const orgUnitEmployeeId =
+        responseBody.orgUnitEmployeeId ||
         responseBody.data?.orgUnitEmployeeId ||
         responseBody.data?.id ||
         responseBody.id;
@@ -423,12 +432,15 @@ export async function addEmployeeToOrgUnit(
       if (orgUnitEmployeeId) {
         return {
           orgUnitEmployeeId: String(orgUnitEmployeeId),
-          message: responseBody.meta?.message || responseBody.message || 'Employee added to org unit successfully',
+          message:
+            responseBody.meta?.message ||
+            responseBody.message ||
+            'Employee added to org unit successfully',
         };
       }
 
       // If no orgUnitEmployeeId found but response is successful, check for success message
-      const hasSuccessMessage = 
+      const hasSuccessMessage =
         responseBody.message?.toLowerCase().includes('success') ||
         responseBody.meta?.message?.toLowerCase().includes('success');
 
@@ -436,22 +448,25 @@ export async function addEmployeeToOrgUnit(
         // Return success even without orgUnitEmployeeId
         return {
           orgUnitEmployeeId: '', // Empty but success
-          message: responseBody.meta?.message || responseBody.message || 'Employee added to org unit successfully',
+          message:
+            responseBody.meta?.message ||
+            responseBody.message ||
+            'Employee added to org unit successfully',
         };
       }
     }
 
     // Only throw error if response was not successful
     if (!response.success) {
-      const errorMessage = 
+      const errorMessage =
         (response.data as any)?.error?.message ||
         (response.data as any)?.message ||
         response.message ||
         'Failed to add employee to org unit';
-      
+
       throw new Error(errorMessage);
     }
-    
+
     // If we get here, response was successful but we couldn't parse orgUnitEmployeeId
     // Return success anyway since backend confirmed it worked
     return {
@@ -496,13 +511,16 @@ export async function removeEmployeeFromOrgStructure(
     if (response.success && response.data) {
       return {
         success: true,
-        message: response.data.message || 'Employee removed from org structure successfully',
+        message:
+          response.data.message ||
+          'Employee removed from org structure successfully',
       };
     }
 
     return {
       success: false,
-      message: response.message || 'Failed to remove employee from org structure',
+      message:
+        response.message || 'Failed to remove employee from org structure',
     };
   } catch (error: any) {
     const errorMessage =

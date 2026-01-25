@@ -748,12 +748,14 @@ export async function updateEmployeePartial(
     return { success: false, message: 'Request failed. Please try again.' };
   }
 }
-export async function deleteEmployee(id: string): Promise<{ success: boolean; message?: string }> {
+export async function deleteEmployee(
+  id: string
+): Promise<{ success: boolean; message?: string }> {
   try {
     const token = localStorage.getItem(AUTH_CONFIG.TOKEN_KEY);
     const workspaceId = localStorage.getItem('workspaceId') ?? '';
     const userId = localStorage.getItem('userId') ?? '';
-    
+
     if (!token || !workspaceId || !userId) {
       throw new Error('Authentication required');
     }
@@ -774,18 +776,18 @@ export async function deleteEmployee(id: string): Promise<{ success: boolean; me
     );
 
     if (response.success && response.data) {
-      return { 
-        success: true, 
-        message: response.data.message || 'Employee deleted successfully' 
+      return {
+        success: true,
+        message: response.data.message || 'Employee deleted successfully',
       };
     }
 
-    return { 
-      success: false, 
-      message: response.message || 'Failed to delete employee' 
+    return {
+      success: false,
+      message: response.message || 'Failed to delete employee',
     };
   } catch (error: any) {
-    const errorMessage = 
+    const errorMessage =
       error?.response?.data?.error?.message ||
       error?.response?.data?.message ||
       error?.message ||

@@ -176,7 +176,11 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
       ).length;
       const failCount = results.length - successCount;
 
-      console.log('➕ Bulk add results:', { successCount, failCount, total: results.length });
+      console.log('➕ Bulk add results:', {
+        successCount,
+        failCount,
+        total: results.length,
+      });
 
       if (successCount > 0) {
         toast.success(
@@ -211,11 +215,11 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
         name: newDepartment.name.trim(),
         description: newDepartment.description.trim() || undefined,
       };
-      
+
       console.log('➕ Creating department with payload:', payload);
       console.log('➕ API Endpoint:', API_ENDPOINTS.SETTINGS.DEPARTMENT.CREATE);
       console.log('➕ Workspace ID:', workspaceId);
-      
+
       const response = await apiService.post(
         API_ENDPOINTS.SETTINGS.DEPARTMENT.CREATE,
         payload,

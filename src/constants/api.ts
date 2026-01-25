@@ -49,12 +49,14 @@ export const API_ENDPOINTS = {
     DEPARTMENT: {
       LIST: '/api/v1/private/settings/department/list',
       CREATE: '/api/v1/private/settings/department/create',
-      DELETE: (id: string): string => `/api/v1/private/settings/department/${id}`,
+      DELETE: (id: string): string =>
+        `/api/v1/private/settings/department/${id}`,
     },
     DESIGNATION: {
       LIST: '/api/v1/private/settings/designation/list',
       CREATE: '/api/v1/private/settings/designation/create',
-      DELETE: (id: string): string => `/api/v1/private/settings/designation/${id}`,
+      DELETE: (id: string): string =>
+        `/api/v1/private/settings/designation/${id}`,
     },
   },
 
@@ -127,7 +129,8 @@ export const API_ENDPOINTS = {
     UPDATE: (id: string | number): string => `/api/v1/private/orgunits/${id}`,
     TREE: '/api/v1/private/orgunits/tree',
     ADD_EMPLOYEE: '/api/v1/private/orgunits/add-employee',
-    REMOVE_EMPLOYEE: (employeeId: string | number): string => `/api/v1/private/orgunits/employee/${employeeId}`,
+    REMOVE_EMPLOYEE: (employeeId: string | number): string =>
+      `/api/v1/private/orgunits/employee/${employeeId}`,
   },
 };
 

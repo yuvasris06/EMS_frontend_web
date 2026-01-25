@@ -38,7 +38,7 @@ function buildOrgUnitTree(orgUnits: any[]): Map<string, OrgUnitForDropdown[]> {
   const rootUnits: OrgUnitForDropdown[] = [];
   const childrenMap = new Map<string, OrgUnitForDropdown[]>();
 
-  unitMap.forEach((unit) => {
+  unitMap.forEach(unit => {
     if (!unit.parent_org_unit_id) {
       // Root level unit
       rootUnits.push(unit);
@@ -62,20 +62,18 @@ function buildOrgUnitTree(orgUnits: any[]): Map<string, OrgUnitForDropdown[]> {
     // Format display label with indentation
     const indent = '  '.repeat(level); // 2 spaces per level
     const prefix = level > 0 ? '└── ' : '';
-    const descriptionPart = unit.description
-      ? ` - ${unit.description}`
-      : '';
+    const descriptionPart = unit.description ? ` - ${unit.description}` : '';
     unit.displayLabel = `${indent}${prefix}${unit.name}${descriptionPart}`;
 
     // Process children
     const children = childrenMap.get(unit.id) || [];
-    children.forEach((child) => {
+    children.forEach(child => {
       calculateLevelAndLabel(child, level + 1);
     });
   };
 
   // Process all root units
-  rootUnits.forEach((root) => {
+  rootUnits.forEach(root => {
     calculateLevelAndLabel(root, 0);
   });
 
@@ -85,16 +83,16 @@ function buildOrgUnitTree(orgUnits: any[]): Map<string, OrgUnitForDropdown[]> {
   const addToSortedList = (unit: OrgUnitForDropdown) => {
     sortedList.push(unit);
     const children = childrenMap.get(unit.id) || [];
-    children.forEach((child) => {
+    children.forEach(child => {
       addToSortedList(child);
     });
   };
 
-  rootUnits.forEach((root) => {
+  rootUnits.forEach(root => {
     addToSortedList(root);
   });
 
-  return new Map([[ 'sorted', sortedList ]]);
+  return new Map([['sorted', sortedList]]);
 }
 
 /**
@@ -186,14 +184,14 @@ export function formatOrgUnitsForDropdownSimple(
     unit.displayLabel = `${indent}${unit.name}${descriptionPart}`;
 
     const children = childrenMap.get(unitId) || [];
-    children.forEach((child) => {
+    children.forEach(child => {
       calculateLevel(child.id, level + 1);
     });
   };
 
   // Find roots and process
   const roots: OrgUnitForDropdown[] = [];
-  unitMap.forEach((unit) => {
+  unitMap.forEach(unit => {
     if (!unit.parent_org_unit_id) {
       roots.push(unit);
       calculateLevel(unit.id, 0);
@@ -205,12 +203,12 @@ export function formatOrgUnitsForDropdownSimple(
   const addToSorted = (unit: OrgUnitForDropdown) => {
     sortedList.push(unit);
     const children = childrenMap.get(unit.id) || [];
-    children.forEach((child) => {
+    children.forEach(child => {
       addToSorted(child);
     });
   };
 
-  roots.forEach((root) => {
+  roots.forEach(root => {
     addToSorted(root);
   });
 
