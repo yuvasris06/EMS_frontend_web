@@ -16,13 +16,17 @@ import {
 } from '@mui/material';
 import React, { useState, useEffect } from 'react';
 
-import type { Department, User } from '../../services/mockApi';
 import {
-  fetchDepartmentsFromMock,
-  fetchUsersFromMock,
-  createDepartmentInMock,
-  getAvailableManagers,
-} from '../../services/mockOrgStructureService';
+  fetchOrgUnits,
+  createOrgUnit,
+  OrgUnit,
+} from '../../services/orgUnitsService';
+import { fetchEmployees } from '../../services/employeeService';
+import {
+  formatOrgUnitsForDropdownSimple,
+  OrgUnitForDropdown,
+} from '../../utils/orgUnitTreeUtils';
+import { useWorkspaceMasterStore } from '../../store/useWorkspaceMasterStore';
 
 interface AddDepartmentModalProps {
   open: boolean;
@@ -34,14 +38,12 @@ interface AddDepartmentModalProps {
     parentDeptHead?: string,
     description?: string
   ) => void;
-  isDemoMode?: boolean;
 }
 
 const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
   open,
   onClose,
   onSuccess,
-  isDemoMode = false,
 }) => {
   const [formData, setFormData] = useState({
     name: '',
@@ -49,98 +51,112 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
     parentDepartmentId: '',
     departmentHeadId: '',
   });
-  const [departments, setDepartments] = useState<Department[]>([]);
-  const [users, setUsers] = useState<User[]>([]);
+  const [departments, setDepartments] = useState<OrgUnitForDropdown[]>([]);
+  const [workspaceDepartments, setWorkspaceDepartments] = useState<any[]>([]);
+  const [users, setUsers] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Get workspace departments from store
+  const { fetchWorkspaceDepartments, isLoadingDepartments } =
+    useWorkspaceMasterStore();
 
   useEffect(() => {
     if (open) {
       loadData();
       setError(null);
     }
-  }, [open, isDemoMode]);
+  }, [open]);
 
-  // Auto-select Team Leader (Technology) as default parent to keep tree connected
+  // Reset form when modal opens
   useEffect(() => {
-    if (!open) return;
-    if (!formData.parentDepartmentId && departments.length > 0) {
-      const preferredNames = ['Technology', 'Operations', 'Executive'];
-      const defaultDept =
-        departments.find(dept => preferredNames.includes(dept.name)) ||
-        departments[0];
-      if (defaultDept) {
-        setFormData(prev => ({ ...prev, parentDepartmentId: defaultDept.id }));
-      }
+    if (open) {
+      setFormData({
+        name: '',
+        description: '',
+        parentDepartmentId: '',
+        departmentHeadId: '',
+      });
     }
-  }, [departments, open, formData.parentDepartmentId]);
+  }, [open]);
 
   const loadData = async () => {
     setLoading(true);
     try {
-      if (isDemoMode) {
-        // Use mock API
-        const [depts, allUsers] = await Promise.all([
-          fetchDepartmentsFromMock(),
-          fetchUsersFromMock(),
-        ]);
+      // Fetch workspace departments for the department name dropdown
+      const workspaceDepts = await fetchWorkspaceDepartments({ force: true });
+      setWorkspaceDepartments(workspaceDepts || []);
 
-        console.log('📊 Mock Departments:', depts);
-        console.log('📊 Mock Users:', allUsers);
+      // Fetch org units and employees from backend
+      // IMPORTANT: We use org units (not workspace departments) because:
+      // - parent_org_unit_id must reference an existing org_unit.id (UUID)
+      // - Workspace departments are different entities with different IDs
+      const [orgUnitsResponse, empsResponse] = await Promise.all([
+        fetchOrgUnits(0, 1000),
+        fetchEmployees(1, 1000),
+      ]);
 
-        setDepartments(depts);
-        // Only show users who can be department heads (all users in demo mode)
-        setUsers(allUsers);
-      } else {
-        // Real API mode - use existing service
-        const { fetchDepartments, fetchEmployees } = await import(
-          '../../services/employeeService'
-        );
-        const [depts, empsResponse] = await Promise.all([
-          fetchDepartments(),
-          fetchEmployees(1, 1000),
-        ]);
-
-        console.log('📊 API Departments:', depts);
-        console.log('📊 API Employees:', empsResponse);
-
-        // Parse departments
-        const deptsAny = depts as any;
-        const deptList = Array.isArray(deptsAny)
-          ? deptsAny
-          : deptsAny?.departments || [];
-        setDepartments(deptList);
-
-        // Parse employees
-        let empList: any[] = [];
-        if (Array.isArray(empsResponse)) {
-          empList = empsResponse;
-        } else if (empsResponse?.employees) {
-          empList = empsResponse.employees;
-        } else if (empsResponse?.data?.employees) {
-          empList = empsResponse.data.employees;
-        } else if (empsResponse?.data) {
-          empList = Array.isArray(empsResponse.data) ? empsResponse.data : [];
-        }
-
-        // Map to consistent format
-        const mappedEmployees = empList.map((emp: any) => ({
-          id: emp.id || emp.employee_id || emp.employeeId,
-          name: emp.name || emp.fullName || emp.full_name || 'Unknown',
-          email: emp.email || '',
-          role: emp.role || emp.designation || 'Employee',
-          departmentId: emp.departmentId || '',
-          managerId: emp.managerId || null,
-          isAssignedToOrg: true,
-          createdAt: emp.createdAt || new Date().toISOString(),
-        }));
-
-        setUsers(mappedEmployees);
+      // Parse org units - response structure: { page: [...], count, limit, offset }
+      let orgUnits: any[] = [];
+      if (orgUnitsResponse?.page && Array.isArray(orgUnitsResponse.page)) {
+        orgUnits = orgUnitsResponse.page;
+      } else if (Array.isArray(orgUnitsResponse)) {
+        orgUnits = orgUnitsResponse;
+      } else if (
+        (orgUnitsResponse as any)?.data?.page &&
+        Array.isArray((orgUnitsResponse as any).data.page)
+      ) {
+        // Handle wrapped response structure if API returns { data: { page: [...] } }
+        orgUnits = (orgUnitsResponse as any).data.page;
       }
-    } catch (error) {
-      console.error('❌ Error loading data:', error);
-      setError('Failed to load data. Please try again.');
+
+      // Format org units as hierarchical tree for dropdown (removes duplicates, shows hierarchy)
+      const formattedDepartments = formatOrgUnitsForDropdownSimple(orgUnits);
+      setDepartments(formattedDepartments);
+
+      // Parse employees - response structure: { data: { page: [...], count, ... } }
+      let empList: any[] = [];
+      if (empsResponse?.data?.page && Array.isArray(empsResponse.data.page)) {
+        empList = empsResponse.data.page;
+      } else if (empsResponse?.page && Array.isArray(empsResponse.page)) {
+        empList = empsResponse.page;
+      } else if (Array.isArray(empsResponse)) {
+        empList = empsResponse;
+      } else if (
+        empsResponse?.employees &&
+        Array.isArray(empsResponse.employees)
+      ) {
+        empList = empsResponse.employees;
+      }
+
+      // Map employees to consistent format
+      const mappedEmployees = empList.map((emp: any) => {
+        // Handle nested designation and department objects
+        const designation =
+          emp.designation?.name || emp.designation || emp.role || 'Employee';
+        const department = emp.department?.name || emp.department || '';
+
+        return {
+          id:
+            emp.id ||
+            emp.employee_id ||
+            emp.employeeId ||
+            emp.user_id ||
+            emp.userId,
+          name: emp.name || emp.fullName || emp.full_name || 'Unknown',
+          email: emp.email || emp.workEmail || '',
+          role: designation,
+          departmentId: emp.department?.id || emp.departmentId || '',
+          departmentName: department,
+          managerId: emp.managerId || emp.manager_id || null,
+        };
+      });
+
+      setUsers(mappedEmployees);
+    } catch (error: any) {
+      console.error('Error loading data:', error);
+      setError(error?.message || 'Failed to load data. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -156,93 +172,51 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
       return;
     }
 
-    if (!formData.parentDepartmentId) {
-      setError(
-        'Please choose who this department reports under so it appears in the tree'
-      );
-      return;
-    }
-
-    if (!formData.departmentHeadId) {
-      setError('Please select a department head');
-      return;
-    }
+    // Note: parentDepartmentId and departmentHeadId are optional for org units
+    // We'll create the org unit first, then handle head assignment separately if needed
 
     setSaving(true);
     setError(null);
 
     try {
-      if (isDemoMode) {
-        // Use mock API
-        const result = await createDepartmentInMock({
-          name: formData.name,
-          description: formData.description,
-          parentDepartmentId: formData.parentDepartmentId || undefined,
-          departmentHeadId: formData.departmentHeadId,
-        });
+      // Create org unit using backend API
+      // Convert empty string to null for parentOrgUnitId (required by API schema)
+      const parentOrgUnitId =
+        formData.parentDepartmentId && formData.parentDepartmentId.trim() !== ''
+          ? formData.parentDepartmentId
+          : null;
 
-        if (result.success) {
-          const selectedHead = users.find(
-            u => u.id === formData.departmentHeadId
-          );
-          const deptHeadName = selectedHead?.name || 'Unknown';
+      const result = await createOrgUnit({
+        name: formData.name,
+        description: formData.description || undefined,
+        parentOrgUnitId: parentOrgUnitId,
+      });
 
-          console.log('✅ Department created successfully!', result.data);
-          onSuccess(
-            formData.name,
-            formData.departmentHeadId,
-            deptHeadName,
-            undefined,
-            formData.description
-          );
-          handleClose();
-        } else {
-          setError(result.message || 'Failed to create department');
-        }
+      // If result exists (even without orgUnitId), consider it success
+      // Backend created the org unit, we just need to refresh the tree
+      if (result && result.message) {
+        const selectedHead = users.find(
+          u => u.id === formData.departmentHeadId
+        );
+        const deptHeadName = selectedHead?.name || 'Unknown';
+
+        // NOTE: If departmentHeadId is provided, org_unit_head relationship
+        // should be created separately via the org_unit_head API endpoint
+        onSuccess(
+          formData.name,
+          formData.departmentHeadId || '',
+          deptHeadName,
+          undefined,
+          formData.description
+        );
+        handleClose();
       } else {
-        // Real API mode
-        const { apiService } = await import('../../services/api');
-        const { API_ENDPOINTS, AUTH_CONFIG } = await import(
-          '../../constants/api'
-        );
-
-        const token = localStorage.getItem(AUTH_CONFIG.TOKEN_KEY);
-        const workspaceId = localStorage.getItem('workspaceId') ?? '';
-
-        const { success, message } = await apiService.post<any>(
-          API_ENDPOINTS.MASTER_DATA.DEPARTMENTS,
-          {
-            name: formData.name,
-            description: formData.description,
-            parent_department_id: formData.parentDepartmentId || null,
-            department_head_id: formData.departmentHeadId || null,
-            is_active: true,
-          },
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-              'x-workspace-id': workspaceId,
-            },
-          }
-        );
-
-        if (success) {
-          const selectedHead = users.find(
-            u => u.id === formData.departmentHeadId
-          );
-          const deptHeadName = selectedHead?.name || 'Unknown';
-
-          console.log('✅ Department created successfully!');
-          onSuccess(formData.name, formData.departmentHeadId, deptHeadName);
-          handleClose();
-        } else {
-          setError(message || 'Failed to create department');
-        }
+        setError('Failed to create org unit');
       }
     } catch (error: any) {
-      console.error('❌ Error creating department:', error);
+      console.error('Error creating org unit:', error);
       setError(
-        error?.message || 'Failed to create department. Please try again.'
+        error?.message || 'Failed to create org unit. Please try again.'
       );
     } finally {
       setSaving(false);
@@ -327,23 +301,44 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
               >
                 Department name
               </Typography>
-              <TextField
-                fullWidth
-                placeholder='DevOps engineering'
-                value={formData.name}
-                onChange={e => handleChange('name', e.target.value)}
-                sx={{
-                  '& .MuiOutlinedInput-root': {
+              <FormControl fullWidth>
+                <Select
+                  value={formData.name}
+                  onChange={e => handleChange('name', e.target.value)}
+                  displayEmpty
+                  sx={{
                     bgcolor: '#F3F4F6',
                     borderRadius: 1.5,
+                    fontSize: 13,
                     '& fieldset': { border: 'none' },
-                  },
-                  '& input': { fontSize: 13, py: 1.5 },
-                }}
-                InputProps={{
-                  endAdornment: <ChevronRightIcon sx={{ color: '#9CA3AF' }} />,
-                }}
-              />
+                    '& .MuiSelect-select': { py: 1.5 },
+                  }}
+                  IconComponent={ChevronRightIcon}
+                >
+                  <MenuItem value='' sx={{ fontSize: 13 }}>
+                    <em>Select a department</em>
+                  </MenuItem>
+                  {isLoadingDepartments || loading ? (
+                    <MenuItem disabled sx={{ fontSize: 12, color: '#9CA3AF' }}>
+                      Loading departments...
+                    </MenuItem>
+                  ) : workspaceDepartments.length === 0 ? (
+                    <MenuItem disabled sx={{ fontSize: 12, color: '#9CA3AF' }}>
+                      No departments found
+                    </MenuItem>
+                  ) : (
+                    workspaceDepartments.map(dept => (
+                      <MenuItem
+                        key={dept.id}
+                        value={dept.name}
+                        sx={{ fontSize: 13 }}
+                      >
+                        {dept.name}
+                      </MenuItem>
+                    ))
+                  )}
+                </Select>
+              </FormControl>
             </Box>
 
             {/* Description */}
@@ -374,9 +369,9 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
             {/* Department under */}
             <Box>
               <Typography
-                sx={{ fontSize: 13, fontWeight: 600, color: '#374151', mb: 1 }}
+                sx={{ fontSize: 13, fontWeight: 500, color: '#374151', mb: 1 }}
               >
-                Department under *
+                Department under (optional)
               </Typography>
               <FormControl fullWidth>
                 <Select
@@ -384,6 +379,7 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
                   onChange={e =>
                     handleChange('parentDepartmentId', e.target.value)
                   }
+                  displayEmpty
                   sx={{
                     bgcolor: '#F3F4F6',
                     borderRadius: 1.5,
@@ -393,31 +389,30 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
                   }}
                   IconComponent={ChevronRightIcon}
                 >
-                  {departments.length === 0 ? (
+                  <MenuItem value='' sx={{ fontSize: 13 }}>
+                    <em>None (root level - top of hierarchy)</em>
+                  </MenuItem>
+                  {loading ? (
                     <MenuItem disabled sx={{ fontSize: 12, color: '#9CA3AF' }}>
-                      No departments available
+                      Loading departments...
+                    </MenuItem>
+                  ) : departments.length === 0 ? (
+                    <MenuItem disabled sx={{ fontSize: 12, color: '#9CA3AF' }}>
+                      No existing departments (this will be the first one)
                     </MenuItem>
                   ) : (
-                    departments.map(dept => {
-                      const deptHead = users.find(
-                        user => user.id === dept.departmentHeadId
-                      );
-                      const labelParts: string[] = [dept.name];
-                      if (deptHead) {
-                        labelParts.push(
-                          `— ${deptHead.name}${deptHead.role ? ` (${deptHead.role})` : ''}`
-                        );
-                      }
-                      return (
-                        <MenuItem
-                          key={dept.id}
-                          value={dept.id}
-                          sx={{ fontSize: 13 }}
-                        >
-                          {labelParts.join(' ')}
-                        </MenuItem>
-                      );
-                    })
+                    departments.map(dept => (
+                      <MenuItem
+                        key={dept.id}
+                        value={dept.id}
+                        sx={{
+                          fontSize: 13,
+                          pl: 1 + dept.level * 2, // Indent based on level
+                        }}
+                      >
+                        {dept.displayLabel}
+                      </MenuItem>
+                    ))
                   )}
                 </Select>
               </FormControl>
@@ -428,7 +423,7 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
               <Typography
                 sx={{ fontSize: 13, fontWeight: 500, color: '#374151', mb: 1 }}
               >
-                Department head *
+                Department head (optional)
               </Typography>
               <FormControl fullWidth>
                 <Select
@@ -447,11 +442,15 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
                   IconComponent={ChevronRightIcon}
                 >
                   <MenuItem value='' sx={{ fontSize: 13 }}>
-                    <em>Select department head</em>
+                    <em>None (assign later)</em>
                   </MenuItem>
-                  {users.length === 0 ? (
+                  {loading ? (
                     <MenuItem disabled sx={{ fontSize: 12, color: '#9CA3AF' }}>
-                      No users available
+                      Loading employees...
+                    </MenuItem>
+                  ) : users.length === 0 ? (
+                    <MenuItem disabled sx={{ fontSize: 12, color: '#9CA3AF' }}>
+                      No employees found (add employees first)
                     </MenuItem>
                   ) : (
                     users.map(user => (
@@ -460,7 +459,10 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
                         value={user.id}
                         sx={{ fontSize: 13 }}
                       >
-                        {user.name} - {user.role}
+                        {user.name}
+                        {user.email && ` (${user.email})`}
+                        {user.role && ` - ${user.role}`}
+                        {user.departmentName && ` [${user.departmentName}]`}
                       </MenuItem>
                     ))
                   )}
@@ -473,7 +475,7 @@ const AddDepartmentModal: React.FC<AddDepartmentModalProps> = ({
               fullWidth
               variant='contained'
               onClick={handleSave}
-              disabled={!formData.name || !formData.departmentHeadId || saving}
+              disabled={!formData.name || saving}
               sx={{
                 bgcolor: '#1E1B4B',
                 color: '#fff',

@@ -110,15 +110,14 @@ export const useWorkspaceMasterStore = create<WorkspaceMasterState>(
       set({ isLoadingDepartments: true });
       const ctx = ensureWorkspaceContext();
 
-      // Fallback path when workspace context is missing (e.g., during initial bootstrap)
+      // No workspace context - return empty array instead of falling back to master API
       if (!ctx) {
-        const fallback = await fetchPublicDepartments();
         set({
-          departments: fallback,
+          departments: [],
           currentWorkspaceId: undefined,
           isLoadingDepartments: false,
         });
-        return fallback;
+        return [];
       }
 
       const { token, workspaceId } = ctx;
@@ -151,12 +150,12 @@ export const useWorkspaceMasterStore = create<WorkspaceMasterState>(
         return normalized;
       } catch (error: any) {
         console.error('Fetch workspace departments error →', error);
-        const fallback = await fetchPublicDepartments();
+        // Don't fallback to master API - return empty array instead
         set({
-          departments: fallback,
+          departments: [],
           currentWorkspaceId: workspaceId,
         });
-        return fallback;
+        return [];
       } finally {
         set({ isLoadingDepartments: false });
       }
@@ -167,13 +166,13 @@ export const useWorkspaceMasterStore = create<WorkspaceMasterState>(
       const ctx = ensureWorkspaceContext();
 
       if (!ctx) {
-        const fallback = await fetchPublicDesignations();
+        // No workspace context - return empty array instead of falling back to master API
         set({
-          designations: fallback,
+          designations: [],
           currentWorkspaceId: undefined,
           isLoadingDesignations: false,
         });
-        return fallback;
+        return [];
       }
 
       const { token, workspaceId } = ctx;
@@ -206,12 +205,12 @@ export const useWorkspaceMasterStore = create<WorkspaceMasterState>(
         return normalized;
       } catch (error: any) {
         console.error('Fetch workspace designations error →', error);
-        const fallback = await fetchPublicDesignations();
+        // Don't fallback to master API - return empty array instead
         set({
-          designations: fallback,
+          designations: [],
           currentWorkspaceId: workspaceId,
         });
-        return fallback;
+        return [];
       } finally {
         set({ isLoadingDesignations: false });
       }

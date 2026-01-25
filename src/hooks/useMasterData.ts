@@ -45,7 +45,7 @@ export function useMasterData<T extends MasterDataRecord>({
   const fetchData = useCallback(async () => {
     const now = Date.now();
     const timeSinceLastFetch = now - lastFetchTimeRef.current;
-    
+
     // Prevent duplicate concurrent calls
     if (isFetchingRef.current) {
       console.log(`⏸️ ${entityName} fetch already in progress, skipping...`);
@@ -57,7 +57,9 @@ export function useMasterData<T extends MasterDataRecord>({
       lastFetchedEndpointRef.current === fetchEndpoint &&
       timeSinceLastFetch < 500
     ) {
-      console.log(`⏸️ ${entityName} fetch skipped (duplicate call within ${timeSinceLastFetch}ms)`);
+      console.log(
+        `⏸️ ${entityName} fetch skipped (duplicate call within ${timeSinceLastFetch}ms)`
+      );
       return;
     }
 
@@ -67,9 +69,9 @@ export function useMasterData<T extends MasterDataRecord>({
       lastFetchTimeRef.current = now;
       setLoading(true);
       const workspaceId = localStorage.getItem('workspaceId');
-      
+
       console.log(`📋 Fetching ${entityName} list from:`, fetchEndpoint);
-      
+
       const response = await apiService.get<{
         [key: string]: Array<{
           id: number;
@@ -111,12 +113,14 @@ export function useMasterData<T extends MasterDataRecord>({
       try {
         const workspaceIdHeader = localStorage.getItem('workspaceId');
         const deleteUrl = deleteEndpoint(workspaceId);
-        
+
         console.log(`🗑️ Deleting ${entityName} with ID:`, workspaceId);
         console.log(`🗑️ Delete URL:`, deleteUrl);
-        
+
         const response = await apiService.delete(deleteUrl, {
-          headers: workspaceIdHeader ? { 'x-workspace-id': workspaceIdHeader } : undefined,
+          headers: workspaceIdHeader
+            ? { 'x-workspace-id': workspaceIdHeader }
+            : undefined,
         });
 
         if (response.success) {
