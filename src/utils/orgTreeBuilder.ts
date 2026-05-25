@@ -24,8 +24,8 @@
  * Level 7: Entry Level (Interns, Trainees)
  */
 
-import { OrgNode } from '../types/orgStructure';
 import { OrgUnitTreeItem } from '../services/orgUnitsService';
+import { OrgNode } from '../types/orgStructure';
 
 export interface EmployeeData {
   id: string;

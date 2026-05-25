@@ -3,7 +3,13 @@
  * Handles large datasets (2000+ employees) with performance optimization
  */
 
-import React, { useMemo, useState, useCallback } from 'react';
+import {
+  ExpandMore as ExpandMoreIcon,
+  ExpandLess as ExpandLessIcon,
+  Person as PersonIcon,
+  Business as BusinessIcon,
+  Group as GroupIcon,
+} from '@mui/icons-material';
 import {
   Box,
   Typography,
@@ -22,13 +28,8 @@ import {
   Stack,
   LinearProgress,
 } from '@mui/material';
-import {
-  ExpandMore as ExpandMoreIcon,
-  ExpandLess as ExpandLessIcon,
-  Person as PersonIcon,
-  Business as BusinessIcon,
-  Group as GroupIcon,
-} from '@mui/icons-material';
+import React, { useMemo, useState, useCallback } from 'react';
+
 import { OrgNode } from '../../types/orgStructure';
 
 interface VirtualizedOrgTreeProps {

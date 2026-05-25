@@ -1,9 +1,9 @@
-import { DocumentInfo } from '../types/employee';
 import {
   PersonalInfo,
   WorkInfo,
   SalaryInfo,
 } from '../services/employeeService';
+import { DocumentInfo } from '../types/employee';
 
 export interface BackendEmployeeResponse {
   id: string;

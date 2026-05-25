@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
-import { MasterSettings, MasterRecord } from '../components/MasterSettings';
-import { useMasterData } from '../../../hooks/useMasterData';
+
 import { API_ENDPOINTS } from '../../../constants/api';
+import { useMasterData } from '../../../hooks/useMasterData';
 import { formatTableDate } from '../../../utils/dateFormatter';
+import { MasterSettings, MasterRecord } from '../components/MasterSettings';
+
 import AddDesignationModal from './AddDesignationModal';
 
 export interface DesignationRecord extends MasterRecord {

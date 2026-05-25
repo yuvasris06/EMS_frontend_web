@@ -3,12 +3,12 @@ import { Box, Breadcrumbs, Paper, Typography } from '@mui/material';
 import React, { useState, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 
+import { SettingsSidebar, SettingsSection } from './components/SettingsSidebar';
 import DepartmentSettings from './sections/DepartmentSettings';
 import DesignationSettings from './sections/DesignationSettings';
 import ForgotPasswordSettings from './sections/ForgotPasswordSettings';
 import IdCardSetupSettings from './sections/IDCardSetupSettings';
 import PayslipSetupSettings from './sections/PayslipSetupSettings';
-import { SettingsSidebar, SettingsSection } from './components/SettingsSidebar';
 
 const SettingsPage: React.FC = React.memo(() => {
   const navigate = useNavigate();

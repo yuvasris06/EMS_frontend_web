@@ -25,7 +25,23 @@ import {
   EmployeeStep,
 } from '../../../constants/employeeSteps';
 import { ROLE_MAP } from '../../../constants/roles';
-import { getEmployeeById } from '../../../services/employeeService';
+import {
+  getEmployeeById,
+  PersonalInfo,
+  WorkInfo,
+  SalaryInfo,
+  PasswordInfo,
+} from '../../../services/employeeService';
+import { useAuthStore } from '../../../store/authStore';
+import { useEmployeeCreateStore } from '../../../store/employeeCreateStore';
+import { DocumentInfo } from '../../../types/employee';
+import {
+  EMPLOYEE_STORAGE_KEYS,
+  EMPLOYEE_DRAFT_CONFIG,
+} from '../../../utils/employeeConstants';
+import { normalizeEmployeeData } from '../../../utils/employeeDataNormalizer';
+import { canEditEmployeeSection } from '../../../utils/employeePermissions';
+import { validateAllSections } from '../../../utils/employeeValidation';
 import {
   initialPersonalInfo,
   initialWorkInfo,
@@ -38,22 +54,6 @@ import PasswordSetup from '../formSections/PasswordSetupForm';
 import PersonalInfoForm from '../formSections/PersonalInfoForm';
 import SalaryDetailsForm from '../formSections/SalaryDetailsForm';
 import WorkInfoForm from '../formSections/WorkInfoForm';
-import { DocumentInfo } from '../../../types/employee';
-import { useEmployeeCreateStore } from '../../../store/employeeCreateStore';
-import { useAuthStore } from '../../../store/authStore';
-import {
-  PersonalInfo,
-  WorkInfo,
-  SalaryInfo,
-  PasswordInfo,
-} from '../../../services/employeeService';
-import {
-  EMPLOYEE_STORAGE_KEYS,
-  EMPLOYEE_DRAFT_CONFIG,
-} from '../../../utils/employeeConstants';
-import { canEditEmployeeSection } from '../../../utils/employeePermissions';
-import { normalizeEmployeeData } from '../../../utils/employeeDataNormalizer';
-import { validateAllSections } from '../../../utils/employeeValidation';
 
 type FormDataType = {
   personal: PersonalInfo;

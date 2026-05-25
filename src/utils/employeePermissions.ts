@@ -1,5 +1,5 @@
-import { ROLE_MAP } from '../constants/roles';
 import { EmployeeStep } from '../constants/employeeSteps';
+import { ROLE_MAP } from '../constants/roles';
 
 /**
  * Check if user can edit a specific employee section

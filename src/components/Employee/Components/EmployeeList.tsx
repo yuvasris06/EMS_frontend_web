@@ -30,9 +30,9 @@ import {
   EMPLOYEE_PAGINATION,
   EMPTY_VALUE_PLACEHOLDER,
 } from '../../../utils/employeeConstants';
-import CommonTable, { Column } from '../../Common/Table';
-import StatusBadge from '../../Common/StatusBadge';
 import BooleanBadge from '../../Common/BooleanBadge';
+import StatusBadge from '../../Common/StatusBadge';
+import CommonTable, { Column } from '../../Common/Table';
 
 interface Employee {
   id: string;

@@ -3,7 +3,12 @@
  * Catches JavaScript errors in React components and displays fallback UI
  */
 
-import React, { Component, ReactNode, ErrorInfo } from 'react';
+import {
+  ErrorOutline as ErrorIcon,
+  Refresh as RefreshIcon,
+  ExpandMore as ExpandMoreIcon,
+  ExpandLess as ExpandLessIcon,
+} from '@mui/icons-material';
 import {
   Box,
   Alert,
@@ -14,12 +19,7 @@ import {
   Collapse,
   IconButton,
 } from '@mui/material';
-import {
-  ErrorOutline as ErrorIcon,
-  Refresh as RefreshIcon,
-  ExpandMore as ExpandMoreIcon,
-  ExpandLess as ExpandLessIcon,
-} from '@mui/icons-material';
+import React, { Component, ReactNode, ErrorInfo } from 'react';
 
 interface Props {
   children: ReactNode;

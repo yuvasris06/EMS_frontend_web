@@ -16,17 +16,17 @@ import {
 } from '@mui/material';
 import React, { useState, useEffect } from 'react';
 
+import { fetchEmployees } from '../../services/employeeService';
 import {
   fetchOrgUnits,
   createOrgUnit,
   OrgUnit,
 } from '../../services/orgUnitsService';
-import { fetchEmployees } from '../../services/employeeService';
+import { useWorkspaceMasterStore } from '../../store/useWorkspaceMasterStore';
 import {
   formatOrgUnitsForDropdownSimple,
   OrgUnitForDropdown,
 } from '../../utils/orgUnitTreeUtils';
-import { useWorkspaceMasterStore } from '../../store/useWorkspaceMasterStore';
 
 interface AddDepartmentModalProps {
   open: boolean;

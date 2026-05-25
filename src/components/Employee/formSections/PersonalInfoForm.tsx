@@ -1,10 +1,3 @@
-import React, {
-  useEffect,
-  useState,
-  useCallback,
-  useMemo,
-  useRef,
-} from 'react';
 import {
   Box,
   TextField,
@@ -19,6 +12,13 @@ import {
   CircularProgress,
   SelectChangeEvent,
 } from '@mui/material';
+import React, {
+  useEffect,
+  useState,
+  useCallback,
+  useMemo,
+  useRef,
+} from 'react';
 import { z, ZodIssue } from 'zod';
 
 import { useGenderStore } from '../../../store/useGenderStore';

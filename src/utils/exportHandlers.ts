@@ -22,16 +22,12 @@ export const exportToCSV = (config: ExportConfig) => {
     return;
   }
 
-  // Generate CSV content
   const csvContent = [
-    // Headers
     headers.join(','),
-    // Data rows
     ...data.map(row =>
       headers
         .map(header => {
           const value = row[header] || '';
-          // Escape quotes and wrap in quotes if contains comma
           return typeof value === 'string' &&
             (value.includes(',') || value.includes('"'))
             ? `"${value.replace(/"/g, '""')}"`
@@ -41,7 +37,6 @@ export const exportToCSV = (config: ExportConfig) => {
     ),
   ].join('\n');
 
-  // Create and download file
   const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
   const link = document.createElement('a');
   const url = URL.createObjectURL(blob);
@@ -92,7 +87,7 @@ export const exportToPDF = async (config: ExportConfig) => {
     if (customFields) {
       doc.setFontSize(10);
       doc.setFont('helvetica', 'normal');
-      
+
       Object.entries(customFields).forEach(([key, value]) => {
         if (yPosition > pageHeight - 30) {
           doc.addPage();
@@ -103,22 +98,23 @@ export const exportToPDF = async (config: ExportConfig) => {
         doc.text(lines, margins.left, yPosition);
         yPosition += lines.length * 6 + 2;
       });
-      
+
       yPosition += 8;
     }
 
     // Add data table
     if (data.length > 0) {
-      // Select key columns for better readability
-      const columnHeaders = ['Name', 'Role', 'Department', 'Email', 'Hierarchy Level'];
+      const columnHeaders = [
+        'Name',
+        'Role',
+        'Department',
+        'Email',
+        'Hierarchy Level',
+      ];
       const numColumns = columnHeaders.length;
-      
-      // Calculate column widths - distribute evenly
       const tableStartX = margins.left;
       const tableWidth = maxWidth;
       const columnWidth = tableWidth / numColumns;
-
-      console.log(`Table Layout: startX=${tableStartX}, width=${tableWidth}, cols=${numColumns}, colWidth=${columnWidth}`);
 
       // Draw header row
       doc.setFontSize(9);
@@ -126,76 +122,49 @@ export const exportToPDF = async (config: ExportConfig) => {
       doc.setLineWidth(0.5);
       doc.setDrawColor(41, 128, 185);
 
-      // Draw header cells
       for (let i = 0; i < numColumns; i++) {
         const header = columnHeaders[i];
         const cellX = tableStartX + i * columnWidth;
-        
-        console.log(`Drawing header ${i}: "${header}" at cellX=${cellX.toFixed(2)}, cellWidth=${columnWidth.toFixed(2)}`);
-        
-        // Set fill color for background
         doc.setFillColor(41, 128, 185);
         doc.rect(cellX, yPosition, columnWidth, 9, 'F');
-        
-        // Draw border with blue color
         doc.setDrawColor(41, 128, 185);
         doc.rect(cellX, yPosition, columnWidth, 9);
-        
-        // Set text color to white
         doc.setTextColor(255, 255, 255);
-        
-        // Draw text - centered in cell
-        doc.text(
-          header,
-          cellX + columnWidth / 2,
-          yPosition + 5.5,
-          { align: 'center', baseline: 'middle' }
-        );
+        doc.text(header, cellX + columnWidth / 2, yPosition + 5.5, {
+          align: 'center',
+          baseline: 'middle',
+        });
       }
 
       yPosition += 10;
 
-      // Draw data rows
       doc.setFontSize(9);
       doc.setFont('helvetica', 'normal');
       doc.setTextColor(0, 0, 0);
 
       let alternateRow = false;
-      data.forEach((item) => {
-        // Check if we need a new page
+      data.forEach(item => {
         if (yPosition > pageHeight - 20) {
-          // Redraw header on new page
           doc.addPage();
           yPosition = 20;
-          
+
           doc.setFontSize(9);
           doc.setFont('helvetica', 'bold');
           doc.setLineWidth(0.5);
           doc.setDrawColor(41, 128, 185);
 
-          // Draw header cells
           for (let i = 0; i < numColumns; i++) {
             const header = columnHeaders[i];
             const cellX = tableStartX + i * columnWidth;
-            
-            // Set fill color for background
             doc.setFillColor(41, 128, 185);
             doc.rect(cellX, yPosition, columnWidth, 9, 'F');
-            
-            // Draw border with blue color
             doc.setDrawColor(41, 128, 185);
             doc.rect(cellX, yPosition, columnWidth, 9);
-            
-            // Set text color to white
             doc.setTextColor(255, 255, 255);
-            
-            // Draw text - centered in cell
-            doc.text(
-              header,
-              cellX + columnWidth / 2,
-              yPosition + 5.5,
-              { align: 'center', baseline: 'middle' }
-            );
+            doc.text(header, cellX + columnWidth / 2, yPosition + 5.5, {
+              align: 'center',
+              baseline: 'middle',
+            });
           }
 
           yPosition += 10;
@@ -205,33 +174,27 @@ export const exportToPDF = async (config: ExportConfig) => {
           alternateRow = false;
         }
 
-        // Draw row background
         if (alternateRow) {
           doc.setFillColor(245, 245, 245);
           doc.rect(tableStartX, yPosition - 3, tableWidth, 7, 'F');
         }
 
-        // Draw row data - only for selected columns
         doc.setFontSize(9);
         doc.setTextColor(0, 0, 0);
-        
+
         for (let i = 0; i < numColumns; i++) {
           const header = columnHeaders[i];
           const cellX = tableStartX + i * columnWidth;
           let value = item[header] || '-';
-          
-          // Add indentation for hierarchical levels
+
           if (header === 'Name' && typeof item.level === 'number') {
             const indent = '  '.repeat(item.level);
             value = `${indent}${value}`;
           }
 
-          doc.text(
-            String(value),
-            cellX + 2,
-            yPosition + 2,
-            { maxWidth: columnWidth - 4 }
-          );
+          doc.text(String(value), cellX + 2, yPosition + 2, {
+            maxWidth: columnWidth - 4,
+          });
         }
 
         yPosition += 7;
@@ -246,16 +209,9 @@ export const exportToPDF = async (config: ExportConfig) => {
       doc.setFontSize(8);
       doc.setFont('helvetica', 'normal');
       doc.setTextColor(128);
-      
-      // Page number
-      doc.text(
-        `Page ${i} of ${pageCount}`,
-        pageWidth - 20,
-        pageHeight - 10,
-        { align: 'right' }
-      );
-      
-      // Timestamp
+      doc.text(`Page ${i} of ${pageCount}`, pageWidth - 20, pageHeight - 10, {
+        align: 'right',
+      });
       doc.text(
         `Generated on: ${new Date().toLocaleString()}`,
         margins.left,
@@ -263,7 +219,6 @@ export const exportToPDF = async (config: ExportConfig) => {
       );
     }
 
-    // Add metadata
     doc.setProperties({
       title: title,
       subject: 'Data Export',
@@ -272,7 +227,6 @@ export const exportToPDF = async (config: ExportConfig) => {
       keywords: 'organization,structure,export',
     });
 
-    // Save the PDF
     doc.save(`${filename}.pdf`);
   } catch (error) {
     console.error('Error generating PDF:', error);
@@ -287,9 +241,8 @@ export const exportToPDF = async (config: ExportConfig) => {
 export const exportToExcel = (config: ExportConfig) => {
   const { filename = 'export', headers = [], data = [] } = config;
 
-  // Use CSV format but with .xls extension (Excel can open CSV)
   const csvContent = [
-    headers.join('\t'), // Use tabs for better Excel compatibility
+    headers.join('\t'),
     ...data.map(row => headers.map(header => row[header] || '').join('\t')),
   ].join('\n');
 
@@ -308,41 +261,56 @@ export const exportToExcel = (config: ExportConfig) => {
 };
 
 /**
- * Advanced Excel export using xlsx library (optional - requires npm install xlsx)
- * This generates true .xlsx files with formatting
- * Falls back to simple Excel export if xlsx is not available
+ * Advanced Excel export using exceljs library
+ * Generates true .xlsx files with formatting
+ * Falls back to simple Excel export if exceljs is not available
  */
 export const exportToExcelAdvanced = async (config: ExportConfig) => {
   try {
-    // Try to import xlsx dynamically
-    const XLSX = await import('xlsx');
+    const { default: ExcelJS } = await import('exceljs');
     const { filename = 'export', headers = [], data = [] } = config;
 
     // Create workbook and worksheet
-    const wb = XLSX.utils.book_new();
+    const wb = new ExcelJS.Workbook();
+    const ws = wb.addWorksheet('Data');
 
-    // Convert data to worksheet format
-    const wsData = [
-      headers, // Header row
-      ...data.map(row => headers.map(header => row[header] || '')),
-    ];
+    // Set column widths and headers
+    ws.columns = headers.map((header: string) => ({
+      header,
+      key: header,
+      width: 20,
+    }));
 
-    const ws = XLSX.utils.aoa_to_sheet(wsData);
+    // Style header row
+    const headerRow = ws.getRow(1);
+    headerRow.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+    headerRow.fill = {
+      type: 'pattern',
+      pattern: 'solid',
+      fgColor: { argb: 'FF2980B9' },
+    };
 
-    // Set column widths
-    const colWidths = headers.map(() => ({ width: 15 }));
-    ws['!cols'] = colWidths;
+    // Add data rows
+    data.forEach((row: any) => {
+      ws.addRow(headers.map((header: string) => row[header] ?? ''));
+    });
 
-    // Add worksheet to workbook
-    XLSX.utils.book_append_sheet(wb, ws, 'Data');
-
-    // Write file
-    XLSX.writeFile(wb, `${filename}.xlsx`);
+    // Write to buffer and trigger download
+    const buffer = await wb.xlsx.writeBuffer();
+    const blob = new Blob([buffer], {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    link.setAttribute('href', url);
+    link.setAttribute('download', `${filename}.xlsx`);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   } catch (error) {
-    console.warn(
-      'xlsx library not available, falling back to simple Excel export'
-    );
-    // Fallback to simple Excel export
+    console.warn('exceljs not available, falling back to simple Excel export');
     exportToExcel(config);
   }
 };

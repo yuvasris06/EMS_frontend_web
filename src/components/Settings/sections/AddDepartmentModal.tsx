@@ -1,5 +1,6 @@
-import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import AddIcon from '@mui/icons-material/Add';
+import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
+import SearchIcon from '@mui/icons-material/Search';
 import {
   Box,
   Button,
@@ -26,11 +27,11 @@ import {
   Checkbox,
   Divider,
 } from '@mui/material';
-import SearchIcon from '@mui/icons-material/Search';
 import React, { useEffect, useState, useMemo } from 'react';
-import { apiService } from '../../../services/api';
-import { API_ENDPOINTS } from '../../../constants/api';
 import { toast } from 'react-toastify';
+
+import { API_ENDPOINTS } from '../../../constants/api';
+import { apiService } from '../../../services/api';
 
 interface MasterDepartment {
   id: number;

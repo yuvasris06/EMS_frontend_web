@@ -17,9 +17,9 @@ import React, { useEffect, useRef, useState } from 'react';
 import { toast } from 'react-toastify';
 import { ZodIssue } from 'zod';
 
+import { generateStrongPassword } from '../../../utils/passwordGenerator';
 import { passwordSchema } from '../../Schema/employeeFormSchema';
 import { PasswordInfo } from '../../Schema/employeeInitialStates';
-import { generateStrongPassword } from '../../../utils/passwordGenerator';
 
 interface PasswordSetupProps {
   values: PasswordInfo;

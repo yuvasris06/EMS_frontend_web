@@ -15,12 +15,12 @@ import {
 } from '@mui/material';
 import React, { useState, useEffect } from 'react';
 
+import { fetchEmployees } from '../../services/employeeService';
 import {
   fetchOrgUnits,
   OrgUnit,
   addEmployeeToOrgUnit,
 } from '../../services/orgUnitsService';
-import { fetchEmployees } from '../../services/employeeService';
 import {
   formatOrgUnitsForDropdownSimple,
   OrgUnitForDropdown,
